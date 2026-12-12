@@ -50,6 +50,8 @@ export interface Profile {
   manualGoal?: number;
   /** Trinkziel in ml */
   waterGoal?: number;
+  /** Darstellung: System, hell oder dunkel */
+  themeMode?: 'system' | 'light' | 'dark';
 }
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD

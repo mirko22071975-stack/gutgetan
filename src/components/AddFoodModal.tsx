@@ -1,3 +1,4 @@
+import { useTheme } from '../theme';
 import React, { useMemo, useState } from 'react';
 import {
   FlatList,
@@ -13,10 +14,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BASE_FOODS } from '../data/foods';
 import { de, num, uid } from '../calc';
 import { confirmDelete as askDelete, notify } from '../dialog';
-import { colors } from '../theme';
 import { Entry, Food, Meal, MEALS } from '../types';
 import { BarcodeScanner } from './BarcodeScanner';
-import { Button, Chips, Field, styles } from './ui';
+import { Button, Chips, Field } from './ui';
 
 type Mode = 'search' | 'amount' | 'custom' | 'quick';
 
@@ -37,6 +37,7 @@ export function AddFoodModal({
   onSaveFood: (f: Food) => void;
   onDeleteFood: (id: string) => void;
 }) {
+  const { colors, styles } = useTheme();
   const [mode, setMode] = useState<Mode>('search');
   const [meal, setMeal] = useState<Meal>(initialMeal);
   const [query, setQuery] = useState('');

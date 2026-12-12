@@ -1,10 +1,10 @@
+import { useTheme } from '../theme';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { addDays, dateKey, formatDay } from '../calc';
-import { colors } from '../theme';
-import { styles } from './ui';
 
 export function DayHeader({ day, setDay }: { day: Date; setDay: (d: Date) => void }) {
+  const { colors, styles } = useTheme();
   const isToday = dateKey(day) === dateKey(new Date());
   return (
     <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 12 }]}>

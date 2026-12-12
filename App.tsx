@@ -8,7 +8,7 @@ import { ProfileScreen } from './src/screens/ProfileScreen';
 import { TodayScreen } from './src/screens/TodayScreen';
 import { WellbeingScreen } from './src/screens/WellbeingScreen';
 import { useAppData } from './src/storage';
-import { colors } from './src/theme';
+import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
 
 type Tab = 'heute' | 'befinden' | 'verlauf' | 'profil';
@@ -22,13 +22,22 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
 export default function App() {
   return (
     <SafeAreaProvider>
-      <Main />
+      <Root />
     </SafeAreaProvider>
   );
 }
 
-function Main() {
+function Root() {
   const data = useAppData();
+  return (
+    <ThemeProvider mode={data.profile.themeMode ?? 'system'}>
+      <Main data={data} />
+    </ThemeProvider>
+  );
+}
+
+function Main({ data }: { data: ReturnType<typeof useAppData> }) {
+  const { colors, dark } = useTheme();
   const [tab, setTab] = useState<Tab>('heute');
   const [day, setDay] = useState(() => new Date());
   const goal = dailyGoal(data.profile);
@@ -44,7 +53,7 @@ function Main() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
       {!data.loaded ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <ActivityIndicator color={colors.primary} />

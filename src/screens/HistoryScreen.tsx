@@ -1,10 +1,10 @@
+import { useTheme } from '../theme';
 import React, { useMemo } from 'react';
 import { ScrollView, Share, Text, View } from 'react-native';
-import { Button, Card, styles } from '../components/ui';
+import { Button, Card } from '../components/ui';
 import { buildReport } from '../report';
 import { notify } from '../dialog';
 import { addDays, dateKey, sum } from '../calc';
-import { colors } from '../theme';
 import { Diary, Logs } from '../types';
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -21,6 +21,7 @@ export function HistoryScreen({
   goal: number;
   waterGoal: number;
 }) {
+  const { colors, styles } = useTheme();
   const days = useMemo(() => {
     const today = new Date();
     return Array.from({ length: 7 }, (_, i) => {

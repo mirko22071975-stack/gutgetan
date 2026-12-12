@@ -1,7 +1,7 @@
+import { useTheme } from '../theme';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { colors } from '../theme';
-import { Card, ProgressBar, styles } from './ui';
+import { Card, ProgressBar } from './ui';
 
 const STEPS = [150, 250, 330, 500];
 
@@ -14,6 +14,7 @@ export function WaterCard({
   goal: number;
   onChange: (ml: number) => void;
 }) {
+  const { colors, styles } = useTheme();
   return (
     <Card>
       <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 8 }]}>

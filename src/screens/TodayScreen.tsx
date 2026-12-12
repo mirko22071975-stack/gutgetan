@@ -1,12 +1,12 @@
+import { useTheme } from '../theme';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
-import { Card, ProgressBar, styles } from '../components/ui';
+import { Card, ProgressBar } from '../components/ui';
 import { dateKey, sum } from '../calc';
 import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
-import { colors } from '../theme';
 import { DayLog, Diary, Entry, Food, Meal, MEALS } from '../types';
 
 export function TodayScreen({
@@ -32,6 +32,7 @@ export function TodayScreen({
   customFoods: Food[];
   setCustomFoods: (fn: (f: Food[]) => Food[]) => void;
 }) {
+  const { colors, styles } = useTheme();
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
   const key = dateKey(day);
   const entries = diary[key] ?? [];
@@ -139,6 +140,7 @@ export function TodayScreen({
 }
 
 function Macro({ label, grams, pct, color }: { label: string; grams: number; pct: number; color: string }) {
+  const { styles } = useTheme();
   return (
     <View style={{ alignItems: 'center', flex: 1 }}>
       <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color, marginBottom: 4 }} />

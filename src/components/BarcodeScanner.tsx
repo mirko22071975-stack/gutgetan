@@ -1,11 +1,11 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useTheme } from '../theme';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { lookupBarcode } from '../off';
-import { colors } from '../theme';
 import { Food } from '../types';
-import { Button, styles } from './ui';
+import { Button } from './ui';
 
 export function BarcodeScanner({
   visible,
@@ -20,6 +20,7 @@ export function BarcodeScanner({
   onFound: (f: Food) => void;
   onNotFound: (code: string) => void;
 }) {
+  const { colors, styles } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -1,9 +1,9 @@
+import { useTheme } from '../theme';
 import React from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { DayHeader } from '../components/DayHeader';
-import { Card, Chips, styles } from '../components/ui';
+import { Card, Chips } from '../components/ui';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
-import { colors } from '../theme';
 import { DayLog, Level, SYMPTOMS } from '../types';
 
 /** Erneutes Antippen der aktiven Auswahl hebt sie wieder auf. */
@@ -24,6 +24,7 @@ export function WellbeingScreen({
   log: DayLog;
   updateLog: (patch: Partial<DayLog>) => void;
 }) {
+  const { colors, styles } = useTheme();
   const symptoms = log.symptoms ?? [];
 
   return (
@@ -55,8 +56,8 @@ export function WellbeingScreen({
                   overflow: 'hidden',
                   fontWeight: '700',
                   fontSize: 16,
-                  backgroundColor: active ? colors.energy : '#FBF3E0',
-                  color: active ? '#fff' : '#8A6A1F',
+                  backgroundColor: active ? colors.energy : colors.energySoft,
+                  color: active ? colors.onPrimary : colors.energyText,
                 }}
               >
                 {i}
@@ -124,7 +125,7 @@ export function WellbeingScreen({
                 accessibilityState={{ selected: active }}
                 style={[styles.chip, active && styles.chipActive]}
               >
-                <Text style={[styles.chipText, active && { color: '#fff' }]}>{sym}</Text>
+                <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{sym}</Text>
               </Pressable>
             );
           })}

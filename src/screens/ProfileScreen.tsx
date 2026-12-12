@@ -1,9 +1,9 @@
+import { useTheme } from '../theme';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Button, Card, Chips, Field, styles } from '../components/ui';
+import { Button, Card, Chips, Field } from '../components/ui';
 import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete } from '../dialog';
-import { colors } from '../theme';
 import { Activity, Diary, GoalMode, Profile, Sex } from '../types';
 
 const ACTIVITY: { value: Activity; label: string; hint: string }[] = [
@@ -22,6 +22,7 @@ export function ProfileScreen({
   setProfile: (fn: (p: Profile) => Profile) => void;
   setDiary: (fn: (d: Diary) => Diary) => void;
 }) {
+  const { colors, styles } = useTheme();
   const [age, setAge] = useState(profile.age?.toString() ?? '');
   const [height, setHeight] = useState(profile.heightCm?.toString() ?? '');
   const [weight, setWeight] = useState(profile.weightKg?.toString() ?? '');
@@ -47,6 +48,22 @@ export function ProfileScreen({
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
       <Text style={[styles.h1, { marginBottom: 12 }]}>Profil & Ziel</Text>
+
+      <Card>
+        <Text style={[styles.h2, { marginBottom: 10 }]}>Darstellung</Text>
+        <Chips<'system' | 'light' | 'dark'>
+          options={[
+            { value: 'system', label: 'Wie iPhone/Android' },
+            { value: 'light', label: 'Hell' },
+            { value: 'dark', label: 'Dunkel' },
+          ]}
+          value={profile.themeMode ?? 'system'}
+          onChange={(themeMode) => update({ themeMode })}
+        />
+        <Text style={[styles.muted, { marginTop: -4 }]}>
+          Der dunkle Modus ist angenehmer bei Lichtempfindlichkeit und abends.
+        </Text>
+      </Card>
 
       <Card>
         <Text style={[styles.h2, { marginBottom: 12 }]}>Angaben</Text>
