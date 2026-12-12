@@ -24,7 +24,12 @@
       "package": "io.github.mirko22071975stack.kalorien"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Kalorien",
+      "shortName": "Kalorien",
+      "lang": "de",
+      "themeColor": "#2E7D5B",
+      "backgroundColor": "#F5F7F4"
     },
     "plugins": [
       [
@@ -35,6 +40,9 @@
           "recordAudioAndroid": false
         }
       ]
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/kalorien-app-"
+    }
   }
 }

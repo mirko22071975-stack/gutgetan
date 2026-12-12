@@ -1,0 +1,51 @@
+name: Web-Version veröffentlichen
+
+# Baut bei jeder Änderung die Web-Version und veröffentlicht sie über GitHub Pages.
+# Einmalig: Settings → Pages → Source: „GitHub Actions“.
+# Adresse: https://<benutzername>.github.io/<repository>/
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Web-Version bauen
+        run: |
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

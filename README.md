@@ -15,6 +15,12 @@ Einfache, werbefreie Kalorien-App. Alle Daten bleiben lokal auf dem Gerät.
 - **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
 - **Profil**: Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
 
+## Im Browser testen (ohne Installation)
+https://mirko22071975-stack.github.io/kalorien-app-/
+Am iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Die Web-Version wird bei jeder Änderung automatisch neu veröffentlicht.
+Einmalig nötig: Settings → Pages → Source „GitHub Actions“.
+Einschränkungen: Der Barcode-Scanner funktioniert dort nur per Zahleneingabe; die Daten liegen im Browser-Speicher.
+
 ## Starten
 ```bash
 npm install

@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Alert,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -13,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BASE_FOODS } from '../data/foods';
 import { de, num, uid } from '../calc';
+import { confirmDelete as askDelete, notify } from '../dialog';
 import { colors } from '../theme';
 import { Entry, Food, Meal, MEALS } from '../types';
 import { BarcodeScanner } from './BarcodeScanner';
@@ -104,7 +104,7 @@ export function AddFoodModal({
   const saveCustom = () => {
     const kcal = num(cKcal);
     if (!cName.trim() || kcal === undefined) {
-      Alert.alert('Angaben fehlen', 'Bitte mindestens Name und Kalorien angeben.');
+      notify('Angaben fehlen', 'Bitte mindestens Name und Kalorien angeben.');
       return;
     }
     const food: Food = {
@@ -125,7 +125,7 @@ export function AddFoodModal({
   const saveQuick = () => {
     const kcal = num(cKcal);
     if (kcal === undefined || kcal <= 0) {
-      Alert.alert('Angaben fehlen', 'Bitte die Kalorien angeben.');
+      notify('Angaben fehlen', 'Bitte die Kalorien angeben.');
       return;
     }
     onAdd({
@@ -144,10 +144,9 @@ export function AddFoodModal({
   };
 
   const confirmDelete = (f: Food) =>
-    Alert.alert('Lebensmittel löschen?', `„${f.name}“ aus deinen eigenen Lebensmitteln entfernen?`, [
-      { text: 'Abbrechen', style: 'cancel' },
-      { text: 'Löschen', style: 'destructive', onPress: () => onDeleteFood(f.id) },
-    ]);
+    askDelete('Lebensmittel löschen?', `„${f.name}“ aus deinen eigenen Lebensmitteln entfernen?`, () =>
+      onDeleteFood(f.id),
+    );
 
   const title =
     mode === 'search' ? 'Hinzufügen'
@@ -307,7 +306,7 @@ export function AddFoodModal({
           resetCustom();
           setCBarcode(code);
           setMode('custom');
-          Alert.alert(
+          notify(
             'Produkt nicht gefunden',
             'Trage die Nährwerte von der Packung ein. Beim nächsten Scan wird das Produkt dann direkt erkannt.',
           );

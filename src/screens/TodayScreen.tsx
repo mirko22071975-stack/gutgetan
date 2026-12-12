@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
 import { Card, ProgressBar, styles } from '../components/ui';
 import { dateKey, sum } from '../calc';
+import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
 import { colors } from '../theme';
@@ -48,10 +49,7 @@ export function TodayScreen({
     });
 
   const askRemove = (e: Entry) =>
-    Alert.alert('Eintrag löschen?', `${e.name} (${e.kcal} kcal)`, [
-      { text: 'Abbrechen', style: 'cancel' },
-      { text: 'Löschen', style: 'destructive', onPress: () => removeEntry(e.id) },
-    ]);
+    confirmDelete('Eintrag löschen?', `${e.name} (${e.kcal} kcal)`, () => removeEntry(e.id));
 
   // Makro-Orientierung: Anteil an der Energie (4/4/9 kcal pro g)
   const macroKcal = total.protein * 4 + total.carbs * 4 + total.fat * 9;

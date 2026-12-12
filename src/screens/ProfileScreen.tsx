@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Button, Card, Chips, Field, styles } from '../components/ui';
 import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
+import { confirmDelete } from '../dialog';
 import { colors } from '../theme';
 import { Activity, Diary, GoalMode, Profile, Sex } from '../types';
 
@@ -152,10 +153,11 @@ export function ProfileScreen({
         title="Alle Mahlzeiten-Einträge löschen"
         variant="secondary"
         onPress={() =>
-          Alert.alert('Wirklich alles löschen?', 'Alle erfassten Mahlzeiten werden entfernt. Das lässt sich nicht rückgängig machen.', [
-            { text: 'Abbrechen', style: 'cancel' },
-            { text: 'Löschen', style: 'destructive', onPress: () => setDiary(() => ({})) },
-          ])
+          confirmDelete(
+            'Wirklich alles löschen?',
+            'Alle erfassten Mahlzeiten werden entfernt. Das lässt sich nicht rückgängig machen.',
+            () => setDiary(() => ({})),
+          )
         }
       />
       <Text style={[styles.muted, { textAlign: 'center', marginTop: 12 }]}>

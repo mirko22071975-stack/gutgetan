@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
-import { Alert, ScrollView, Share, Text, View } from 'react-native';
+import { ScrollView, Share, Text, View } from 'react-native';
 import { Button, Card, styles } from '../components/ui';
 import { buildReport } from '../report';
+import { notify } from '../dialog';
 import { addDays, dateKey, sum } from '../calc';
 import { colors } from '../theme';
 import { Diary, Logs } from '../types';
@@ -49,7 +50,7 @@ export function HistoryScreen({
     try {
       await Share.share({ message: buildReport(diary, logs, 7) });
     } catch {
-      Alert.alert('Teilen nicht möglich', 'Der Bericht konnte nicht geteilt werden.');
+      notify('Teilen nicht möglich', 'Der Bericht konnte nicht geteilt werden.');
     }
   };
 
