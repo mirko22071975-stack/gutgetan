@@ -1,4 +1,4 @@
-import { Entry, Profile } from './types';
+import { DayLog, Entry, Profile } from './types';
 
 export const DEFAULT_GOAL = 2000;
 
@@ -86,4 +86,14 @@ export const MOOD_LABEL = ['', 'sehr schlecht', 'eher schlecht', 'mittel', 'eher
 /** Zahl im deutschen Format, max. eine Nachkommastelle. */
 export function de(n: number, digits = 1): string {
   return n.toLocaleString('de-DE', { maximumFractionDigits: digits });
+}
+
+/** Getränke-ml aus dem Tagebuch */
+export function drinkMl(entries: Entry[] = []): number {
+  return entries.reduce((a, e) => a + (e.drinkMl ?? 0), 0);
+}
+
+/** Trinkmenge gesamt = manuelle Eingabe + Getränke aus dem Tagebuch */
+export function waterTotal(log: DayLog | undefined, entries: Entry[] = []): number {
+  return (log?.water ?? 0) + drinkMl(entries);
 }

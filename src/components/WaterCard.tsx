@@ -7,24 +7,29 @@ const STEPS = [150, 250, 330, 500];
 
 export function WaterCard({
   ml,
+  fromDrinks,
   goal,
   onChange,
 }: {
+  /** manuell eingetragene Menge */
   ml: number;
+  /** Getränke aus dem Tagebuch */
+  fromDrinks: number;
   goal: number;
   onChange: (ml: number) => void;
 }) {
+  const total = ml + fromDrinks;
   const { colors, styles } = useTheme();
   return (
     <Card>
       <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 8 }]}>
         <Text style={styles.h2}>Trinken</Text>
         <Text style={styles.text}>
-          <Text style={{ fontWeight: '700', color: colors.water }}>{(ml / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l</Text>
+          <Text style={{ fontWeight: '700', color: colors.water }}>{(total / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l</Text>
           <Text style={styles.muted}> / {(goal / 1000).toLocaleString('de-DE')} l</Text>
         </Text>
       </View>
-      <ProgressBar value={ml} max={goal} color={colors.water} />
+      <ProgressBar value={total} max={goal} color={colors.water} />
       <View style={[styles.row, { gap: 8, marginTop: 12, flexWrap: 'wrap' }]}>
         {STEPS.map((s) => (
           <Pressable
@@ -44,7 +49,12 @@ export function WaterCard({
           <Text style={[styles.chipText, { color: colors.muted }]}>−250</Text>
         </Pressable>
       </View>
-      <Text style={[styles.muted, { marginTop: 8 }]}>Zählt Wasser, Tee & Co. – Kalorienhaltige Getränke zusätzlich im Tagebuch eintragen.</Text>
+      <Text style={[styles.muted, { marginTop: 8 }]}>
+        {fromDrinks > 0
+          ? `Davon ${fromDrinks} ml aus Getränken im Tagebuch. `
+          : ''}
+        Schnell-Knöpfe für Wasser & Tee – Getränke aus den Mahlzeiten zählen automatisch mit.
+      </Text>
     </Card>
   );
 }

@@ -3,8 +3,9 @@
 Einfache, werbefreie Kalorien-App. Alle Daten bleiben lokal auf dem Gerät.
 
 ## Funktionen
-- **Tagebuch**: Mahlzeiten (Frühstück, Mittag, Abend, Snacks) erfassen, zwischen Tagen blättern
-- **Lebensmittelsuche** mit ca. 35 gängigen Lebensmitteln (Richtwerte pro 100 g) und Portionsvorschlägen
+- **Tagebuch**: Frühstück, Mittag, Nachmittag, Abend und Snacks erfassen, zwischen Tagen blättern
+- **Speisen & Getränke getrennt**, mit passenden Vorschlägen je Mahlzeit (z. B. bei Snacks Chips, Eis, Schokolade); Getränke zählen automatisch zur Trinkmenge
+- **Lebensmittelsuche** mit über 100 gängigen Lebensmitteln und Getränken (Richtwerte pro 100 g) und Portionsvorschlägen
 - **Eigene Lebensmittel** anlegen (Werte von der Packung), lange drücken zum Löschen
 - **Schnelleintrag** nur mit kcal (für Gerichte ohne genaue Angaben)
 - **Kalorien und Makronährstoffe** (Eiweiß, Kohlenhydrate, Fett) mit Anteil an der Energie

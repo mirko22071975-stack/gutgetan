@@ -4,7 +4,7 @@ import { ScrollView, Share, Text, View } from 'react-native';
 import { Button, Card } from '../components/ui';
 import { buildReport } from '../report';
 import { notify } from '../dialog';
-import { addDays, dateKey, sum } from '../calc';
+import { addDays, dateKey, sum, waterTotal } from '../calc';
 import { Diary, Logs } from '../types';
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -42,10 +42,10 @@ export function HistoryScreen({
         energy: l.energy,
         strain: strainVals.length ? strainVals.reduce((a, b) => a + b, 0) : undefined, // 0–6
         pem: !!l.pem,
-        water: l.water ?? 0,
+        water: waterTotal(l, diary[dateKey(d)]),
       };
     });
-  }, [logs]);
+  }, [logs, diary]);
 
   const share = async () => {
     try {

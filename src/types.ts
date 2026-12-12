@@ -1,11 +1,15 @@
-export type Meal = 'fruehstueck' | 'mittag' | 'abend' | 'snack';
+export type Meal = 'fruehstueck' | 'mittag' | 'nachmittag' | 'abend' | 'snack';
 
 export const MEALS: { key: Meal; label: string }[] = [
   { key: 'fruehstueck', label: 'Frühstück' },
   { key: 'mittag', label: 'Mittagessen' },
+  { key: 'nachmittag', label: 'Nachmittag' },
   { key: 'abend', label: 'Abendessen' },
   { key: 'snack', label: 'Snacks' },
 ];
+
+/** speise = Essen, getraenk = Getränk, beides = z. B. Milch */
+export type FoodKind = 'speise' | 'getraenk' | 'beides';
 
 /** Nährwerte pro 100 g bzw. 100 ml */
 export interface Food {
@@ -20,6 +24,10 @@ export interface Food {
   portionLabel?: string;
   custom?: boolean;
   barcode?: string;
+  kind?: FoodKind; // Standard: speise
+  group?: string;
+  /** Mahlzeiten, bei denen das Lebensmittel vorgeschlagen wird */
+  meals?: Meal[];
   brand?: string;
 }
 
@@ -32,6 +40,8 @@ export interface Entry {
   protein: number;
   carbs: number;
   fat: number;
+  /** bei Getränken: Menge in ml, zählt zur Trinkmenge */
+  drinkMl?: number;
   createdAt: number;
 }
 

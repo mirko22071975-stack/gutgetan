@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
 import { Card, ProgressBar } from '../components/ui';
-import { dateKey, sum } from '../calc';
+import { dateKey, drinkMl, sum } from '../calc';
 import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
@@ -86,7 +86,7 @@ export function TodayScreen({
           </View>
         </Card>
 
-        <WaterCard ml={log.water ?? 0} goal={waterGoal} onChange={(water) => updateLog({ water })} />
+        <WaterCard ml={log.water ?? 0} fromDrinks={drinkMl(entries)} goal={waterGoal} onChange={(water) => updateLog({ water })} />
 
         {MEALS.map((m) => {
           const list = entries.filter((e) => e.meal === m.key);
@@ -112,7 +112,7 @@ export function TodayScreen({
                     <Text style={[styles.text, { flex: 1 }]}>{e.name}</Text>
                     <Text style={styles.text}>{e.kcal} kcal</Text>
                   </View>
-                  {e.grams > 0 && <Text style={styles.muted}>{e.grams} g</Text>}
+                  {e.grams > 0 && <Text style={styles.muted}>{e.drinkMl ? `🥤 ${e.grams} ml` : `${e.grams} g`}</Text>}
                 </Pressable>
               ))}
               <Pressable onPress={() => setModalMeal(m.key)} style={{ paddingTop: 10 }} hitSlop={6}>

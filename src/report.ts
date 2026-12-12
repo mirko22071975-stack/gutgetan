@@ -1,4 +1,4 @@
-import { addDays, dateKey, LEVEL_LABEL, MOOD_LABEL, sum } from './calc';
+import { addDays, dateKey, LEVEL_LABEL, MOOD_LABEL, sum, waterTotal } from './calc';
 import { Diary, Logs } from './types';
 
 /** Wochenbericht als Text – z. B. zum Teilen mit Coach, Ärztin oder Arzt. */
@@ -35,7 +35,8 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
       parts.push(`Beschwerden: ${log.symptoms.join(', ')}`);
       log.symptoms.forEach((s) => (symptomCount[s] = (symptomCount[s] ?? 0) + 1));
     }
-    if (log.water) parts.push(`Trinken ${(log.water / 1000).toLocaleString('de-DE')} l`);
+    const water = waterTotal(log, entries);
+    if (water) parts.push(`Trinken ${(water / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l`);
     if (entries.length) parts.push(`${Math.round(sum(entries).kcal)} kcal`);
 
     const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()];
