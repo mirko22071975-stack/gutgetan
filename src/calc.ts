@@ -1,0 +1,74 @@
+import { Entry, Profile } from './types';
+
+export const DEFAULT_GOAL = 2000;
+
+/** Grundumsatz nach Mifflin-St Jeor (kcal/Tag). */
+export function bmr(p: Profile): number | undefined {
+  if (!p.age || !p.heightCm || !p.weightKg || !p.sex) return undefined;
+  const base = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age;
+  const offset = p.sex === 'm' ? 5 : p.sex === 'w' ? -161 : -78;
+  return base + offset;
+}
+
+/** Geschätzter Gesamtumsatz = Grundumsatz × Aktivitätsfaktor (PAL). */
+export function tdee(p: Profile): number | undefined {
+  const b = bmr(p);
+  return b === undefined ? undefined : b * p.activity;
+}
+
+/** Vorgeschlagenes Tagesziel; bewusst moderat und nie unter dem Grundumsatz. */
+export function suggestedGoal(p: Profile): number | undefined {
+  const t = tdee(p);
+  const b = bmr(p);
+  if (t === undefined || b === undefined) return undefined;
+  const delta = p.goalMode === 'reduzieren' ? -300 : p.goalMode === 'aufbauen' ? 300 : 0;
+  return Math.round(Math.max(b, t + delta) / 10) * 10;
+}
+
+export function dailyGoal(p: Profile): number {
+  return p.manualGoal ?? suggestedGoal(p) ?? DEFAULT_GOAL;
+}
+
+export function sum(entries: Entry[]) {
+  return entries.reduce(
+    (a, e) => ({
+      kcal: a.kcal + e.kcal,
+      protein: a.protein + e.protein,
+      carbs: a.carbs + e.carbs,
+      fat: a.fat + e.fat,
+    }),
+    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  );
+}
+
+export function dateKey(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function addDays(d: Date, n: number): Date {
+  const c = new Date(d);
+  c.setDate(c.getDate() + n);
+  return c;
+}
+
+export function formatDay(d: Date): string {
+  const today = dateKey(new Date());
+  const k = dateKey(d);
+  if (k === today) return 'Heute';
+  if (k === dateKey(addDays(new Date(), -1))) return 'Gestern';
+  const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()];
+  return `${wd}, ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+}
+
+/** Parst deutsche Zahleneingaben ("12,5"). */
+export function num(s: string): number | undefined {
+  const v = parseFloat(s.replace(',', '.'));
+  return Number.isFinite(v) ? v : undefined;
+}
+
+export function uid(): string {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}

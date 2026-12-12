@@ -1,0 +1,145 @@
+import React, { useEffect, useState } from 'react';
+import { Alert, ScrollView, Text, View } from 'react-native';
+import { Button, Card, Chips, Field, styles } from '../components/ui';
+import { bmr, dailyGoal, num, suggestedGoal, tdee } from '../calc';
+import { colors } from '../theme';
+import { Activity, Diary, GoalMode, Profile, Sex } from '../types';
+
+const ACTIVITY: { value: Activity; label: string; hint: string }[] = [
+  { value: 1.2, label: 'Kaum aktiv', hint: 'überwiegend sitzend/liegend, wenig Bewegung' },
+  { value: 1.375, label: 'Leicht aktiv', hint: 'Alltagsbewegung, gelegentlich Spaziergänge' },
+  { value: 1.55, label: 'Mäßig aktiv', hint: 'regelmäßig Bewegung oder stehende Tätigkeit' },
+  { value: 1.725, label: 'Sehr aktiv', hint: 'körperliche Arbeit oder viel Sport' },
+];
+
+export function ProfileScreen({
+  profile,
+  setProfile,
+  setDiary,
+}: {
+  profile: Profile;
+  setProfile: (fn: (p: Profile) => Profile) => void;
+  setDiary: (fn: (d: Diary) => Diary) => void;
+}) {
+  const [age, setAge] = useState(profile.age?.toString() ?? '');
+  const [height, setHeight] = useState(profile.heightCm?.toString() ?? '');
+  const [weight, setWeight] = useState(profile.weightKg?.toString() ?? '');
+  const [manual, setManual] = useState(profile.manualGoal?.toString() ?? '');
+
+  useEffect(() => {
+    setAge(profile.age?.toString() ?? '');
+    setHeight(profile.heightCm?.toString() ?? '');
+    setWeight(profile.weightKg?.toString() ?? '');
+    setManual(profile.manualGoal?.toString() ?? '');
+    // nur beim ersten Laden aus dem Speicher übernehmen
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const update = (patch: Partial<Profile>) => setProfile((p) => ({ ...p, ...patch }));
+
+  const b = bmr(profile);
+  const t = tdee(profile);
+  const s = suggestedGoal(profile);
+  const activityHint = ACTIVITY.find((a) => a.value === profile.activity)?.hint;
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      <Text style={[styles.h1, { marginBottom: 12 }]}>Profil & Ziel</Text>
+
+      <Card>
+        <Text style={[styles.h2, { marginBottom: 12 }]}>Angaben</Text>
+        <Text style={styles.label}>Geschlecht (für die Formel)</Text>
+        <Chips<Sex>
+          options={[
+            { value: 'w', label: 'weiblich' },
+            { value: 'm', label: 'männlich' },
+            { value: 'd', label: 'divers / k. A.' },
+          ]}
+          value={profile.sex}
+          onChange={(sex) => update({ sex })}
+        />
+        <View style={[styles.row, { gap: 8 }]}>
+          <Field label="Alter" keyboardType="number-pad" value={age} onChangeText={(v) => { setAge(v); update({ age: num(v) }); }} />
+          <Field label="Größe (cm)" keyboardType="number-pad" value={height} onChangeText={(v) => { setHeight(v); update({ heightCm: num(v) }); }} />
+          <Field label="Gewicht (kg)" keyboardType="decimal-pad" value={weight} onChangeText={(v) => { setWeight(v); update({ weightKg: num(v) }); }} />
+        </View>
+        <Text style={styles.label}>Aktivität im Alltag</Text>
+        <Chips<Activity>
+          options={ACTIVITY.map((a) => ({ value: a.value, label: a.label }))}
+          value={profile.activity}
+          onChange={(activity) => update({ activity })}
+        />
+        {activityHint && <Text style={[styles.muted, { marginTop: -4, marginBottom: 12 }]}>{activityHint}</Text>}
+        <Text style={styles.label}>Ziel</Text>
+        <Chips<GoalMode>
+          options={[
+            { value: 'halten', label: 'Gewicht halten' },
+            { value: 'reduzieren', label: 'Sanft reduzieren' },
+            { value: 'aufbauen', label: 'Sanft aufbauen' },
+          ]}
+          value={profile.goalMode}
+          onChange={(goalMode) => update({ goalMode })}
+        />
+      </Card>
+
+      <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
+        <Text style={styles.h2}>Dein Tagesziel: {dailyGoal(profile)} kcal</Text>
+        {b !== undefined && t !== undefined ? (
+          <Text style={[styles.muted, { marginTop: 6 }]}>
+            Grundumsatz ca. {Math.round(b)} kcal · Gesamtumsatz ca. {Math.round(t)} kcal
+            {'\n'}Vorschlag: {s} kcal{profile.manualGoal ? ' (manuelles Ziel aktiv)' : ''}
+          </Text>
+        ) : (
+          <Text style={[styles.muted, { marginTop: 6 }]}>
+            Trage Alter, Größe, Gewicht und Geschlecht ein, um einen Vorschlag zu erhalten. Bis dahin gilt 2000 kcal.
+          </Text>
+        )}
+        <Text style={[styles.muted, { marginTop: 8 }]}>
+          Berechnung nach Mifflin-St Jeor – eine Schätzung, kein Messwert. Der Vorschlag liegt nie unter dem Grundumsatz.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={[styles.h2, { marginBottom: 8 }]}>Eigenes Ziel (optional)</Text>
+        <Text style={[styles.muted, { marginBottom: 10 }]}>
+          Z. B. wenn du mit Ärztin, Arzt oder Ernährungsberatung einen Wert vereinbart hast.
+        </Text>
+        <Field
+          label="kcal pro Tag"
+          keyboardType="number-pad"
+          value={manual}
+          placeholder={s ? String(s) : '2000'}
+          onChangeText={(v) => {
+            setManual(v);
+            const n = num(v);
+            update({ manualGoal: n && n > 0 ? Math.round(n) : undefined });
+          }}
+        />
+      </Card>
+
+      <Card>
+        <Text style={[styles.h2, { marginBottom: 6 }]}>Gut zu wissen</Text>
+        <Text style={[styles.muted, { lineHeight: 19 }]}>
+          Die App hilft beim Beobachten und Reflektieren – sie ersetzt keine ärztliche oder ernährungstherapeutische
+          Beratung. Bei chronischen Erkrankungen (z. B. Long COVID, ME/CFS), in Schwangerschaft und Stillzeit, bei
+          Essstörungen oder Untergewicht bitte Zielwerte fachlich abstimmen. Bei Fatigue und PEM schwankt der
+          Energiebedarf; starke Kaloriendefizite können zusätzlich belasten.
+        </Text>
+      </Card>
+
+      <Button
+        title="Alle Tagebuch-Einträge löschen"
+        variant="secondary"
+        onPress={() =>
+          Alert.alert('Wirklich alles löschen?', 'Alle erfassten Mahlzeiten werden entfernt. Das lässt sich nicht rückgängig machen.', [
+            { text: 'Abbrechen', style: 'cancel' },
+            { text: 'Löschen', style: 'destructive', onPress: () => setDiary(() => ({})) },
+          ])
+        }
+      />
+      <Text style={[styles.muted, { textAlign: 'center', marginTop: 12 }]}>
+        Alle Daten bleiben nur auf diesem Gerät gespeichert.
+      </Text>
+    </ScrollView>
+  );
+}
