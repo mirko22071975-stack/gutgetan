@@ -24,6 +24,8 @@ Dann den QR-Code mit der App **Expo Go** scannen (iPhone: mit der Kamera, Androi
 Die App verwendet nur Module, die in Expo Go enthalten sind (inkl. Kamera). Ein eigener Build ist zum Testen also nicht nötig.
 
 ## Als echte App bauen (App Store / Play Store)
+Schritt-für-Schritt-Anleitung inkl. Build per GitHub Actions: siehe [BUILD.md](BUILD.md).
+
 ```bash
 npx eas-cli@latest build --platform ios       # Apple-Entwicklerkonto nötig
 npx eas-cli@latest build --platform android
