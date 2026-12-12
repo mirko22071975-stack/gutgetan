@@ -12,9 +12,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BASE_FOODS } from '../data/foods';
-import { num, uid } from '../calc';
+import { de, num, uid } from '../calc';
 import { colors } from '../theme';
 import { Entry, Food, Meal, MEALS } from '../types';
+import { BarcodeScanner } from './BarcodeScanner';
 import { Button, Chips, Field, styles } from './ui';
 
 type Mode = 'search' | 'amount' | 'custom' | 'quick';
@@ -48,6 +49,8 @@ export function AddFoodModal({
   const [cP, setCP] = useState('');
   const [cC, setCC] = useState('');
   const [cF, setCF] = useState('');
+  const [cBarcode, setCBarcode] = useState<string | undefined>();
+  const [scanning, setScanning] = useState(false);
 
   React.useEffect(() => {
     if (visible) {
@@ -70,6 +73,7 @@ export function AddFoodModal({
     setCP('');
     setCC('');
     setCF('');
+    setCBarcode(undefined);
   };
 
   const pick = (f: Food) => {
@@ -111,6 +115,7 @@ export function AddFoodModal({
       carbs: num(cC) ?? 0,
       fat: num(cF) ?? 0,
       custom: true,
+      barcode: cBarcode,
     };
     onSaveFood(food);
     resetCustom();
@@ -145,7 +150,7 @@ export function AddFoodModal({
     ]);
 
   const title =
-    mode === 'search' ? 'Lebensmittel hinzufügen'
+    mode === 'search' ? 'Hinzufügen'
     : mode === 'amount' ? 'Menge festlegen'
     : mode === 'custom' ? 'Eigenes Lebensmittel'
     : 'Schnelleintrag';
@@ -187,6 +192,9 @@ export function AddFoodModal({
                   <Button title="+ Eigenes" variant="secondary" onPress={() => { resetCustom(); setCName(query); setMode('custom'); }} />
                 </View>
                 <View style={{ flex: 1 }}>
+                  <Button title="Barcode" variant="secondary" onPress={() => setScanning(true)} />
+                </View>
+                <View style={{ flex: 1 }}>
                   <Button title="Nur kcal" variant="secondary" onPress={() => { resetCustom(); setMode('quick'); }} />
                 </View>
               </View>
@@ -225,7 +233,7 @@ export function AddFoodModal({
                       <Text style={styles.muted}>{item.kcal} kcal</Text>
                     </View>
                     <Text style={styles.muted}>
-                      E {item.protein} g · KH {item.carbs} g · F {item.fat} g
+                      E {de(item.protein)} g · KH {de(item.carbs)} g · F {de(item.fat)} g
                     </Text>
                   </Pressable>
                 )}
@@ -236,7 +244,11 @@ export function AddFoodModal({
           {mode === 'amount' && selected && (
             <View style={{ padding: 16 }}>
               <Text style={[styles.h2, { marginBottom: 4 }]}>{selected.name}</Text>
-              <Text style={[styles.muted, { marginBottom: 16 }]}>{selected.kcal} kcal pro 100 g</Text>
+              <Text style={[styles.muted, { marginBottom: 16 }]}>
+                {selected.brand ? `${selected.brand} · ` : ''}
+                {selected.kcal} kcal pro 100 g
+                {selected.barcode ? '\nQuelle: Open Food Facts bzw. eigene Angabe – bei Abweichung bitte mit der Packung vergleichen.' : ''}
+              </Text>
               <Field label="Menge in g / ml" keyboardType="decimal-pad" value={grams} onChangeText={setGrams} autoFocus selectTextOnFocus />
               <View style={[styles.chips]}>
                 {selected.portion && (
@@ -255,8 +267,7 @@ export function AddFoodModal({
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={styles.h1}>{Math.round(selected.kcal * factor)} kcal</Text>
                 <Text style={styles.muted}>
-                  E {(selected.protein * factor).toFixed(1)} g · KH {(selected.carbs * factor).toFixed(1)} g · F{' '}
-                  {(selected.fat * factor).toFixed(1)} g
+                  E {de(selected.protein * factor)} g · KH {de(selected.carbs * factor)} g · F {de(selected.fat * factor)} g
                 </Text>
               </View>
               <Button title="Hinzufügen" onPress={confirmAmount} disabled={g <= 0} />
@@ -282,6 +293,26 @@ export function AddFoodModal({
           )}
         </KeyboardAvoidingView>
       </SafeAreaView>
+      <BarcodeScanner
+        visible={scanning}
+        knownFoods={customFoods}
+        onClose={() => setScanning(false)}
+        onFound={(f) => {
+          setScanning(false);
+          if (!customFoods.some((c) => c.id === f.id)) onSaveFood(f);
+          pick(f);
+        }}
+        onNotFound={(code) => {
+          setScanning(false);
+          resetCustom();
+          setCBarcode(code);
+          setMode('custom');
+          Alert.alert(
+            'Produkt nicht gefunden',
+            'Trage die Nährwerte von der Packung ein. Beim nächsten Scan wird das Produkt dann direkt erkannt.',
+          );
+        }}
+      />
     </Modal>
   );
 }

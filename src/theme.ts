@@ -10,4 +10,7 @@ export const colors = {
   carbs: '#D08C2E',
   fat: '#9A5BA8',
   over: '#C0573E',
+  water: '#2B83B8',
+  waterSoft: '#E2F0F8',
+  energy: '#E0A526',
 };

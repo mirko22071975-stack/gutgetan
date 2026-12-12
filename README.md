@@ -8,7 +8,11 @@ Einfache, werbefreie Kalorien-App. Alle Daten bleiben lokal auf dem Gerät.
 - **Eigene Lebensmittel** anlegen (Werte von der Packung), lange drücken zum Löschen
 - **Schnelleintrag** nur mit kcal (für Gerichte ohne genaue Angaben)
 - **Kalorien und Makronährstoffe** (Eiweiß, Kohlenhydrate, Fett) mit Anteil an der Energie
-- **Verlauf**: 7-Tage-Diagramm mit Zielmarke und Wochenschnitt, Liste aller Tage
+- **Barcode-Scanner**: Produkt über die Kamera oder per Nummer suchen (Daten: Open Food Facts). Gescannte Produkte werden gespeichert und beim nächsten Mal ohne Internet erkannt; unbekannte Produkte lassen sich mit den Packungswerten anlegen
+- **Trinkmenge**: Schnellbuttons (+150/250/330/500 ml), Tagesziel im Profil einstellbar
+- **Befinden (Check-in)**: Energie 0–10, Befinden, Schlafqualität, Belastung (körperlich/geistig/emotional), PEM ja/nein, Beschwerden, „Was hat mir heute gutgetan?“ und Notiz
+- **Verlauf**: 14 Tage Energie & Belastung mit PEM-Markierung, Trinkmenge der Woche, Kalorien mit Zielmarke, Liste aller Tage
+- **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
 - **Profil**: Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
 
 ## Starten
@@ -17,7 +21,7 @@ npm install
 npx expo start
 ```
 Dann den QR-Code mit der App **Expo Go** scannen (iPhone: mit der Kamera, Android: in Expo Go).
-Die App verwendet nur Module, die in Expo Go enthalten sind. Ein eigener Build ist zum Testen also nicht nötig.
+Die App verwendet nur Module, die in Expo Go enthalten sind (inkl. Kamera). Ein eigener Build ist zum Testen also nicht nötig.
 
 ## Als echte App bauen (App Store / Play Store)
 ```bash
@@ -32,6 +36,10 @@ src/screens/TodayScreen.tsx  Tagebuch
 src/screens/HistoryScreen.tsx Verlauf
 src/screens/ProfileScreen.tsx Profil & Ziel
 src/components/AddFoodModal.tsx Suche, Menge, eigene Lebensmittel
+src/screens/WellbeingScreen.tsx Befinden-Check-in
+src/components/BarcodeScanner.tsx Kamera-Scanner
+src/off.ts                   Open-Food-Facts-Abfrage
+src/report.ts                Wochenbericht
 src/data/foods.ts            Lebensmittel-Startliste (hier erweitern)
 src/calc.ts                  Berechnungen
 src/storage.ts               Lokale Speicherung (AsyncStorage)

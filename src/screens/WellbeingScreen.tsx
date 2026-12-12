@@ -1,0 +1,160 @@
+import React from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { DayHeader } from '../components/DayHeader';
+import { Card, Chips, styles } from '../components/ui';
+import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
+import { colors } from '../theme';
+import { DayLog, Level, SYMPTOMS } from '../types';
+
+/** Erneutes Antippen der aktiven Auswahl hebt sie wieder auf. */
+function toggle<T>(current: T | undefined, v: T): T | undefined {
+  return current === v ? undefined : v;
+}
+
+const LEVELS: { value: Level; label: string }[] = LEVEL_LABEL.map((l, i) => ({ value: i as Level, label: l }));
+
+export function WellbeingScreen({
+  day,
+  setDay,
+  log,
+  updateLog,
+}: {
+  day: Date;
+  setDay: (d: Date) => void;
+  log: DayLog;
+  updateLog: (patch: Partial<DayLog>) => void;
+}) {
+  const symptoms = log.symptoms ?? [];
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      <DayHeader day={day} setDay={setDay} />
+      <Text style={[styles.muted, { marginBottom: 12 }]}>
+        Ein kurzer Check-in, am besten abends. Alles ist freiwillig – auch ein einzelner Wert hilft beim Erkennen von
+        Mustern.
+      </Text>
+
+      <Card>
+        <Text style={styles.h2}>Energie heute</Text>
+        <Text style={[styles.muted, { marginBottom: 10 }]}>0 = keine Energie · 10 = volle Energie</Text>
+        <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
+          {Array.from({ length: 11 }, (_, i) => {
+            const active = log.energy === i;
+            return (
+              <Text
+                key={i}
+                onPress={() => updateLog({ energy: toggle(log.energy, i) })}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  lineHeight: 40,
+                  textAlign: 'center',
+                  borderRadius: 20,
+                  overflow: 'hidden',
+                  fontWeight: '700',
+                  fontSize: 16,
+                  backgroundColor: active ? colors.energy : '#FBF3E0',
+                  color: active ? '#fff' : '#8A6A1F',
+                }}
+              >
+                {i}
+              </Text>
+            );
+          })}
+        </View>
+      </Card>
+
+      <Card>
+        <Text style={[styles.h2, { marginBottom: 10 }]}>Befinden</Text>
+        <Chips<number>
+          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: MOOD_LABEL[v] }))}
+          value={log.mood}
+          onChange={(v) => updateLog({ mood: toggle(log.mood, v) })}
+        />
+        <Text style={styles.label}>Wie erholsam war der Schlaf?</Text>
+        <Chips<number>
+          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: ['', 'gar nicht', 'wenig', 'mittel', 'gut', 'sehr gut'][v] }))}
+          value={log.sleep}
+          onChange={(v) => updateLog({ sleep: toggle(log.sleep, v) })}
+        />
+      </Card>
+
+      <Card>
+        <Text style={styles.h2}>Belastung heute</Text>
+        <Text style={[styles.muted, { marginBottom: 10 }]}>Wie viel hast du dir heute abverlangt?</Text>
+        <Text style={styles.label}>Körperlich (Haushalt, Wege, Bewegung)</Text>
+        <Chips<Level> options={LEVELS} value={log.strainPhysical} onChange={(v) => updateLog({ strainPhysical: toggle(log.strainPhysical, v) })} />
+        <Text style={styles.label}>Geistig (Konzentration, Bildschirm, Termine)</Text>
+        <Chips<Level> options={LEVELS} value={log.strainCognitive} onChange={(v) => updateLog({ strainCognitive: toggle(log.strainCognitive, v) })} />
+        <Text style={styles.label}>Emotional / Reize (Stress, Gespräche, Lärm)</Text>
+        <Chips<Level> options={LEVELS} value={log.strainEmotional} onChange={(v) => updateLog({ strainEmotional: toggle(log.strainEmotional, v) })} />
+      </Card>
+
+      <Card>
+        <Text style={styles.h2}>Verschlechterung nach Belastung (PEM / „Crash“)?</Text>
+        <Text style={[styles.muted, { marginBottom: 10 }]}>
+          Deutliche Zunahme der Beschwerden, oft zeitverzögert nach körperlicher, geistiger oder emotionaler Anstrengung.
+        </Text>
+        <Chips<string>
+          options={[
+            { value: 'nein', label: 'nein' },
+            { value: 'ja', label: 'ja' },
+          ]}
+          value={log.pem === undefined ? undefined : log.pem ? 'ja' : 'nein'}
+          onChange={(v) => {
+            const next = v === 'ja';
+            updateLog({ pem: log.pem === next ? undefined : next });
+          }}
+        />
+      </Card>
+
+      <Card>
+        <Text style={[styles.h2, { marginBottom: 10 }]}>Beschwerden heute</Text>
+        <View style={styles.chips}>
+          {SYMPTOMS.map((sym) => {
+            const active = symptoms.includes(sym);
+            return (
+              <Pressable
+                key={sym}
+                onPress={() =>
+                  updateLog({ symptoms: active ? symptoms.filter((x) => x !== sym) : [...symptoms, sym] })
+                }
+                accessibilityState={{ selected: active }}
+                style={[styles.chip, active && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, active && { color: '#fff' }]}>{sym}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
+      <Card>
+        <Text style={styles.h2}>Was hat mir heute gutgetan?</Text>
+        <Text style={[styles.muted, { marginBottom: 8 }]}>Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.</Text>
+        <TextInput
+          value={log.good ?? ''}
+          onChangeText={(good) => updateLog({ good })}
+          multiline
+          placeholder="z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester"
+          placeholderTextColor={colors.muted}
+          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
+        />
+        <Text style={[styles.label, { marginTop: 12 }]}>Notiz (optional)</Text>
+        <TextInput
+          value={log.note ?? ''}
+          onChangeText={(note) => updateLog({ note })}
+          multiline
+          placeholder="Besonderheiten, Termine, Fragen für das nächste Gespräch …"
+          placeholderTextColor={colors.muted}
+          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
+        />
+      </Card>
+      <Text style={[styles.muted, { textAlign: 'center' }]}>
+        Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.
+      </Text>
+    </ScrollView>
+  );
+}

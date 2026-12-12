@@ -2,30 +2,40 @@ import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
 import { Card, ProgressBar, styles } from '../components/ui';
-import { addDays, dateKey, formatDay, sum } from '../calc';
+import { dateKey, sum } from '../calc';
+import { DayHeader } from '../components/DayHeader';
+import { WaterCard } from '../components/WaterCard';
 import { colors } from '../theme';
-import { Diary, Entry, Food, Meal, MEALS } from '../types';
+import { DayLog, Diary, Entry, Food, Meal, MEALS } from '../types';
 
 export function TodayScreen({
+  day,
+  setDay,
+  log,
+  updateLog,
+  waterGoal,
   diary,
   setDiary,
   goal,
   customFoods,
   setCustomFoods,
 }: {
+  day: Date;
+  setDay: (d: Date) => void;
+  log: DayLog;
+  updateLog: (patch: Partial<DayLog>) => void;
+  waterGoal: number;
   diary: Diary;
   setDiary: (fn: (d: Diary) => Diary) => void;
   goal: number;
   customFoods: Food[];
   setCustomFoods: (fn: (f: Food[]) => Food[]) => void;
 }) {
-  const [day, setDay] = useState(() => new Date());
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
   const key = dateKey(day);
   const entries = diary[key] ?? [];
   const total = sum(entries);
   const remaining = goal - total.kcal;
-  const isToday = key === dateKey(new Date());
 
   const addEntry = (e: Entry) => setDiary((d) => ({ ...d, [key]: [...(d[key] ?? []), e] }));
   const removeEntry = (id: string) =>
@@ -50,22 +60,7 @@ export function TodayScreen({
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-        <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 12 }]}>
-          <Pressable onPress={() => setDay((d) => addDays(d, -1))} hitSlop={12} accessibilityLabel="Vorheriger Tag">
-            <Text style={{ fontSize: 28, color: colors.primary }}>‹</Text>
-          </Pressable>
-          <Pressable onPress={() => setDay(new Date())}>
-            <Text style={styles.h1}>{formatDay(day)}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => !isToday && setDay((d) => addDays(d, 1))}
-            hitSlop={12}
-            accessibilityLabel="Nächster Tag"
-            disabled={isToday}
-          >
-            <Text style={{ fontSize: 28, color: isToday ? colors.border : colors.primary }}>›</Text>
-          </Pressable>
-        </View>
+        <DayHeader day={day} setDay={setDay} />
 
         <Card>
           <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 10 }]}>
@@ -91,6 +86,8 @@ export function TodayScreen({
             <Macro label="Fett" grams={total.fat} pct={share(total.fat * 9)} color={colors.fat} />
           </View>
         </Card>
+
+        <WaterCard ml={log.water ?? 0} goal={waterGoal} onChange={(water) => updateLog({ water })} />
 
         {MEALS.map((m) => {
           const list = entries.filter((e) => e.meal === m.key);

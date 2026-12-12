@@ -19,6 +19,8 @@ export interface Food {
   portion?: number;
   portionLabel?: string;
   custom?: boolean;
+  barcode?: string;
+  brand?: string;
 }
 
 export interface Entry {
@@ -46,6 +48,39 @@ export interface Profile {
   goalMode: GoalMode;
   /** manuell gesetztes Ziel, überschreibt die Berechnung */
   manualGoal?: number;
+  /** Trinkziel in ml */
+  waterGoal?: number;
 }
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD
+
+export type Level = 0 | 1 | 2; // gering / mittel / hoch
+
+export const SYMPTOMS = [
+  'Fatigue',
+  'Brain Fog',
+  'Schmerzen',
+  'Kopfschmerzen',
+  'Schwindel',
+  'Herzrasen',
+  'Kribbeln/Taubheit',
+  'Reizempfindlichkeit',
+  'Verdauung',
+] as const;
+
+/** Tagesprotokoll für Trinkmenge, Energie und Befinden */
+export interface DayLog {
+  water?: number; // ml
+  energy?: number; // 0–10
+  mood?: number; // 1–5
+  sleep?: number; // 1–5 (wie erholsam)
+  strainPhysical?: Level;
+  strainCognitive?: Level;
+  strainEmotional?: Level;
+  pem?: boolean; // Verschlechterung nach Belastung
+  symptoms?: string[];
+  good?: string; // Was hat heute gutgetan?
+  note?: string;
+}
+
+export type Logs = Record<string, DayLog>;

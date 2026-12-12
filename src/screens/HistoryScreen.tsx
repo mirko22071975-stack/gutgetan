@@ -1,14 +1,25 @@
 import React, { useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { Card, styles } from '../components/ui';
+import { Alert, ScrollView, Share, Text, View } from 'react-native';
+import { Button, Card, styles } from '../components/ui';
+import { buildReport } from '../report';
 import { addDays, dateKey, sum } from '../calc';
 import { colors } from '../theme';
-import { Diary } from '../types';
+import { Diary, Logs } from '../types';
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const CHART_H = 160;
 
-export function HistoryScreen({ diary, goal }: { diary: Diary; goal: number }) {
+export function HistoryScreen({
+  diary,
+  logs,
+  goal,
+  waterGoal,
+}: {
+  diary: Diary;
+  logs: Logs;
+  goal: number;
+  waterGoal: number;
+}) {
   const days = useMemo(() => {
     const today = new Date();
     return Array.from({ length: 7 }, (_, i) => {
@@ -17,6 +28,30 @@ export function HistoryScreen({ diary, goal }: { diary: Diary; goal: number }) {
       return { d, kcal: Math.round(sum(entries).kcal), logged: entries.length > 0 };
     });
   }, [diary]);
+
+  const pacing = useMemo(() => {
+    const today = new Date();
+    return Array.from({ length: 14 }, (_, i) => {
+      const d = addDays(today, i - 13);
+      const l = logs[dateKey(d)] ?? {};
+      const strainVals = [l.strainPhysical, l.strainCognitive, l.strainEmotional].filter((v) => v !== undefined) as number[];
+      return {
+        d,
+        energy: l.energy,
+        strain: strainVals.length ? strainVals.reduce((a, b) => a + b, 0) : undefined, // 0–6
+        pem: !!l.pem,
+        water: l.water ?? 0,
+      };
+    });
+  }, [logs]);
+
+  const share = async () => {
+    try {
+      await Share.share({ message: buildReport(diary, logs, 7) });
+    } catch {
+      Alert.alert('Teilen nicht möglich', 'Der Bericht konnte nicht geteilt werden.');
+    }
+  };
 
   const logged = days.filter((x) => x.logged);
   const avg = logged.length ? Math.round(logged.reduce((a, x) => a + x.kcal, 0) / logged.length) : 0;
@@ -37,7 +72,72 @@ export function HistoryScreen({ diary, goal }: { diary: Diary; goal: number }) {
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
       <Text style={[styles.h1, { marginBottom: 12 }]}>Verlauf</Text>
       <Card>
-        <Text style={styles.h2}>Letzte 7 Tage</Text>
+        <Text style={styles.h2}>Energie & Belastung – 14 Tage</Text>
+        <Text style={[styles.muted, { marginBottom: 12 }]}>
+          Balken = Energie (0–10) · Punkte = Belastung gesamt · ⚡ = PEM
+        </Text>
+        <View style={{ height: 120, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
+          {pacing.map((x) => (
+            <View key={x.d.toISOString()} style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
+              {x.strain !== undefined && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    bottom: (x.strain / 6) * 100 - 4,
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: colors.over,
+                    zIndex: 1,
+                  }}
+                />
+              )}
+              <View
+                style={{
+                  width: '80%',
+                  height: x.energy === undefined ? 0 : Math.max(3, (x.energy / 10) * 100),
+                  borderRadius: 4,
+                  backgroundColor: colors.energy,
+                }}
+              />
+            </View>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
+          {pacing.map((x) => (
+            <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ fontSize: 11, height: 16 }}>{x.pem ? '⚡' : ''}</Text>
+              <Text style={[styles.muted, { fontSize: 10 }]}>{x.d.getDate()}.</Text>
+            </View>
+          ))}
+        </View>
+        <Text style={[styles.muted, { marginTop: 10 }]}>
+          Achte auf Muster: Folgt auf Tage mit hoher Belastung ein Energieeinbruch oder PEM? Das kann eine Grundlage für
+          das nächste Pacing-Gespräch sein.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={styles.h2}>Trinken – 7 Tage</Text>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+          {pacing.slice(-7).map((x) => (
+            <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
+              <View style={{ height: 60, width: '70%', justifyContent: 'flex-end', backgroundColor: colors.waterSoft, borderRadius: 6, overflow: 'hidden' }}>
+                <View style={{ height: `${Math.min(1, x.water / waterGoal) * 100}%`, backgroundColor: colors.water }} />
+              </View>
+              <Text style={[styles.muted, { fontSize: 11, marginTop: 4 }]}>{WD[x.d.getDay()]}</Text>
+              <Text style={[styles.muted, { fontSize: 10 }]}>{x.water ? (x.water / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–'}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <View style={{ marginBottom: 12 }}>
+        <Button title="Wochenbericht teilen" onPress={share} />
+      </View>
+
+      <Card>
+        <Text style={styles.h2}>Kalorien – 7 Tage</Text>
         <Text style={[styles.muted, { marginBottom: 16 }]}>
           {logged.length
             ? `Ø ${avg} kcal an ${logged.length} erfassten ${logged.length === 1 ? 'Tag' : 'Tagen'} · Ziel ${goal} kcal`

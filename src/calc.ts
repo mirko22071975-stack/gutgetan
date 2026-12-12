@@ -72,3 +72,18 @@ export function num(s: string): number | undefined {
 export function uid(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
+
+export const DEFAULT_WATER_GOAL = 1500;
+
+export function parseKey(k: string): Date {
+  const [y, m, d] = k.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export const LEVEL_LABEL = ['gering', 'mittel', 'hoch'] as const;
+export const MOOD_LABEL = ['', 'sehr schlecht', 'eher schlecht', 'mittel', 'eher gut', 'sehr gut'] as const;
+
+/** Zahl im deutschen Format, max. eine Nachkommastelle. */
+export function de(n: number, digits = 1): string {
+  return n.toLocaleString('de-DE', { maximumFractionDigits: digits });
+}

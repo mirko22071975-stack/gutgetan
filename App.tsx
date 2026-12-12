@@ -1,17 +1,20 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { dailyGoal } from './src/calc';
+import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { TodayScreen } from './src/screens/TodayScreen';
+import { WellbeingScreen } from './src/screens/WellbeingScreen';
 import { useAppData } from './src/storage';
 import { colors } from './src/theme';
+import { DayLog } from './src/types';
 
-type Tab = 'heute' | 'verlauf' | 'profil';
+type Tab = 'heute' | 'befinden' | 'verlauf' | 'profil';
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'heute', label: 'Tagebuch', icon: '🍽️' },
+  { key: 'befinden', label: 'Befinden', icon: '🌤️' },
   { key: 'verlauf', label: 'Verlauf', icon: '📊' },
   { key: 'profil', label: 'Profil', icon: '⚙️' },
 ];
@@ -27,7 +30,17 @@ export default function App() {
 function Main() {
   const data = useAppData();
   const [tab, setTab] = useState<Tab>('heute');
+  const [day, setDay] = useState(() => new Date());
   const goal = dailyGoal(data.profile);
+  const waterGoal = data.profile.waterGoal ?? DEFAULT_WATER_GOAL;
+  const key = dateKey(day);
+  const log = data.logs[key] ?? {};
+  const { setLogs } = data;
+
+  const updateLog = useCallback(
+    (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [key]: { ...(l[key] ?? {}), ...patch } })),
+    [key, setLogs],
+  );
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
@@ -40,6 +53,11 @@ function Main() {
         <View style={{ flex: 1 }}>
           {tab === 'heute' && (
             <TodayScreen
+              day={day}
+              setDay={setDay}
+              log={log}
+              updateLog={updateLog}
+              waterGoal={waterGoal}
               diary={data.diary}
               setDiary={data.setDiary}
               goal={goal}
@@ -47,20 +65,16 @@ function Main() {
               setCustomFoods={data.setCustomFoods}
             />
           )}
-          {tab === 'verlauf' && <HistoryScreen diary={data.diary} goal={goal} />}
+          {tab === 'befinden' && <WellbeingScreen day={day} setDay={setDay} log={log} updateLog={updateLog} />}
+          {tab === 'verlauf' && (
+            <HistoryScreen diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} />
+          )}
           {tab === 'profil' && (
             <ProfileScreen profile={data.profile} setProfile={data.setProfile} setDiary={data.setDiary} />
           )}
         </View>
       )}
-      <View
-        style={{
-          flexDirection: 'row',
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          backgroundColor: colors.card,
-        }}
-      >
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card }}>
         {TABS.map((t) => {
           const active = t.key === tab;
           return (

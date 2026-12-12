@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Chips, Field, styles } from '../components/ui';
-import { bmr, dailyGoal, num, suggestedGoal, tdee } from '../calc';
+import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { colors } from '../theme';
 import { Activity, Diary, GoalMode, Profile, Sex } from '../types';
 
@@ -25,6 +25,7 @@ export function ProfileScreen({
   const [height, setHeight] = useState(profile.heightCm?.toString() ?? '');
   const [weight, setWeight] = useState(profile.weightKg?.toString() ?? '');
   const [manual, setManual] = useState(profile.manualGoal?.toString() ?? '');
+  const [water, setWater] = useState(profile.waterGoal?.toString() ?? '');
 
   useEffect(() => {
     setAge(profile.age?.toString() ?? '');
@@ -118,6 +119,26 @@ export function ProfileScreen({
       </Card>
 
       <Card>
+        <Text style={[styles.h2, { marginBottom: 8 }]}>Trinkziel</Text>
+        <Text style={[styles.muted, { marginBottom: 10 }]}>
+          Als Orientierung gelten für Erwachsene etwa 1,5 Liter Getränke pro Tag; bei Hitze, Fieber oder Bewegung mehr.
+          Bei Herz- oder Nierenerkrankungen – oder wenn ärztlich mehr Flüssigkeit empfohlen wurde (z. B. bei
+          Kreislaufproblemen) – den Wert bitte ärztlich abstimmen.
+        </Text>
+        <Field
+          label="ml pro Tag"
+          keyboardType="number-pad"
+          value={water}
+          placeholder={String(DEFAULT_WATER_GOAL)}
+          onChangeText={(v) => {
+            setWater(v);
+            const n = num(v);
+            update({ waterGoal: n && n > 0 ? Math.round(n) : undefined });
+          }}
+        />
+      </Card>
+
+      <Card>
         <Text style={[styles.h2, { marginBottom: 6 }]}>Gut zu wissen</Text>
         <Text style={[styles.muted, { lineHeight: 19 }]}>
           Die App hilft beim Beobachten und Reflektieren – sie ersetzt keine ärztliche oder ernährungstherapeutische
@@ -128,7 +149,7 @@ export function ProfileScreen({
       </Card>
 
       <Button
-        title="Alle Tagebuch-Einträge löschen"
+        title="Alle Mahlzeiten-Einträge löschen"
         variant="secondary"
         onPress={() =>
           Alert.alert('Wirklich alles löschen?', 'Alle erfassten Mahlzeiten werden entfernt. Das lässt sich nicht rückgängig machen.', [
