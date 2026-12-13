@@ -1,13 +1,12 @@
 /**
- * Datenschutzerklärung (Entwurf). Vor einer Veröffentlichung im App Store / Google Play
- * die Platzhalter in [eckigen Klammern] ergänzen und den Text rechtlich prüfen lassen.
+ * Datenschutzerklärung. Vor einer Veröffentlichung im App Store / Google Play rechtlich prüfen lassen.
  */
 export const PRIVACY_UPDATED = 'Dezember 2026';
 
 export const PRIVACY: { title: string; text: string }[] = [
   {
     title: 'Verantwortlich',
-    text: '[Name und Anschrift der verantwortlichen Person bitte ergänzen]\nKontakt: [E-Mail-Adresse bitte ergänzen]',
+    text: 'Mirko Niederprüm\nKnüllstraße 22a\n37671 Höxter\nE-Mail: gesundmitmirko@gmx.de',
   },
   {
     title: 'Das Wichtigste in Kürze',

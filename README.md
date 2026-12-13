@@ -12,7 +12,7 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Zuletzt gegessen & Favoriten**: mit einem Tipp erneut eintragen, Stern merkt einen Eintrag als Favorit
 - **Menü ☰ auf Start**: Darstellung, Schriftgröße (normal/groß/sehr groß), Ruhiger Modus (blendet Kalorienzahlen und -ziele aus), Gesundheitsdaten, Erinnerungen
 - **Meine Daten**: Wochenbericht teilen, Sicherung als JSON-Datei erstellen und wieder einlesen (`src/backup.ts`) – z. B. für ein neues Handy
-- **Datenschutzerklärung** in der App (`src/content/privacy.ts`) – Entwurf mit Platzhaltern, vor Veröffentlichung ergänzen und rechtlich prüfen lassen
+- **Datenschutzerklärung** in der App (`src/content/privacy.ts`) – vor Veröffentlichung im Store rechtlich prüfen lassen
 - **Kalorien und Makronährstoffe** (Eiweiß, Kohlenhydrate, Fett) mit Anteil an der Energie
 - **Barcode-Scanner**: Produkt über die Kamera oder per Nummer suchen (Daten: Open Food Facts). Gescannte Produkte werden gespeichert und beim nächsten Mal ohne Internet erkannt; unbekannte Produkte lassen sich mit den Packungswerten anlegen
 - **Trinkmenge**: Schnellbuttons (+150/250/330/500 ml), Tagesziel unter Start einstellbar
