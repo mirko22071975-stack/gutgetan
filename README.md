@@ -12,6 +12,7 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Zuletzt gegessen & Favoriten**: mit einem Tipp erneut eintragen, Stern merkt einen Eintrag als Favorit
 - **Meine Beobachtungen** (Befinden): wählbare Bausteine Schlafzeiten, bewusste Pausen (mit optionaler Pausen-Erinnerung), Abendroutine und Koffein-Hinweis (erkennt späten Kaffee/Tee/Cola automatisch aus dem Tagebuch, `src/sleep.ts`). Verlauf zeigt 7 Tage und vorsichtige Beobachtungen, der Wochenbericht enthält die Angaben
 - **Menü ☰ auf Start**: Darstellung, Schriftgröße (normal/groß/sehr groß), Ruhiger Modus (blendet Kalorienzahlen und -ziele aus), Gesundheitsdaten, Erinnerungen
+- **Sprachen**: Deutsch, Englisch, Ukrainisch, Russisch – Auswahl beim ersten Start und im Menü (startet mit der Gerätesprache). Deutsche Texte sind die Schlüssel (`t()` in `src/i18n/index.ts`), Übersetzungen in `src/i18n/en.ts`, `uk.ts`, `ru.ts`. Neue Texte immer mit `t("…")` (bzw. `tk()` für Konstanten) schreiben und in allen drei Dateien ergänzen; fehlt eine Übersetzung, erscheint der deutsche Text
 - **Meine Daten**: Wochenbericht teilen, Sicherung als JSON-Datei erstellen und wieder einlesen (`src/backup.ts`) – z. B. für ein neues Handy
 - **Datenschutzerklärung** in der App (`src/content/privacy.ts`) – vor Veröffentlichung im Store rechtlich prüfen lassen
 - **Kalorien und Makronährstoffe** (Eiweiß, Kohlenhydrate, Fett) mit Anteil an der Energie

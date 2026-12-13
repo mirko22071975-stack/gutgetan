@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { health, healthUnavailableReason, HealthDay } from '../health';
 import { useTheme } from '../theme';
 import { Button, Card } from './ui';
+import { locale, t } from '../i18n';
 
 export function formatSleep(min?: number) {
   if (!min) return '–';
@@ -51,20 +52,19 @@ export function HealthCard({
 
   if (!health) {
     return (
-      <Card title="Gesundheitsdaten" icon="heart">
-        <Text style={styles.muted}>{healthUnavailableReason}</Text>
+      <Card title={t("Gesundheitsdaten")} icon="heart">
+        <Text style={styles.muted}>{t(healthUnavailableReason)}</Text>
       </Card>
     );
   }
 
   if (!enabled) {
     return (
-      <Card title="Gesundheitsdaten vom Handy" icon="heart">
+      <Card title={t("Gesundheitsdaten vom Handy")} icon="heart">
         <Text style={[styles.muted, { marginBottom: 12 }]}>
-          Schritte, Puls, Ruhepuls und Schlafdauer aus {health.sourceName} hier anzeigen – nur lesend. Die Daten bleiben
-          auf deinem Gerät.
+          {t("Schritte, Puls, Ruhepuls und Schlafdauer aus {0} hier anzeigen – nur lesend. Die Daten bleiben auf deinem Gerät.", health.sourceName)}
         </Text>
-        <Button title={`Mit ${health.sourceName} verbinden`} onPress={onConnect} />
+        <Button title={t("Mit {0} verbinden", health.sourceName)} onPress={onConnect} />
       </Card>
     );
   }
@@ -73,33 +73,33 @@ export function HealthCard({
   const empty = !d.steps && !d.hrAvg && !d.restingHr && !d.sleepMin;
   return (
     <Card
-      title={`Aus ${health.sourceName}`}
+      title={t("Aus {0}", health.sourceName)}
       icon="heart"
       right={
         busy ? (
           <ActivityIndicator color={colors.primary} />
         ) : (
           <Text onPress={onRefresh} accessibilityRole="button" style={{ color: colors.primary, fontWeight: '600' }}>
-            Aktualisieren
+            {t("Aktualisieren")}
           </Text>
         )
       }
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Tile icon="footsteps" label="Schritte" value={d.steps ? d.steps.toLocaleString('de-DE') : '–'} />
-        <Tile icon="heart" label="Ruhepuls" value={d.restingHr ? `${d.restingHr} /min` : '–'} />
+        <Tile icon="footsteps" label={t("Schritte")} value={d.steps ? d.steps.toLocaleString(locale()) : '–'} />
+        <Tile icon="heart" label={t("Ruhepuls")} value={d.restingHr ? `${d.restingHr} /min` : '–'} />
         <Tile
           icon="pulse"
-          label="Puls Ø"
+          label={t("Puls Ø")}
           value={d.hrAvg ? `${d.hrAvg} /min` : '–'}
-          sub={d.hrMin && d.hrMax ? `${d.hrMin}–${d.hrMax} /min` : undefined}
+          sub={d.hrMin && d.hrMax ? t("{0}–{1} /min", d.hrMin, d.hrMax) : undefined}
         />
-        <Tile icon="moon" label="Schlaf (Nacht davor)" value={formatSleep(d.sleepMin)} />
+        <Tile icon="moon" label={t("Schlaf (Nacht davor)")} value={formatSleep(d.sleepMin)} />
       </View>
       <Text style={[styles.muted, { marginTop: 10 }]}>
         {empty && !busy
-          ? `Für diesen Tag liegen keine Werte vor – oder der Zugriff wurde nicht erlaubt. Prüfe die Freigaben in ${health.sourceName}.`
-          : 'Messwerte von Handy oder Uhr sind Orientierung, keine Diagnose. Spannend ist der Vergleich mit deinem Energiegefühl.'}
+          ? t("Für diesen Tag liegen keine Werte vor – oder der Zugriff wurde nicht erlaubt. Prüfe die Freigaben in {0}.", health.sourceName)
+          : t("Messwerte von Handy oder Uhr sind Orientierung, keine Diagnose. Spannend ist der Vergleich mit deinem Energiegefühl.")}
       </Text>
     </Card>
   );

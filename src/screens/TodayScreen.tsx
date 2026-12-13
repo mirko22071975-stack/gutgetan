@@ -11,6 +11,7 @@ import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
 import { DayLog, Diary, Entry, Food, Logs, Meal, MEALS, Profile, QuickItem } from '../types';
 import { quickKey, recentItems, toQuick } from '../quick';
+import { t } from '../i18n';
 
 /** Gedämpfte Farbe je Mahlzeit – nur für Symbol und Balken. */
 const MEAL_COLOR_LIGHT: Record<Meal, string> = {
@@ -116,7 +117,7 @@ export function TodayScreen({
     });
 
   const askRemove = (e: Entry) =>
-    confirmDelete('Eintrag löschen?', `${e.name} (${e.kcal} kcal)`, () => removeEntry(e.id));
+    confirmDelete(t("Eintrag löschen?"), t("{0} ({1} kcal)", e.name, e.kcal), () => removeEntry(e.id));
 
   // Makro-Orientierung: Anteil an der Energie (4/4/9 kcal pro g)
   const macroKcal = total.protein * 4 + total.carbs * 4 + total.fat * 9;
@@ -139,20 +140,20 @@ export function TodayScreen({
           onDismissWelcomeBack={onDismissWelcomeBack}
         />
 
-        <Section title="Überblick" />
+        <Section title={t("Überblick")} />
         {!quiet && (
-        <Card title="Kalorien" icon="pie-chart">
+        <Card title={t("Kalorien")} icon="pie-chart">
           <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 10 }]}>
             <View>
-              <Text style={styles.muted}>Gegessen</Text>
+              <Text style={styles.muted}>{t("Gegessen")}</Text>
               <Text style={styles.h1}>{Math.round(total.kcal)}</Text>
             </View>
             <View style={{ alignItems: 'center' }}>
-              <Text style={styles.muted}>Ziel</Text>
+              <Text style={styles.muted}>{t("Ziel")}</Text>
               <Text style={[styles.h2, { marginTop: 4 }]}>{goal}</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.muted}>{remaining >= 0 ? 'Übrig' : 'Über Ziel'}</Text>
+              <Text style={styles.muted}>{remaining >= 0 ? t("Übrig") : t("Über Ziel")}</Text>
               <Text style={[styles.h1, { color: remaining >= 0 ? colors.primary : colors.over }]}>
                 {Math.abs(Math.round(remaining))}
               </Text>
@@ -160,16 +161,16 @@ export function TodayScreen({
           </View>
           <ProgressBar value={total.kcal} max={goal} color={remaining >= 0 ? colors.primary : colors.over} />
           <View style={[styles.row, { justifyContent: 'space-between', marginTop: 14 }]}>
-            <Macro label="Eiweiß" grams={total.protein} pct={share(total.protein * 4)} color={colors.protein} />
-            <Macro label="Kohlenhydrate" grams={total.carbs} pct={share(total.carbs * 4)} color={colors.carbs} />
-            <Macro label="Fett" grams={total.fat} pct={share(total.fat * 9)} color={colors.fat} />
+            <Macro label={t("Eiweiß")} grams={total.protein} pct={share(total.protein * 4)} color={colors.protein} />
+            <Macro label={t("Kohlenhydrate")} grams={total.carbs} pct={share(total.carbs * 4)} color={colors.carbs} />
+            <Macro label={t("Fett")} grams={total.fat} pct={share(total.fat * 9)} color={colors.fat} />
           </View>
         </Card>
         )}
 
         <WaterCard ml={log.water ?? 0} fromDrinks={drinkMl(entries)} goal={waterGoal} onChange={(water) => updateLog({ water })} />
 
-        <Section title="Mahlzeiten" />
+        <Section title={t("Mahlzeiten")} />
         {MEALS.map((m) => {
           const list = entries.filter((e) => e.meal === m.key);
           const kcal = Math.round(sum(list).kcal);
@@ -177,8 +178,8 @@ export function TodayScreen({
           const isNow = isToday && m.key === nowMeal;
           const c = (dark ? MEAL_COLOR_DARK : MEAL_COLOR_LIGHT)[m.key];
           const preview = list.length
-            ? `${list.length} ${list.length === 1 ? 'Eintrag' : 'Einträge'} · ${list.map((e) => e.name).join(' · ')}`
-            : 'Noch nichts eingetragen';
+            ? `${list.length} ${list.length === 1 ? t("Eintrag") : t("Einträge")} · ${list.map((e) => e.name).join(' · ')}`
+            : t("Noch nichts eingetragen");
           return (
             <View
               key={m.key}
@@ -192,7 +193,7 @@ export function TodayScreen({
                 <Pressable
                   onPress={list.length ? () => toggleOpen(m.key) : () => setModalMeal(m.key)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${m.label}${quiet ? '' : `, ${kcal} kcal`}, ${preview}${list.length ? (isOpen ? '. Einträge ausblenden' : '. Einträge anzeigen') : ''}`}
+                  accessibilityLabel={`${t(m.label)}${quiet ? '' : t(", {0} kcal", kcal)}, ${preview}${list.length ? (isOpen ? t(". Einträge ausblenden") : t(". Einträge anzeigen")) : ''}`}
                   accessibilityState={list.length ? { expanded: isOpen } : undefined}
                   style={({ pressed }) => [styles.row, { flex: 1, gap: 12, opacity: pressed ? 0.7 : 1 }]}
                 >
@@ -205,16 +206,16 @@ export function TodayScreen({
                     <View style={[styles.row, { justifyContent: 'space-between', gap: 8 }]}>
                       <View style={[styles.row, { gap: 6, flexShrink: 1 }]}>
                         <Text style={{ fontSize: fs(17), fontWeight: '700', color: colors.text }} numberOfLines={1}>
-                          {m.label}
+                          {t(m.label)}
                         </Text>
                         {isNow && (
                           <View style={{ backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
-                            <Text style={{ fontSize: fs(10), fontWeight: '800', color: colors.onPrimary, letterSpacing: 0.5 }}>JETZT</Text>
+                            <Text style={{ fontSize: fs(10), fontWeight: '800', color: colors.onPrimary, letterSpacing: 0.5 }}>{t("JETZT")}</Text>
                           </View>
                         )}
                       </View>
                       <View style={[styles.row, { gap: 4 }]}>
-                        {!quiet && <Text style={{ fontSize: fs(15), color: kcal ? colors.text : colors.muted }}>{kcal} kcal</Text>}
+                        {!quiet && <Text style={{ fontSize: fs(15), color: kcal ? colors.text : colors.muted }}>{t("{0} kcal", kcal)}</Text>}
                         {list.length > 0 && (
                           <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
                         )}
@@ -232,7 +233,7 @@ export function TodayScreen({
                   onPress={() => setModalMeal(m.key)}
                   hitSlop={6}
                   accessibilityRole="button"
-                  accessibilityLabel={`Zu ${m.label} hinzufügen`}
+                  accessibilityLabel={t("Zu {0} hinzufügen", t(m.label))}
                   style={({ pressed }) => ({
                     width: 38,
                     height: 38,
@@ -264,12 +265,12 @@ export function TodayScreen({
                     >
                       <View style={[styles.row, { justifyContent: 'space-between', gap: 10 }]}>
                         <Text style={[styles.text, { flex: 1 }]}>{e.name}</Text>
-                        {!quiet && <Text style={styles.text}>{e.kcal} kcal</Text>}
+                        {!quiet && <Text style={styles.text}>{t("{0} kcal", e.kcal)}</Text>}
                         <Pressable
                           onPress={() => toggleFavorite(toQuick(e))}
                           hitSlop={10}
                           accessibilityRole="button"
-                          accessibilityLabel={favKeys.has(quickKey(toQuick(e))) ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}
+                          accessibilityLabel={favKeys.has(quickKey(toQuick(e))) ? t("Aus Favoriten entfernen") : t("Als Favorit merken")}
                         >
                           <Ionicons
                             name={favKeys.has(quickKey(toQuick(e))) ? 'star' : 'star-outline'}
@@ -281,7 +282,7 @@ export function TodayScreen({
                       {e.grams > 0 && (
                         <Text style={styles.muted}>
                           {e.amountLabel ? `${e.amountLabel} · ` : ''}
-                          {e.drinkMl ? `${e.grams} ml · Getränk` : `${e.grams} g`}
+                          {e.drinkMl ? t("{0} ml · Getränk", e.grams) : `${e.grams} g`}
                         </Text>
                       )}
                     </Pressable>
@@ -292,7 +293,7 @@ export function TodayScreen({
           );
         })}
         {open.some((m) => entries.some((e) => e.meal === m)) && (
-          <Text style={[styles.muted, { textAlign: 'center' }]}>Tipp: Eintrag lange drücken, um ihn zu löschen.</Text>
+          <Text style={[styles.muted, { textAlign: 'center' }]}>{t("Tipp: Eintrag lange drücken, um ihn zu löschen.")}</Text>
         )}
         {footer}
       </ScrollView>
@@ -320,7 +321,7 @@ function Macro({ label, grams, pct, color }: { label: string; grams: number; pct
       <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color, marginBottom: 4 }} />
       <Text style={styles.text}>{grams.toFixed(0)} g</Text>
       <Text style={styles.muted}>{label}</Text>
-      <Text style={styles.muted}>{pct} % der kcal</Text>
+      <Text style={styles.muted}>{t("{0} % der kcal", pct)}</Text>
     </View>
   );
 }

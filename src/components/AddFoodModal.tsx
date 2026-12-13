@@ -23,6 +23,7 @@ import { quickKey } from '../quick';
 import { parseMeal } from '../quickParse';
 import { BarcodeScanner } from './BarcodeScanner';
 import { Button, Chips, Field } from './ui';
+import { getLang, t } from '../i18n';
 
 type Mode = 'search' | 'amount' | 'custom' | 'quick' | 'text';
 type Tab = 'speise' | 'getraenk';
@@ -126,7 +127,7 @@ export function AddFoodModal({
             onPress={() => onToggleFavorite(q)}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={fav ? `${q.name} aus Favoriten entfernen` : `${q.name} als Favorit merken`}
+            accessibilityLabel={fav ? t("{0} aus Favoriten entfernen", q.name) : t("{0} als Favorit merken", q.name)}
           >
             <Ionicons name={fav ? 'star' : 'star-outline'} size={22} color={fav ? colors.gold : colors.muted} />
           </Pressable>
@@ -143,7 +144,7 @@ export function AddFoodModal({
             </Text>
             <Text style={styles.muted}>
               {q.amountLabel ? `${q.amountLabel} · ` : ''}
-              {q.grams} {q.drinkMl != null ? 'ml' : 'g'}{quiet ? '' : ` · ${q.kcal} kcal`}
+              {q.grams} {q.drinkMl != null ? 'ml' : 'g'}{quiet ? '' : t(" · {0} kcal", q.kcal)}
             </Text>
           </View>
           <View
@@ -169,7 +170,7 @@ export function AddFoodModal({
         {favList.length > 0 && (
           <>
             <Text style={[styles.label, { marginTop: 8, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-              Favoriten
+              {t("Favoriten")}
             </Text>
             {favList.map(quickRow)}
           </>
@@ -177,38 +178,43 @@ export function AddFoodModal({
         {recentList.length > 0 && (
           <>
             <Text style={[styles.label, { marginTop: 14, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-              Zuletzt gegessen
+              {t("Zuletzt gegessen")}
             </Text>
             {recentList.map(quickRow)}
           </>
         )}
         <Text style={[styles.muted, { marginTop: 8 }]}>
-          Ein Tipp trägt es direkt ein. Mit dem Stern merkst du es dir als Favorit.
+          {t("Ein Tipp trägt es direkt ein. Mit dem Stern merkst du es dir als Favorit.")}
         </Text>
       </View>
     ) : undefined;
 
+  const lang = getLang();
+  // Grundlebensmittel in der gewählten Sprache (Suche findet auch den deutschen Namen)
+  const baseFoods = useMemo(() => BASE_FOODS.map((f) => ({ ...f, name: t(f.name), de: f.name })), [lang]);
   const sections = useMemo(() => {
     const fits = tab === 'speise' ? isFood : isDrink;
     const q = query.trim().toLowerCase();
     if (q) {
-      const data = [...customFoods, ...BASE_FOODS].filter((f) => fits(f) && f.name.toLowerCase().includes(q));
-      return data.length ? [{ title: 'Suchergebnisse', data }] : [];
+      const data = [...customFoods, ...baseFoods].filter(
+        (f) => fits(f) && (f.name.toLowerCase().includes(q) || String((f as { de?: string }).de ?? '').toLowerCase().includes(q)),
+      );
+      return data.length ? [{ title: t("Suchergebnisse"), data }] : [];
     }
-    const mealLabel = MEALS.find((m) => m.key === meal)?.label ?? '';
+    const mealLabel = t(MEALS.find((m) => m.key === meal)?.label ?? '');
     const own = customFoods.filter(fits);
-    const base = BASE_FOODS.filter(fits);
+    const base = baseFoods.filter(fits);
     // Typisches für diese Mahlzeit zuerst (z. B. bei Snacks: Chips, Eis & Süßes vor Obst)
     const suggested = base
       .filter((f) => f.meals?.includes(meal))
       .sort((x, y) => suggestionRank(x, meal) - suggestionRank(y, meal));
     const rest = base.filter((f) => !f.meals?.includes(meal));
     return [
-      { title: 'Eigene & gescannte', data: own },
-      { title: `Vorschläge für ${mealLabel}`, data: suggested },
-      { title: tab === 'speise' ? 'Weitere Speisen' : 'Weitere Getränke', data: rest },
+      { title: t("Eigene & gescannte"), data: own },
+      { title: t("Vorschläge für {0}", mealLabel), data: suggested },
+      { title: tab === 'speise' ? t("Weitere Speisen") : t("Weitere Getränke"), data: rest },
     ].filter((sec) => sec.data.length > 0);
-  }, [customFoods, query, tab, meal]);
+  }, [customFoods, baseFoods, query, tab, meal]);
 
   const resetCustom = () => {
     setCName('');
@@ -234,12 +240,12 @@ export function AddFoodModal({
   const base = selected ? TOPPING_BASES[selected.id] : undefined;
   const faces = base?.factor ?? 0;
   // Belag: Summe aller gewählten Beläge für alle Scheiben/Hälften
-  const chosen = (base?.groups.flatMap((grp) => grp.items) ?? []).filter((t) => toppings.includes(t.foodId));
+  const chosen = (base?.groups.flatMap((grp) => grp.items) ?? []).filter((it) => toppings.includes(it.foodId));
   const top = chosen.reduce(
-    (acc, t) => {
-      const food = toppingFood(t);
+    (acc, it) => {
+      const food = toppingFood(it);
       if (!food) return acc;
-      const gr = t.grams * faces * count;
+      const gr = it.grams * faces * count;
       return {
         grams: acc.grams + gr,
         kcal: acc.kcal + (food.kcal * gr) / 100,
@@ -265,7 +271,7 @@ export function AddFoodModal({
     onAdd({
       id: uid(),
       meal,
-      name: chosen.length ? `${selected.name} mit ${chosen.map((t) => t.label).join(', ')}` : selected.name,
+      name: chosen.length ? t('{0} mit {1}', selected.name, chosen.map((it) => t(it.label)).join(', ')) : selected.name,
       grams: Math.round(g + top.grams),
       kcal: Math.round(total.kcal),
       protein: +total.protein.toFixed(1),
@@ -281,7 +287,7 @@ export function AddFoodModal({
   const saveCustom = () => {
     const kcal = num(cKcal);
     if (!cName.trim() || kcal === undefined) {
-      notify('Angaben fehlen', 'Bitte mindestens Name und Kalorien angeben.');
+      notify(t("Angaben fehlen"), t("Bitte mindestens Name und Kalorien angeben."));
       return;
     }
     const food: Food = {
@@ -303,13 +309,13 @@ export function AddFoodModal({
   const saveQuick = () => {
     const kcal = num(cKcal);
     if (kcal === undefined || kcal <= 0) {
-      notify('Angaben fehlen', 'Bitte die Kalorien angeben.');
+      notify(t("Angaben fehlen"), t("Bitte die Kalorien angeben."));
       return;
     }
     onAdd({
       id: uid(),
       meal,
-      name: cName.trim() || 'Schnelleintrag',
+      name: cName.trim() || t("Schnelleintrag"),
       grams: 0,
       kcal: Math.round(kcal),
       protein: num(cP) ?? 0,
@@ -322,16 +328,16 @@ export function AddFoodModal({
   };
 
   const confirmDelete = (f: Food) =>
-    askDelete('Lebensmittel löschen?', `„${f.name}“ aus deinen eigenen Lebensmitteln entfernen?`, () =>
+    askDelete(t("Lebensmittel löschen?"), t("„{0}“ aus deinen eigenen Lebensmitteln entfernen?", f.name), () =>
       onDeleteFood(f.id),
     );
 
   const title =
-    mode === 'search' ? 'Hinzufügen'
-    : mode === 'amount' ? 'Menge festlegen'
-    : mode === 'custom' ? 'Eigenes Lebensmittel'
-    : mode === 'text' ? 'Schnell eintragen'
-    : 'Schnelleintrag';
+    mode === 'search' ? t("Hinzufügen")
+    : mode === 'amount' ? t("Menge festlegen")
+    : mode === 'custom' ? t("Eigenes Lebensmittel")
+    : mode === 'text' ? t("Schnell eintragen")
+    : t("Schnelleintrag");
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -340,30 +346,30 @@ export function AddFoodModal({
           <View style={[styles.row, { padding: 16, justifyContent: 'space-between' }]}>
             {mode !== 'search' ? (
               <Pressable onPress={() => setMode('search')} hitSlop={12}>
-                <Text style={{ color: colors.primary, fontSize: fs(16) }}>‹ Zurück</Text>
+                <Text style={{ color: colors.primary, fontSize: fs(16) }}>{t("‹ Zurück")}</Text>
               </Pressable>
             ) : (
               <View style={{ width: 60 }} />
             )}
             <Text style={styles.h2}>{title}</Text>
             <Pressable onPress={onClose} hitSlop={12}>
-              <Text style={{ color: colors.primary, fontSize: fs(16) }}>Schließen</Text>
+              <Text style={{ color: colors.primary, fontSize: fs(16) }}>{t("Schließen")}</Text>
             </Pressable>
           </View>
 
           <View style={{ paddingHorizontal: 16 }}>
-            <Chips options={MEALS.map((m) => ({ value: m.key, label: m.label }))} value={meal} onChange={setMeal} />
+            <Chips options={MEALS.map((m) => ({ value: m.key, label: t(m.label) }))} value={meal} onChange={setMeal} />
           </View>
 
           {mode === 'search' && (
             <View style={{ flex: 1, paddingHorizontal: 16 }}>
               <View style={[styles.row, { gap: 8, marginBottom: 10 }]}>
-                {(['speise', 'getraenk'] as Tab[]).map((t) => {
-                  const active = tab === t;
+                {(['speise', 'getraenk'] as Tab[]).map((it) => {
+                  const active = tab === it;
                   return (
                     <Pressable
-                      key={t}
-                      onPress={() => setTab(t)}
+                      key={it}
+                      onPress={() => setTab(it)}
                       accessibilityRole="tab"
                       accessibilityState={{ selected: active }}
                       style={{
@@ -378,12 +384,12 @@ export function AddFoodModal({
                     >
                       <View style={[styles.row, { gap: 8 }]}>
                         <Ionicons
-                          name={t === 'speise' ? (active ? 'restaurant' : 'restaurant-outline') : active ? 'cafe' : 'cafe-outline'}
+                          name={it === 'speise' ? (active ? 'restaurant' : 'restaurant-outline') : active ? 'cafe' : 'cafe-outline'}
                           size={18}
                           color={active ? colors.onPrimary : colors.text}
                         />
                         <Text style={{ fontSize: fs(16), fontWeight: '700', color: active ? colors.onPrimary : colors.text }}>
-                          {t === 'speise' ? 'Speisen' : 'Getränke'}
+                          {it === 'speise' ? t("Speisen") : t("Getränke")}
                         </Text>
                       </View>
                     </Pressable>
@@ -393,7 +399,7 @@ export function AddFoodModal({
               <Pressable
                 onPress={() => { setSkip([]); setMode('text'); }}
                 accessibilityRole="button"
-                accessibilityLabel="Schnell eintragen: einfach schreiben oder sprechen"
+                accessibilityLabel={t("Schnell eintragen: einfach schreiben oder sprechen")}
                 style={({ pressed }) => [
                   styles.row,
                   { gap: 12, padding: 12, borderRadius: 14, marginBottom: 10, backgroundColor: colors.accentSoft, opacity: pressed ? 0.7 : 1 },
@@ -403,13 +409,13 @@ export function AddFoodModal({
                   <Ionicons name="mic" size={20} color={colors.onPrimary} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.text, { fontWeight: '700' }]}>Schnell eintragen</Text>
-                  <Text style={styles.muted}>Einfach schreiben oder sprechen – ohne Suchen</Text>
+                  <Text style={[styles.text, { fontWeight: '700' }]}>{t("Schnell eintragen")}</Text>
+                  <Text style={styles.muted}>{t("Einfach schreiben oder sprechen – ohne Suchen")}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={20} color={colors.muted} />
               </Pressable>
               <TextInput
-                placeholder={tab === 'speise' ? 'Speise suchen, z. B. Haferflocken' : 'Getränk suchen, z. B. Kaffee'}
+                placeholder={tab === 'speise' ? t("Speise suchen, z. B. Haferflocken") : t("Getränk suchen, z. B. Kaffee")}
                 placeholderTextColor={colors.muted}
                 value={query}
                 onChangeText={setQuery}
@@ -418,13 +424,13 @@ export function AddFoodModal({
               />
               <View style={[styles.row, { gap: 8, marginBottom: 10 }]}>
                 <View style={{ flex: 1 }}>
-                  <Button title="+ Eigenes" variant="secondary" onPress={() => { resetCustom(); setCName(query); setMode('custom'); }} />
+                  <Button title={t("+ Eigenes")} variant="secondary" onPress={() => { resetCustom(); setCName(query); setMode('custom'); }} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Button title="Barcode" variant="secondary" onPress={() => setScanning(true)} />
+                  <Button title={t("Barcode")} variant="secondary" onPress={() => setScanning(true)} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Button title="Nur kcal" variant="secondary" onPress={() => { resetCustom(); setMode('quick'); }} />
+                  <Button title={t("Nur kcal")} variant="secondary" onPress={() => { resetCustom(); setMode('quick'); }} />
                 </View>
               </View>
               <SectionList
@@ -440,12 +446,12 @@ export function AddFoodModal({
                 )}
                 ListEmptyComponent={
                   <Text style={[styles.muted, { textAlign: 'center', marginTop: 24 }]}>
-                    Nichts gefunden – lege es als eigenes Lebensmittel an.
+                    {t("Nichts gefunden – lege es als eigenes Lebensmittel an.")}
                   </Text>
                 }
                 ListFooterComponent={
                   <Text style={[styles.muted, { marginVertical: 16 }]}>
-                    Richtwerte pro {tab === 'speise' ? '100 g' : '100 ml'}. Bei verpackten Produkten sind die Angaben auf der Packung genauer.
+                    {t("Richtwerte pro {0}. Bei verpackten Produkten sind die Angaben auf der Packung genauer.", tab === 'speise' ? '100 g' : t("100 ml"))}
                   </Text>
                 }
                 renderItem={({ item }) => (
@@ -466,12 +472,12 @@ export function AddFoodModal({
                         {item.name}
                         {item.custom ? '  ★' : ''}
                       </Text>
-                      {!quiet && <Text style={styles.muted}>{de(item.kcal, 0)} kcal</Text>}
+                      {!quiet && <Text style={styles.muted}>{t("{0} kcal", de(item.kcal, 0))}</Text>}
                     </View>
                     <Text style={styles.muted}>
                       {item.portion
-                        ? `${item.portionLabel ?? 'Portion'} = ${item.portion} ${tab === 'getraenk' ? 'ml' : 'g'}${quiet ? '' : ` ≈ ${Math.round((item.kcal * item.portion) / 100)} kcal`}`
-                        : quiet ? '' : `E ${de(item.protein)} g · KH ${de(item.carbs)} g · F ${de(item.fat)} g`}
+                        ? `${item.portionLabel ? t(item.portionLabel) : t("Portion")} = ${item.portion} ${tab === 'getraenk' ? 'ml' : 'g'}${quiet ? '' : t(" ≈ {0} kcal", Math.round((item.kcal * item.portion) / 100))}`
+                        : quiet ? '' : t("E {0} g · KH {1} g · F {2} g", de(item.protein), de(item.carbs), de(item.fat))}
                     </Text>
                   </Pressable>
                 )}
@@ -482,28 +488,28 @@ export function AddFoodModal({
           {mode === 'text' && (
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 4 }} keyboardShouldPersistTaps="handled">
               <Text style={[styles.muted, { marginBottom: 8 }]}>
-                Schreib auf, was du gegessen oder getrunken hast – so, wie du es sagen würdest.
+                {t("Schreib auf, was du gegessen oder getrunken hast – so, wie du es sagen würdest.")}
               </Text>
               <TextInput
                 value={freeText}
-                onChangeText={(t) => { setFreeText(t); setSkip([]); }}
-                placeholder="z. B. 2 Scheiben Dinkelbrot mit Butter und Käse, ein Kaffee mit Milch"
+                onChangeText={(it) => { setFreeText(it); setSkip([]); }}
+                placeholder={t("z. B. 2 Scheiben Dinkelbrot mit Butter und Käse, ein Kaffee mit Milch")}
                 placeholderTextColor={colors.muted}
                 multiline
                 autoFocus
-                accessibilityLabel="Was hast du gegessen oder getrunken?"
+                accessibilityLabel={t("Was hast du gegessen oder getrunken?")}
                 style={[styles.input, { minHeight: 90, textAlignVertical: 'top', paddingTop: 12 }]}
               />
               <View style={[styles.row, { gap: 8, marginTop: 8 }]}>
                 <Ionicons name="mic-outline" size={18} color={colors.muted} />
                 <Text style={[styles.muted, { flex: 1 }]}>
-                  Tipp: Tippe auf das Mikrofon deiner Tastatur und sprich einfach.
+                  {t("Tipp: Tippe auf das Mikrofon deiner Tastatur und sprich einfach.")}
                 </Text>
               </View>
 
               {parsed.items.length > 0 && (
                 <Text style={[styles.label, { marginTop: 18, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-                  Erkannt
+                  {t("Erkannt")}
                 </Text>
               )}
               {parsed.items.map((it, i) => {
@@ -518,14 +524,14 @@ export function AddFoodModal({
                       <Text style={[styles.text, off && { textDecorationLine: 'line-through' }]}>{it.entry.name}</Text>
                       <Text style={styles.muted}>
                         {it.entry.amountLabel ? `${it.entry.amountLabel} · ` : ''}
-                        {it.entry.grams} {it.drink ? 'ml' : 'g'}{quiet ? '' : ` · ${it.entry.kcal} kcal`}
+                        {it.entry.grams} {it.drink ? 'ml' : 'g'}{quiet ? '' : t(" · {0} kcal", it.entry.kcal)}
                       </Text>
                     </View>
                     <Pressable
                       onPress={() => setSkip((l) => (off ? l.filter((x) => x !== i) : [...l, i]))}
                       hitSlop={10}
                       accessibilityRole="button"
-                      accessibilityLabel={off ? `${it.entry.name} doch eintragen` : `${it.entry.name} weglassen`}
+                      accessibilityLabel={off ? t("{0} doch eintragen", it.entry.name) : `${it.entry.name} weglassen`}
                     >
                       <Ionicons name={off ? 'add-circle-outline' : 'close-circle-outline'} size={24} color={colors.muted} />
                     </Pressable>
@@ -535,10 +541,10 @@ export function AddFoodModal({
 
               {parsed.unknown.length > 0 && (
                 <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft }}>
-                  <Text style={[styles.text, { fontWeight: '700' }]}>Nicht erkannt</Text>
+                  <Text style={[styles.text, { fontWeight: '700' }]}>{t("Nicht erkannt")}</Text>
                   <Text style={[styles.text, { marginTop: 2 }]}>{parsed.unknown.map((u) => `„${u}“`).join(', ')}</Text>
                   <Text style={[styles.muted, { marginTop: 4 }]}>
-                    Das kannst du danach über die Suche oder „+ Eigenes“ eintragen – oder einfach weglassen.
+                    {t("Das kannst du danach über die Suche oder „+ Eigenes“ eintragen – oder einfach weglassen.")}
                   </Text>
                 </View>
               )}
@@ -546,11 +552,10 @@ export function AddFoodModal({
               {parsedItems.length > 0 && (
                 <View style={{ marginTop: 18 }}>
                   <Text style={[styles.muted, { marginBottom: 8 }]}>
-                    {quiet ? '' : `Zusammen ca. ${parsedItems.reduce((a, it) => a + it.entry.kcal, 0)} kcal · `}Mengen sind Richtwerte und lassen sich
-                    im Tagebuch jederzeit löschen.
+                    {t("{0}Mengen sind Richtwerte und lassen sich im Tagebuch jederzeit löschen.", quiet ? '' : t("Zusammen ca. {0} kcal · ", parsedItems.reduce((a, it) => a + it.entry.kcal, 0)))}
                   </Text>
                   <Button
-                    title={parsedItems.length === 1 ? '1 Eintrag übernehmen' : `${parsedItems.length} Einträge übernehmen`}
+                    title={parsedItems.length === 1 ? t("1 Eintrag übernehmen") : t("{0} Einträge übernehmen", parsedItems.length)}
                     onPress={addParsed}
                   />
                 </View>
@@ -563,8 +568,8 @@ export function AddFoodModal({
               <Text style={[styles.h2, { marginBottom: 4 }]}>{selected.name}</Text>
               <Text style={[styles.muted, { marginBottom: 16 }]}>
                 {selected.brand ? `${selected.brand} · ` : ''}
-                {quiet ? '' : `${de(selected.kcal, 0)} kcal pro 100 ${asDrink ? 'ml' : 'g'}`}
-                {selected.barcode ? '\nQuelle: Open Food Facts bzw. eigene Angabe – bei Abweichung bitte mit der Packung vergleichen.' : ''}
+                {quiet ? '' : t("{0} kcal pro 100 {1}", de(selected.kcal, 0), asDrink ? 'ml' : 'g')}
+                {selected.barcode ? t("\nQuelle: Open Food Facts bzw. eigene Angabe – bei Abweichung bitte mit der Packung vergleichen.") : ''}
               </Text>
               {byCount ? (
                 <View style={{ alignItems: 'center', marginBottom: 16 }}>
@@ -573,7 +578,7 @@ export function AddFoodModal({
                       onPress={() => setCount((c) => Math.max(1, c - 1))}
                       disabled={count <= 1}
                       accessibilityRole="button"
-                      accessibilityLabel="Weniger"
+                      accessibilityLabel={t("Weniger")}
                       style={({ pressed }) => [stepBtn, { opacity: count <= 1 ? 0.35 : pressed ? 0.6 : 1 }]}
                     >
                       <Ionicons name="remove" size={30} color={colors.primary} />
@@ -584,7 +589,7 @@ export function AddFoodModal({
                     <Pressable
                       onPress={() => setCount((c) => Math.min(99, c + 1))}
                       accessibilityRole="button"
-                      accessibilityLabel="Mehr"
+                      accessibilityLabel={t("Mehr")}
                       style={({ pressed }) => [stepBtn, { opacity: pressed ? 0.6 : 1 }]}
                     >
                       <Ionicons name="add" size={30} color={colors.primary} />
@@ -599,7 +604,7 @@ export function AddFoodModal({
                 </View>
               ) : (
                 <>
-                  <Field label={asDrink ? 'Menge in ml' : 'Menge in g'} keyboardType="decimal-pad" value={grams} onChangeText={setGrams} autoFocus selectTextOnFocus />
+                  <Field label={asDrink ? t("Menge in ml") : t("Menge in g")} keyboardType="decimal-pad" value={grams} onChangeText={setGrams} autoFocus selectTextOnFocus />
                   <View style={[styles.chips]}>
                     {(asDrink ? [150, 200, 250, 330, 500] : [50, 100, 150, 200]).map((v) => (
                       <Pressable key={v} style={styles.chip} onPress={() => setGrams(String(v))}>
@@ -611,22 +616,22 @@ export function AddFoodModal({
               )}
               {base && (
                 <View style={{ marginBottom: 8 }}>
-                  <Text style={[styles.h2, { fontSize: fs(16), marginBottom: 2 }]}>{base.title}</Text>
+                  <Text style={[styles.h2, { fontSize: fs(16), marginBottom: 2 }]}>{t(base.title)}</Text>
                   <Text style={[styles.muted, { marginBottom: 10 }]}>
-                    {base.hint}
+                    {t(base.hint, t(base.unit))}
                   </Text>
                   {base.groups.map((grp) => (
                     <View key={grp.title}>
-                      <Text style={styles.label}>{grp.title}</Text>
+                      <Text style={styles.label}>{t(grp.title)}</Text>
                       <View style={styles.chips}>
-                        {grp.items.map((t) => {
-                          const active = toppings.includes(t.foodId);
+                        {grp.items.map((it) => {
+                          const active = toppings.includes(it.foodId);
                           return (
                             <Pressable
-                              key={t.foodId}
+                              key={it.foodId}
                               onPress={() =>
                                 setToppings((cur) =>
-                                  active ? cur.filter((x) => x !== t.foodId) : [...cur, t.foodId],
+                                  active ? cur.filter((x) => x !== it.foodId) : [...cur, it.foodId],
                                 )
                               }
                               accessibilityRole="button"
@@ -634,7 +639,7 @@ export function AddFoodModal({
                               style={[styles.chip, { paddingVertical: 6 }, active && styles.chipActive]}
                             >
                               <Text style={[styles.chipText, { fontSize: fs(13) }, active && { color: colors.onPrimary }]}>
-                                {t.label}
+                                {t(it.label)}
                               </Text>
                             </Pressable>
                           );
@@ -645,17 +650,17 @@ export function AddFoodModal({
                 </View>
               )}
               {!quiet && <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={styles.h1}>{Math.round(total.kcal)} kcal</Text>
+                <Text style={styles.h1}>{t("{0} kcal", Math.round(total.kcal))}</Text>
                 <Text style={styles.muted}>
-                  E {de(total.protein)} g · KH {de(total.carbs)} g · F {de(total.fat)} g
+                  {t("E {0} g · KH {1} g · F {2} g", de(total.protein), de(total.carbs), de(total.fat))}
                 </Text>
                 {top.kcal > 0 && (
                   <Text style={[styles.muted, { marginTop: 4 }]}>
-                    davon {selected.name} {Math.round(selected.kcal * factor)} kcal · {base?.groups === TOPPING_BASES.muesli.groups ? 'Zutaten' : 'Belag'} {Math.round(top.kcal)} kcal
+                    {t("davon {0} {1} kcal · {2} {3} kcal", selected.name, Math.round(selected.kcal * factor), base?.groups === TOPPING_BASES.muesli.groups ? t("Zutaten") : t("Belag"), Math.round(top.kcal))}
                   </Text>
                 )}
               </View>}
-              <Button title="Hinzufügen" onPress={confirmAmount} disabled={g <= 0} />
+              <Button title={t("Hinzufügen")} onPress={confirmAmount} disabled={g <= 0} />
             </ScrollView>
           )}
 
@@ -663,27 +668,27 @@ export function AddFoodModal({
             <View style={{ padding: 16 }}>
               <Text style={[styles.muted, { marginBottom: 12 }]}>
                 {mode === 'custom'
-                  ? `Werte pro 100 ${cKind === 'getraenk' ? 'ml' : 'g'}, z. B. von der Packung. Wird für später gespeichert.`
-                  : 'Für Gerichte ohne genaue Angaben: einfach die geschätzten Kalorien eintragen.'}
+                  ? t("Werte pro 100 {0}, z. B. von der Packung. Wird für später gespeichert.", cKind === 'getraenk' ? 'ml' : 'g')
+                  : t("Für Gerichte ohne genaue Angaben: einfach die geschätzten Kalorien eintragen.")}
               </Text>
               {mode === 'custom' && (
                 <Chips<FoodKind>
                   options={[
-                    { value: 'speise', label: 'Speise' },
-                    { value: 'getraenk', label: 'Getränk' },
+                    { value: 'speise', label: t("Speise") },
+                    { value: 'getraenk', label: t("Getränk") },
                   ]}
                   value={cKind}
                   onChange={setCKind}
                 />
               )}
-              <Field label={mode === 'custom' ? 'Name' : 'Bezeichnung (optional)'} value={cName} onChangeText={setCName} />
-              <Field label={mode === 'custom' ? `Kalorien (kcal / 100 ${cKind === 'getraenk' ? 'ml' : 'g'})` : 'Kalorien (kcal)'} keyboardType="decimal-pad" value={cKcal} onChangeText={setCKcal} />
+              <Field label={mode === 'custom' ? t("Name") : t("Bezeichnung (optional)")} value={cName} onChangeText={setCName} />
+              <Field label={mode === 'custom' ? t("Kalorien (kcal / 100 {0})", cKind === 'getraenk' ? 'ml' : 'g') : t("Kalorien (kcal)")} keyboardType="decimal-pad" value={cKcal} onChangeText={setCKcal} />
               <View style={[styles.row, { gap: 8 }]}>
-                <Field label="Eiweiß (g)" keyboardType="decimal-pad" value={cP} onChangeText={setCP} />
-                <Field label="Kohlenh. (g)" keyboardType="decimal-pad" value={cC} onChangeText={setCC} />
-                <Field label="Fett (g)" keyboardType="decimal-pad" value={cF} onChangeText={setCF} />
+                <Field label={t("Eiweiß (g)")} keyboardType="decimal-pad" value={cP} onChangeText={setCP} />
+                <Field label={t("Kohlenh. (g)")} keyboardType="decimal-pad" value={cC} onChangeText={setCC} />
+                <Field label={t("Fett (g)")} keyboardType="decimal-pad" value={cF} onChangeText={setCF} />
               </View>
-              <Button title={mode === 'custom' ? 'Speichern & weiter' : 'Eintragen'} onPress={mode === 'custom' ? saveCustom : saveQuick} />
+              <Button title={mode === 'custom' ? t("Speichern & weiter") : t("Eintragen")} onPress={mode === 'custom' ? saveCustom : saveQuick} />
             </View>
           )}
         </KeyboardAvoidingView>
@@ -704,8 +709,8 @@ export function AddFoodModal({
           setCBarcode(code);
           setMode('custom');
           notify(
-            'Produkt nicht gefunden',
-            'Trage die Nährwerte von der Packung ein. Beim nächsten Scan wird das Produkt dann direkt erkannt.',
+            t("Produkt nicht gefunden"),
+            t("Trage die Nährwerte von der Packung ein. Beim nächsten Scan wird das Produkt dann direkt erkannt."),
           );
         }}
       />

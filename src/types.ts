@@ -1,12 +1,13 @@
 import type { HealthDay } from './health/types';
+import { tk } from './i18n';
 export type Meal = 'fruehstueck' | 'mittag' | 'nachmittag' | 'abend' | 'snack';
 
 export const MEALS: { key: Meal; label: string }[] = [
-  { key: 'fruehstueck', label: 'Frühstück' },
-  { key: 'mittag', label: 'Mittagessen' },
-  { key: 'nachmittag', label: 'Nachmittag' },
-  { key: 'abend', label: 'Abendessen' },
-  { key: 'snack', label: 'Snacks' },
+  { key: 'fruehstueck', label: tk("Frühstück") },
+  { key: 'mittag', label: tk("Mittagessen") },
+  { key: 'nachmittag', label: tk("Nachmittag") },
+  { key: 'abend', label: tk("Abendessen") },
+  { key: 'snack', label: tk("Snacks") },
 ];
 
 /** speise = Essen, getraenk = Getränk, beides = z. B. Milch */
@@ -105,6 +106,8 @@ export interface Profile {
   fontScale?: 1 | 1.15 | 1.3;
   /** Ruhiger Modus: keine Kalorienzahlen und -ziele anzeigen */
   quiet?: boolean;
+  /** Sprache der App */
+  language?: 'de' | 'en' | 'uk' | 'ru';
   /** gewählte Beobachtungs-Bausteine */
   modules?: ObsModule[];
   /** Erinnerung an bewusste Pausen */
@@ -115,14 +118,14 @@ export interface Profile {
 export type ObsModule = 'schlafzeiten' | 'pausen' | 'abendroutine' | 'koffein';
 
 export const ROUTINE_OPTIONS = [
-  'Tee',
-  'Warme Dusche / Bad',
-  'Muskelentspannung',
-  'Sanftes Dehnen / Yoga',
-  'Atemübung',
-  'Bildschirm früh aus',
-  'Lesen',
-  'Musik / Hörbuch',
+  tk("Tee"),
+  tk("Warme Dusche / Bad"),
+  tk("Muskelentspannung"),
+  tk("Sanftes Dehnen / Yoga"),
+  tk("Atemübung"),
+  tk("Bildschirm früh aus"),
+  tk("Lesen"),
+  tk("Musik / Hörbuch"),
 ] as const;
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD
@@ -130,15 +133,15 @@ export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD
 export type Level = 0 | 1 | 2; // gering / mittel / hoch
 
 export const SYMPTOMS = [
-  'Fatigue',
-  'Brain Fog',
-  'Schmerzen',
-  'Kopfschmerzen',
-  'Schwindel',
-  'Herzrasen',
-  'Kribbeln/Taubheit',
-  'Reizempfindlichkeit',
-  'Verdauung',
+  tk("Fatigue"),
+  tk("Brain Fog"),
+  tk("Schmerzen"),
+  tk("Kopfschmerzen"),
+  tk("Schwindel"),
+  tk("Herzrasen"),
+  tk('Kribbeln/Taubheit'),
+  tk("Reizempfindlichkeit"),
+  tk("Verdauung"),
 ] as const;
 
 /** Tagesprotokoll für Trinkmenge, Energie und Befinden */

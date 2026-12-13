@@ -14,6 +14,7 @@ import { TreasureHint } from '../components/TreasureHint';
 import { treasures } from '../insights';
 import { TreasureScreen } from './TreasureScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { t } from '../i18n';
 
 
 export function WellbeingScreen({
@@ -74,35 +75,34 @@ export function WellbeingScreen({
         <View style={[styles.row, { gap: 10, padding: 14, borderRadius: 16, marginBottom: 4, backgroundColor: scale[0] + '26', alignItems: 'flex-start' }]}>
           <Ionicons name="bed" size={20} color={scale[0]} style={{ marginTop: 1 }} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.text, { fontWeight: '700' }]}>Crash-Tag – nur das Nötigste</Text>
+            <Text style={[styles.text, { fontWeight: '700' }]}>{t("Crash-Tag – nur das Nötigste")}</Text>
             <Text style={[styles.muted, { marginTop: 2 }]}>
-              Trag nur ein, was gerade leicht geht. Alles andere kann warten – Ruhe hat heute Vorrang.
+              {t("Trag nur ein, was gerade leicht geht. Alles andere kann warten – Ruhe hat heute Vorrang.")}
             </Text>
           </View>
         </View>
       ) : (
       <Text style={[styles.muted, { marginBottom: 4 }]}>
-        Ein kurzer Check-in, am besten abends. Alles ist freiwillig – auch ein einzelner Wert hilft beim Erkennen von
-        Mustern.
+        {t("Ein kurzer Check-in, am besten abends. Alles ist freiwillig – auch ein einzelner Wert hilft beim Erkennen von Mustern.")}
       </Text>
       )}
 
       {crash ? (
         <>
-          <Section title="Das Nötigste" />
-      <Card title="Verschlechterung nach Belastung?" icon="flash-off" tint={scale[0]}>
-        <Text style={[styles.text, { fontWeight: '600', marginBottom: 2 }]}>PEM / „Crash“</Text>
+          <Section title={t("Das Nötigste")} />
+      <Card title={t("Verschlechterung nach Belastung?")} icon="flash-off" tint={scale[0]}>
+        <Text style={[styles.text, { fontWeight: '600', marginBottom: 2 }]}>{t("PEM / „Crash“")}</Text>
         <Text style={[styles.muted, { marginBottom: 10 }]}>
-          Deutliche Zunahme der Beschwerden, oft zeitverzögert nach körperlicher, geistiger oder emotionaler Anstrengung.
+          {t("Deutliche Zunahme der Beschwerden, oft zeitverzögert nach körperlicher, geistiger oder emotionaler Anstrengung.")}
         </Text>
-        <YesNo value={log.pem} onChange={(pem) => updateLog({ pem })} no="Nein" yes="Ja, Crash" />
+        <YesNo value={log.pem} onChange={(pem) => updateLog({ pem })} no={t("Nein")} yes={t("Ja, Crash")} />
       </Card>
 
-      <Card title="Energie heute" icon="flash" accent="gold">
+      <Card title={t("Energie heute")} icon="flash" accent="gold">
         <EnergyMeter value={log.energy} onChange={(energy) => updateLog({ energy })} />
       </Card>
 
-      <Card title="Beschwerden heute" icon="medkit" tint={scale[1]}>
+      <Card title={t("Beschwerden heute")} icon="medkit" tint={scale[1]}>
         <View style={styles.chips}>
           <Pressable
             onPress={() => updateLog({ noSymptoms: log.noSymptoms ? undefined : true, symptoms: [] })}
@@ -115,7 +115,7 @@ export function WellbeingScreen({
               size={16}
               color={log.noSymptoms ? colors.onPrimary : colors.primary}
             />
-            <Text style={[styles.chipText, log.noSymptoms && { color: colors.onPrimary }]}>Keine Beschwerden</Text>
+            <Text style={[styles.chipText, log.noSymptoms && { color: colors.onPrimary }]}>{t("Keine Beschwerden")}</Text>
           </Pressable>
           {SYMPTOMS.map((sym) => {
             const active = symptoms.includes(sym);
@@ -131,7 +131,7 @@ export function WellbeingScreen({
                 accessibilityState={{ selected: active }}
                 style={[styles.chip, active && styles.chipActive]}
               >
-                <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{sym}</Text>
+                <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{t(sym)}</Text>
               </Pressable>
             );
           })}
@@ -145,29 +145,29 @@ export function WellbeingScreen({
             style={({ pressed }) => [styles.row, { gap: 8, justifyContent: 'center', paddingVertical: 12, opacity: pressed ? 0.6 : 1 }]}
           >
             <Text style={{ color: colors.primary, fontWeight: '600', fontSize: fs(15) }}>
-              {showAll ? 'Weitere Angaben ausblenden' : 'Weitere Angaben (optional)'}
+              {showAll ? t("Weitere Angaben ausblenden") : t("Weitere Angaben (optional)")}
             </Text>
             <Ionicons name={showAll ? 'chevron-up' : 'chevron-down'} size={18} color={colors.primary} />
           </Pressable>
           {showAll && (
             <>
-      <Section title="Wie geht es mir?" />
-      <Card title="Befinden & Schlaf" icon="partly-sunny" tint={scale[3]}>
-        <Text style={[styles.label, { marginTop: 0 }]}>Wie geht es dir heute?</Text>
+      <Section title={t("Wie geht es mir?")} />
+      <Card title={t("Befinden & Schlaf")} icon="partly-sunny" tint={scale[3]}>
+        <Text style={[styles.label, { marginTop: 0 }]}>{t("Wie geht es dir heute?")}</Text>
         <IconScale
-          label="Wie geht es dir heute?"
+          label={t("Wie geht es dir heute?")}
           value={log.mood}
           onChange={(mood) => updateLog({ mood })}
           icons={['emoticon-cry-outline', 'emoticon-sad-outline', 'emoticon-neutral-outline', 'emoticon-happy-outline', 'emoticon-excited-outline']}
-          labels={[1, 2, 3, 4, 5].map((v) => MOOD_LABEL[v])}
+          labels={[1, 2, 3, 4, 5].map((v) => t(MOOD_LABEL[v]))}
         />
-        <Text style={[styles.label, { marginTop: 8 }]}>Wie erholsam war der Schlaf?</Text>
+        <Text style={[styles.label, { marginTop: 8 }]}>{t("Wie erholsam war der Schlaf?")}</Text>
         <IconScale
-          label="Wie erholsam war der Schlaf?"
+          label={t("Wie erholsam war der Schlaf?")}
           value={log.sleep}
           onChange={(sleep) => updateLog({ sleep })}
           icons={['battery-10', 'battery-30', 'battery-50', 'battery-80', 'battery']}
-          labels={['gar nicht', 'wenig', 'mittel', 'gut', 'sehr gut']}
+          labels={[t("gar nicht"), t('wenig'), t('mittel'), t('gut'), t("sehr gut")]}
         />
       </Card>
 
@@ -183,23 +183,23 @@ export function WellbeingScreen({
 
       <Observations modules={modules} setModules={setModules} log={log} updateLog={updateLog} logs={logs} day={day} entries={entries} />
 
-      <Section title="Was war heute los?" />
-      <Card title="Belastung heute" icon="trending-up" tint={colors.accent}>
-        <Text style={[styles.muted, { marginBottom: 12 }]}>Wie viel hast du dir heute abverlangt?</Text>
-        <LevelRow<Level> icon="walk" title="Körperlich" hint="Haushalt, Wege, Bewegung" labels={LEVEL_LABEL} value={log.strainPhysical} onChange={(strainPhysical) => updateLog({ strainPhysical })} />
-        <LevelRow<Level> icon="brain" title="Geistig" hint="Konzentration, Bildschirm, Termine" labels={LEVEL_LABEL} value={log.strainCognitive} onChange={(strainCognitive) => updateLog({ strainCognitive })} />
-        <LevelRow<Level> icon="account-heart-outline" title="Emotional" hint="Stress, Gespräche, Lärm" labels={LEVEL_LABEL} value={log.strainEmotional} onChange={(strainEmotional) => updateLog({ strainEmotional })} />
+      <Section title={t("Was war heute los?")} />
+      <Card title={t("Belastung heute")} icon="trending-up" tint={colors.accent}>
+        <Text style={[styles.muted, { marginBottom: 12 }]}>{t("Wie viel hast du dir heute abverlangt?")}</Text>
+        <LevelRow<Level> icon="walk" title={t("Körperlich")} hint={t("Haushalt, Wege, Bewegung")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainPhysical} onChange={(strainPhysical) => updateLog({ strainPhysical })} />
+        <LevelRow<Level> icon="brain" title={t("Geistig")} hint={t("Konzentration, Bildschirm, Termine")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainCognitive} onChange={(strainCognitive) => updateLog({ strainCognitive })} />
+        <LevelRow<Level> icon="account-heart-outline" title={t("Emotional")} hint={t("Stress, Gespräche, Lärm")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainEmotional} onChange={(strainEmotional) => updateLog({ strainEmotional })} />
       </Card>
 
-      <Section title="Für mich" />
+      <Section title={t("Für mich")} />
       <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
-      <Card title="Was hat mir heute gutgetan?" icon="leaf" accent="gold">
-        <Text style={[styles.muted, { marginBottom: 8 }]}>Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.</Text>
+      <Card title={t("Was hat mir heute gutgetan?")} icon="leaf" accent="gold">
+        <Text style={[styles.muted, { marginBottom: 8 }]}>{t("Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.")}</Text>
         <TextInput
           value={log.good ?? ''}
           onChangeText={(good) => updateLog({ good })}
           multiline
-          placeholder="z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester"
+          placeholder={t("z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester")}
           placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
         />
@@ -213,49 +213,49 @@ export function WellbeingScreen({
         >
           <Ionicons name="leaf" size={18} color={colors.gold} />
           <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
-            Meine Schatzkiste{treasureCount ? ` (${treasureCount})` : ''}
+            {t("Meine Schatzkiste{0}", treasureCount ? ` (${treasureCount})` : '')}
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
-        <Text style={[styles.label, { marginTop: 12 }]}>Notiz (optional)</Text>
+        <Text style={[styles.label, { marginTop: 12 }]}>{t("Notiz (optional)")}</Text>
         <TextInput
           value={log.note ?? ''}
           onChangeText={(note) => updateLog({ note })}
           multiline
-          placeholder="Besonderheiten, Termine, Fragen für das nächste Gespräch …"
+          placeholder={t("Besonderheiten, Termine, Fragen für das nächste Gespräch …")}
           placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
         />
       </Card>
       <Text style={[styles.muted, { textAlign: 'center' }]}>
-        Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.
+        {t("Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.")}
       </Text>
             </>
           )}
         </>
       ) : (
         <>
-      <Section title="Wie geht es mir?" />
-      <Card title="Befinden & Schlaf" icon="partly-sunny" tint={scale[3]}>
-        <Text style={[styles.label, { marginTop: 0 }]}>Wie geht es dir heute?</Text>
+      <Section title={t("Wie geht es mir?")} />
+      <Card title={t("Befinden & Schlaf")} icon="partly-sunny" tint={scale[3]}>
+        <Text style={[styles.label, { marginTop: 0 }]}>{t("Wie geht es dir heute?")}</Text>
         <IconScale
-          label="Wie geht es dir heute?"
+          label={t("Wie geht es dir heute?")}
           value={log.mood}
           onChange={(mood) => updateLog({ mood })}
           icons={['emoticon-cry-outline', 'emoticon-sad-outline', 'emoticon-neutral-outline', 'emoticon-happy-outline', 'emoticon-excited-outline']}
-          labels={[1, 2, 3, 4, 5].map((v) => MOOD_LABEL[v])}
+          labels={[1, 2, 3, 4, 5].map((v) => t(MOOD_LABEL[v]))}
         />
-        <Text style={[styles.label, { marginTop: 8 }]}>Wie erholsam war der Schlaf?</Text>
+        <Text style={[styles.label, { marginTop: 8 }]}>{t("Wie erholsam war der Schlaf?")}</Text>
         <IconScale
-          label="Wie erholsam war der Schlaf?"
+          label={t("Wie erholsam war der Schlaf?")}
           value={log.sleep}
           onChange={(sleep) => updateLog({ sleep })}
           icons={['battery-10', 'battery-30', 'battery-50', 'battery-80', 'battery']}
-          labels={['gar nicht', 'wenig', 'mittel', 'gut', 'sehr gut']}
+          labels={[t("gar nicht"), t('wenig'), t('mittel'), t('gut'), t("sehr gut")]}
         />
       </Card>
 
-      <Card title="Energie heute" icon="flash" accent="gold">
+      <Card title={t("Energie heute")} icon="flash" accent="gold">
         <EnergyMeter value={log.energy} onChange={(energy) => updateLog({ energy })} />
       </Card>
 
@@ -271,23 +271,23 @@ export function WellbeingScreen({
 
       <Observations modules={modules} setModules={setModules} log={log} updateLog={updateLog} logs={logs} day={day} entries={entries} />
 
-      <Section title="Was war heute los?" />
-      <Card title="Belastung heute" icon="trending-up" tint={colors.accent}>
-        <Text style={[styles.muted, { marginBottom: 12 }]}>Wie viel hast du dir heute abverlangt?</Text>
-        <LevelRow<Level> icon="walk" title="Körperlich" hint="Haushalt, Wege, Bewegung" labels={LEVEL_LABEL} value={log.strainPhysical} onChange={(strainPhysical) => updateLog({ strainPhysical })} />
-        <LevelRow<Level> icon="brain" title="Geistig" hint="Konzentration, Bildschirm, Termine" labels={LEVEL_LABEL} value={log.strainCognitive} onChange={(strainCognitive) => updateLog({ strainCognitive })} />
-        <LevelRow<Level> icon="account-heart-outline" title="Emotional" hint="Stress, Gespräche, Lärm" labels={LEVEL_LABEL} value={log.strainEmotional} onChange={(strainEmotional) => updateLog({ strainEmotional })} />
+      <Section title={t("Was war heute los?")} />
+      <Card title={t("Belastung heute")} icon="trending-up" tint={colors.accent}>
+        <Text style={[styles.muted, { marginBottom: 12 }]}>{t("Wie viel hast du dir heute abverlangt?")}</Text>
+        <LevelRow<Level> icon="walk" title={t("Körperlich")} hint={t("Haushalt, Wege, Bewegung")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainPhysical} onChange={(strainPhysical) => updateLog({ strainPhysical })} />
+        <LevelRow<Level> icon="brain" title={t("Geistig")} hint={t("Konzentration, Bildschirm, Termine")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainCognitive} onChange={(strainCognitive) => updateLog({ strainCognitive })} />
+        <LevelRow<Level> icon="account-heart-outline" title={t("Emotional")} hint={t("Stress, Gespräche, Lärm")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainEmotional} onChange={(strainEmotional) => updateLog({ strainEmotional })} />
       </Card>
 
-      <Card title="Verschlechterung nach Belastung?" icon="flash-off" tint={scale[0]}>
-        <Text style={[styles.text, { fontWeight: '600', marginBottom: 2 }]}>PEM / „Crash“</Text>
+      <Card title={t("Verschlechterung nach Belastung?")} icon="flash-off" tint={scale[0]}>
+        <Text style={[styles.text, { fontWeight: '600', marginBottom: 2 }]}>{t("PEM / „Crash“")}</Text>
         <Text style={[styles.muted, { marginBottom: 10 }]}>
-          Deutliche Zunahme der Beschwerden, oft zeitverzögert nach körperlicher, geistiger oder emotionaler Anstrengung.
+          {t("Deutliche Zunahme der Beschwerden, oft zeitverzögert nach körperlicher, geistiger oder emotionaler Anstrengung.")}
         </Text>
-        <YesNo value={log.pem} onChange={(pem) => updateLog({ pem })} no="Nein" yes="Ja, Crash" />
+        <YesNo value={log.pem} onChange={(pem) => updateLog({ pem })} no={t("Nein")} yes={t("Ja, Crash")} />
       </Card>
 
-      <Card title="Beschwerden heute" icon="medkit" tint={scale[1]}>
+      <Card title={t("Beschwerden heute")} icon="medkit" tint={scale[1]}>
         <View style={styles.chips}>
           <Pressable
             onPress={() => updateLog({ noSymptoms: log.noSymptoms ? undefined : true, symptoms: [] })}
@@ -300,7 +300,7 @@ export function WellbeingScreen({
               size={16}
               color={log.noSymptoms ? colors.onPrimary : colors.primary}
             />
-            <Text style={[styles.chipText, log.noSymptoms && { color: colors.onPrimary }]}>Keine Beschwerden</Text>
+            <Text style={[styles.chipText, log.noSymptoms && { color: colors.onPrimary }]}>{t("Keine Beschwerden")}</Text>
           </Pressable>
           {SYMPTOMS.map((sym) => {
             const active = symptoms.includes(sym);
@@ -316,22 +316,22 @@ export function WellbeingScreen({
                 accessibilityState={{ selected: active }}
                 style={[styles.chip, active && styles.chipActive]}
               >
-                <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{sym}</Text>
+                <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{t(sym)}</Text>
               </Pressable>
             );
           })}
         </View>
       </Card>
 
-      <Section title="Für mich" />
+      <Section title={t("Für mich")} />
       <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
-      <Card title="Was hat mir heute gutgetan?" icon="leaf" accent="gold">
-        <Text style={[styles.muted, { marginBottom: 8 }]}>Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.</Text>
+      <Card title={t("Was hat mir heute gutgetan?")} icon="leaf" accent="gold">
+        <Text style={[styles.muted, { marginBottom: 8 }]}>{t("Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.")}</Text>
         <TextInput
           value={log.good ?? ''}
           onChangeText={(good) => updateLog({ good })}
           multiline
-          placeholder="z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester"
+          placeholder={t("z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester")}
           placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
         />
@@ -345,22 +345,22 @@ export function WellbeingScreen({
         >
           <Ionicons name="leaf" size={18} color={colors.gold} />
           <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
-            Meine Schatzkiste{treasureCount ? ` (${treasureCount})` : ''}
+            {t("Meine Schatzkiste{0}", treasureCount ? ` (${treasureCount})` : '')}
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
-        <Text style={[styles.label, { marginTop: 12 }]}>Notiz (optional)</Text>
+        <Text style={[styles.label, { marginTop: 12 }]}>{t("Notiz (optional)")}</Text>
         <TextInput
           value={log.note ?? ''}
           onChangeText={(note) => updateLog({ note })}
           multiline
-          placeholder="Besonderheiten, Termine, Fragen für das nächste Gespräch …"
+          placeholder={t("Besonderheiten, Termine, Fragen für das nächste Gespräch …")}
           placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
         />
       </Card>
       <Text style={[styles.muted, { textAlign: 'center' }]}>
-        Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.
+        {t("Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.")}
       </Text>
         </>
       )}

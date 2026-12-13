@@ -1,4 +1,5 @@
 import { Food } from './types';
+import { t } from './i18n';
 
 /**
  * Produktsuche über Open Food Facts (freie, von der Community gepflegte Datenbank).
@@ -11,7 +12,7 @@ export async function lookupBarcode(code: string): Promise<Food | null> {
     '?fields=product_name,product_name_de,brands,nutriments,serving_quantity';
   const res = await fetch(url, { headers: { 'User-Agent': 'KalorienApp/1.0 (Expo)' } });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw new Error(t("HTTP {0}", res.status));
   const data = await res.json();
   if (data.status !== 1 || !data.product) return null;
   const p = data.product;
@@ -24,14 +25,14 @@ export async function lookupBarcode(code: string): Promise<Food | null> {
   const serving = Number(p.serving_quantity);
   return {
     id: 'bc_' + code,
-    name: (p.product_name_de || p.product_name || `Produkt ${code}`).trim(),
+    name: (p.product_name_de || p.product_name || t("Produkt {0}", code)).trim(),
     brand: brand || undefined,
     kcal: Math.round(kcal),
     protein: r1(n.proteins_100g),
     carbs: r1(n.carbohydrates_100g),
     fat: r1(n.fat_100g),
     portion: Number.isFinite(serving) && serving > 0 ? serving : undefined,
-    portionLabel: Number.isFinite(serving) && serving > 0 ? '1 Portion' : undefined,
+    portionLabel: Number.isFinite(serving) && serving > 0 ? t("1 Portion") : undefined,
     barcode: code,
     custom: true,
   };

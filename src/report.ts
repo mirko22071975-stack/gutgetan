@@ -1,6 +1,7 @@
 import { addDays, dateKey, LEVEL_LABEL, MOOD_LABEL, sum, waterTotal } from './calc';
 import { Diary, Logs } from './types';
 import { caffeineCutoff, hhmm, lateCaffeine } from './sleep';
+import { locale, t } from './i18n';
 
 /** Wochenbericht als Text – z. B. zum Teilen mit Coach, Ärztin oder Arzt. */
 export function buildReport(diary: Diary, logs: Logs, days = 7): string {
@@ -17,53 +18,53 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
     const entries = diary[k] ?? [];
     const parts: string[] = [];
     if (log.energy !== undefined) {
-      parts.push(`Energie ${log.energy}/10`);
+      parts.push(t("Energie {0}/10", log.energy));
       energies.push(log.energy);
     }
-    if (log.mood) parts.push(`Befinden ${MOOD_LABEL[log.mood]}`);
-    if (log.sleep) parts.push(`Schlaf ${log.sleep}/5`);
+    if (log.mood) parts.push(t("Befinden {0}", t(MOOD_LABEL[log.mood])));
+    if (log.sleep) parts.push(t("Schlaf {0}/5", log.sleep));
     if (log.bedTime !== undefined || log.wakeTime !== undefined)
-      parts.push(`Bett ${log.bedTime !== undefined ? hhmm(log.bedTime) : '?'}–${log.wakeTime !== undefined ? hhmm(log.wakeTime) : '?'}`);
-    if (log.pauses) parts.push(`Pausen ${log.pauses}`);
+      parts.push(t("Bett {0}–{1}", log.bedTime !== undefined ? hhmm(log.bedTime) : '?', log.wakeTime !== undefined ? hhmm(log.wakeTime) : '?'));
+    if (log.pauses) parts.push(t("Pausen {0}", log.pauses));
     const strain = [
-      log.strainPhysical !== undefined ? `körperl. ${LEVEL_LABEL[log.strainPhysical]}` : '',
-      log.strainCognitive !== undefined ? `geistig ${LEVEL_LABEL[log.strainCognitive]}` : '',
-      log.strainEmotional !== undefined ? `emot. ${LEVEL_LABEL[log.strainEmotional]}` : '',
+      log.strainPhysical !== undefined ? t("körperl. {0}", t(LEVEL_LABEL[log.strainPhysical])) : '',
+      log.strainCognitive !== undefined ? t('geistig {0}', t(LEVEL_LABEL[log.strainCognitive])) : '',
+      log.strainEmotional !== undefined ? t('emot. {0}', t(LEVEL_LABEL[log.strainEmotional])) : '',
     ].filter(Boolean);
-    if (strain.length) parts.push(`Belastung: ${strain.join(', ')}`);
+    if (strain.length) parts.push(t("Belastung: {0}", strain.join(', ')));
     if (log.pem) {
-      parts.push('PEM: ja');
+      parts.push(t("PEM: ja"));
       pemDays++;
-    } else if (log.pem === false) parts.push('PEM: nein');
+    } else if (log.pem === false) parts.push(t("PEM: nein"));
     if (log.symptoms?.length) {
-      parts.push(`Beschwerden: ${log.symptoms.join(', ')}`);
+      parts.push(t("Beschwerden: {0}", log.symptoms.map((x) => t(x)).join(', ')));
       log.symptoms.forEach((s) => (symptomCount[s] = (symptomCount[s] ?? 0) + 1));
-    } else if (log.noSymptoms) parts.push('Beschwerden: keine');
+    } else if (log.noSymptoms) parts.push(t("Beschwerden: keine"));
     const water = waterTotal(log, entries);
-    if (water) parts.push(`Trinken ${(water / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l`);
+    if (water) parts.push(t("Trinken {0} l", (water / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 })));
     if (entries.length) parts.push(`${Math.round(sum(entries).kcal)} kcal`);
     const h = log.health;
-    if (h?.steps) parts.push(`${h.steps.toLocaleString('de-DE')} Schritte`);
-    if (h?.restingHr) parts.push(`Ruhepuls ${h.restingHr}/min`);
-    if (h?.sleepMin) parts.push(`Schlafdauer ${Math.floor(h.sleepMin / 60)}:${String(h.sleepMin % 60).padStart(2, '0')} h`);
+    if (h?.steps) parts.push(t("{0} Schritte", h.steps.toLocaleString(locale())));
+    if (h?.restingHr) parts.push(t("Ruhepuls {0}/min", h.restingHr));
+    if (h?.sleepMin) parts.push(t("Schlafdauer {0}:{1} h", Math.floor(h.sleepMin / 60), String(h.sleepMin % 60).padStart(2, '0')));
 
-    const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()];
-    lines.push(`${wd} ${d.getDate()}.${d.getMonth() + 1}.: ${parts.length ? parts.join(' · ') : 'keine Angaben'}`);
-    if (log.routine?.length) lines.push(`   Abend: ${log.routine.join(', ')}`);
+    const wd = [t("So"), t("Mo"), t("Di"), t("Mi"), t("Do"), t("Fr"), t("Sa")][d.getDay()];
+    lines.push(`${wd} ${d.getDate()}.${d.getMonth() + 1}.: ${parts.length ? parts.join(' · ') : t("keine Angaben")}`);
+    if (log.routine?.length) lines.push('   ' + t('Abend: {0}', log.routine.map((x) => t(x)).join(', ')));
     const late = lateCaffeine(entries, caffeineCutoff(logs, d), d);
-    if (late.length) lines.push(`   Koffein spät: ${late.map((c) => `${c.name} ${hhmm(c.time)}`).join(', ')}`);
-    if (log.good?.trim()) lines.push(`   Gutgetan: ${log.good.trim()}`);
-    if (log.note?.trim()) lines.push(`   Notiz: ${log.note.trim()}`);
+    if (late.length) lines.push('   ' + t('Koffein spät: {0}', late.map((c) => `${c.name} ${hhmm(c.time)}`).join(', ')));
+    if (log.good?.trim()) lines.push('   ' + t('Gutgetan: {0}', log.good.trim()));
+    if (log.note?.trim()) lines.push('   ' + t('Notiz: {0}', log.note.trim()));
   }
 
-  const head: string[] = [`Wochenbericht (${days} Tage bis ${today.toLocaleDateString('de-DE')})`, ''];
+  const head: string[] = [t("Wochenbericht ({0} Tage bis {1})", days, today.toLocaleDateString(locale())), ''];
   if (energies.length) {
     const avg = energies.reduce((a, b) => a + b, 0) / energies.length;
-    head.push(`Ø Energie: ${avg.toLocaleString('de-DE', { maximumFractionDigits: 1 })}/10 (${energies.length} Tage erfasst)`);
+    head.push(t("Ø Energie: {0}/10 ({1} Tage erfasst)", avg.toLocaleString(locale(), { maximumFractionDigits: 1 }), energies.length));
   }
-  head.push(`Tage mit PEM: ${pemDays}`);
+  head.push(t("Tage mit PEM: {0}", pemDays));
   const top = Object.entries(symptomCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (top.length) head.push(`Häufigste Beschwerden: ${top.map(([s, n]) => `${s} (${n}×)`).join(', ')}`);
+  if (top.length) head.push(t("Häufigste Beschwerden: {0}", top.map(([s, n]) => `${t(s)} (${n}×)`).join(', ')));
   head.push('');
-  return [...head, ...lines, '', 'Selbstbeobachtung – keine medizinische Bewertung.'].join('\n');
+  return [...head, ...lines, '', t("Selbstbeobachtung – keine medizinische Bewertung.")].join('\n');
 }

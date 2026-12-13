@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import type { DrinkReminder, EveningReminder } from './types';
+import { t, tk } from './i18n';
 
 /**
  * Lokale Trink-Erinnerungen: Das Handy plant sie selbst, ganz ohne Server.
@@ -31,23 +32,23 @@ export const DEFAULT_PAUSE: DrinkReminder = { enabled: false, from: 10, to: 17, 
 
 const PAUSE_CHANNEL = 'pausen';
 const PAUSE_MESSAGES = [
-  'Zeit für eine kurze Pause – hinlegen, Augen zu, durchatmen.',
-  'Pause machen, bevor du sie brauchst. Magst du dir ein paar Minuten Ruhe gönnen?',
-  'Kurz innehalten: Wie geht es deinem Körper gerade?',
+  tk("Zeit für eine kurze Pause – hinlegen, Augen zu, durchatmen."),
+  tk("Pause machen, bevor du sie brauchst. Magst du dir ein paar Minuten Ruhe gönnen?"),
+  tk("Kurz innehalten: Wie geht es deinem Körper gerade?"),
 ];
 
 const CHANNEL = 'trinken';
 const EVENING_CHANNEL = 'abend';
 const EVENING_MESSAGES = [
-  'Magst du kurz festhalten, wie dein Tag war?',
-  'Ein kurzer Blick zurück: Was hat dir heute gutgetan?',
-  'Zehn Sekunden für dich: Wie war deine Energie heute?',
+  tk("Magst du kurz festhalten, wie dein Tag war?"),
+  tk("Ein kurzer Blick zurück: Was hat dir heute gutgetan?"),
+  tk("Zehn Sekunden für dich: Wie war deine Energie heute?"),
 ];
 const MESSAGES = [
-  'Kleine Trinkpause? Ein Glas Wasser tut gut.',
-  'Zeit für einen Schluck – magst du kurz etwas trinken?',
-  'Denk an dich: ein Glas Wasser oder Tee.',
-  'Trinken nicht vergessen – in deinem Tempo.',
+  tk("Kleine Trinkpause? Ein Glas Wasser tut gut."),
+  tk("Zeit für einen Schluck – magst du kurz etwas trinken?"),
+  tk("Denk an dich: ein Glas Wasser oder Tee."),
+  tk("Trinken nicht vergessen – in deinem Tempo."),
 ];
 
 /** Uhrzeiten (Minuten seit Mitternacht) zwischen von und bis im gewählten Abstand. */
@@ -91,7 +92,7 @@ export async function applyReminders(
       const slots = reminderSlots(r);
       for (let i = 0; i < slots.length; i++) {
         await N.scheduleNotificationAsync({
-          content: { title: 'Gutgetan', body: MESSAGES[i % MESSAGES.length], data: { screen: 'heute' } },
+          content: { title: t("Gutgetan"), body: t(MESSAGES[i % MESSAGES.length]), data: { screen: 'heute' } },
           trigger: {
             type: N.SchedulableTriggerInputTypes.DAILY,
             hour: Math.floor(slots[i] / 60),
@@ -111,7 +112,7 @@ export async function applyReminders(
       const slots = reminderSlots(pause);
       for (let i = 0; i < slots.length; i++) {
         await N.scheduleNotificationAsync({
-          content: { title: 'Gutgetan', body: PAUSE_MESSAGES[i % PAUSE_MESSAGES.length], data: { screen: 'befinden' } },
+          content: { title: t("Gutgetan"), body: t(PAUSE_MESSAGES[i % PAUSE_MESSAGES.length]), data: { screen: 'befinden' } },
           trigger: {
             type: N.SchedulableTriggerInputTypes.DAILY,
             hour: Math.floor(slots[i] / 60),
@@ -132,8 +133,8 @@ export async function applyReminders(
       for (let wd = 1; wd <= 7; wd++) {
         await N.scheduleNotificationAsync({
           content: {
-            title: 'Gutgetan',
-            body: EVENING_MESSAGES[wd % EVENING_MESSAGES.length],
+            title: t("Gutgetan"),
+            body: t(EVENING_MESSAGES[wd % EVENING_MESSAGES.length]),
             data: { screen: 'befinden' },
           },
           trigger: {

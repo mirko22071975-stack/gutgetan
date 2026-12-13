@@ -4,6 +4,7 @@ import { de } from '../calc';
 import type { WeekSummary } from '../insights';
 import { useTheme } from '../theme';
 import { Card } from './ui';
+import { t } from '../i18n';
 
 const short = (d: Date) => `${d.getDate()}.${d.getMonth() + 1}.`;
 
@@ -37,7 +38,7 @@ export function WeeklyReview({
       right={
         onClose ? (
           <Text onPress={onClose} accessibilityRole="button" style={{ color: colors.primary, fontWeight: '600' }}>
-            Schließen
+            {t("Schließen")}
           </Text>
         ) : undefined
       }
@@ -46,41 +47,37 @@ export function WeeklyReview({
         {short(s.start)} – {short(s.end)}
       </Text>
       {s.daysWithEntries === 0 ? (
-        <Text style={styles.muted}>Für diese Woche gibt es noch keine Einträge zum Befinden.</Text>
+        <Text style={styles.muted}>{t("Für diese Woche gibt es noch keine Einträge zum Befinden.")}</Text>
       ) : (
         <>
-          <Line>
-            An <Text style={{ fontWeight: '700' }}>{s.daysWithEntries} von 7 Tagen</Text> hast du etwas eingetragen.
-          </Line>
+          <Line>{t('An {0} von 7 Tagen hast du etwas eingetragen.', s.daysWithEntries)}</Line>
           {s.goodDays > 0 && (
             <Line>
-              <Text style={{ fontWeight: '700' }}>
-                {s.goodDays} {s.goodDays === 1 ? 'guter Tag' : 'gute Tage'}
-              </Text>{' '}
-              – schön, dass es sie gab.
+              {s.goodDays === 1
+                ? t('1 guter Tag – schön, dass es ihn gab.')
+                : t('{0} gute Tage – schön, dass es sie gab.', s.goodDays)}
             </Line>
           )}
-          {s.avgEnergy !== undefined && (
-            <Line>
-              Deine Energie lag im Schnitt bei <Text style={{ fontWeight: '700' }}>{de(s.avgEnergy)}/10</Text>.
-            </Line>
-          )}
+          {s.avgEnergy !== undefined && <Line>{t('Deine Energie lag im Schnitt bei {0}/10.', de(s.avgEnergy))}</Line>}
           <Line>
             {s.pemDays > 0
-              ? `PEM an ${s.pemDays} ${s.pemDays === 1 ? 'Tag' : 'Tagen'} – vielleicht ein Thema fürs nächste Gespräch.`
-              : 'Keine PEM-Tage eingetragen.'}
+              ? s.pemDays === 1
+                ? t('PEM an 1 Tag – vielleicht ein Thema fürs nächste Gespräch.')
+                : t('PEM an {0} Tagen – vielleicht ein Thema fürs nächste Gespräch.', s.pemDays)
+              : t("Keine PEM-Tage eingetragen.")}
           </Line>
           {s.plans
             .filter((p) => p.done > 0)
             .map((p) => (
               <Line key={p.plan.id}>
-                Vorhaben „{p.plan.text}“: an <Text style={{ fontWeight: '700' }}>{p.done}</Text>{' '}
-                {p.done === 1 ? 'Tag' : 'Tagen'} umgesetzt.
+                {p.done === 1
+                  ? t('Vorhaben „{0}“: an 1 Tag umgesetzt.', p.plan.text)
+                  : t('Vorhaben „{0}“: an {1} Tagen umgesetzt.', p.plan.text, p.done)}
               </Line>
             ))}
           {s.goods.length > 0 && (
             <View style={{ marginTop: 6, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft }}>
-              <Text style={[styles.text, { fontWeight: '700', marginBottom: 4 }]}>Das hat dir gutgetan</Text>
+              <Text style={[styles.text, { fontWeight: '700', marginBottom: 4 }]}>{t("Das hat dir gutgetan")}</Text>
               {s.goods.slice(0, 3).map((g, i) => (
                 <Text key={i} style={styles.text}>
                   „{g}“
@@ -90,7 +87,7 @@ export function WeeklyReview({
           )}
         </>
       )}
-      <Text style={[styles.muted, { marginTop: 10 }]}>Jeder Eintrag hilft dir, deine Muster besser kennenzulernen.</Text>
+      <Text style={[styles.muted, { marginTop: 10 }]}>{t("Jeder Eintrag hilft dir, deine Muster besser kennenzulernen.")}</Text>
     </Card>
   );
 }

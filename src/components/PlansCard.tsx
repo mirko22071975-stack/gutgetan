@@ -7,15 +7,16 @@ import { weekStart } from '../insights';
 import { useTheme } from '../theme';
 import type { DayLog, Logs, Plan } from '../types';
 import { Card } from './ui';
+import { t, tk } from '../i18n';
 
 const MAX_PLANS = 3;
 const SUGGESTIONS = [
-  'Liegepause am Mittag',
-  'Bildschirmpause',
-  '10 Min. an die frische Luft',
-  'Genug trinken',
-  'Früher ins Bett',
-  'Etwas, das mir Freude macht',
+  tk("Liegepause am Mittag"),
+  tk("Bildschirmpause"),
+  tk("10 Min. an die frische Luft"),
+  tk("Genug trinken"),
+  tk("Früher ins Bett"),
+  tk("Etwas, das mir Freude macht"),
 ];
 
 /** Kleine, selbst gewählte Vorhaben – abhaken ohne Druck. */
@@ -53,11 +54,10 @@ export function PlansCard({
   };
 
   return (
-    <Card title="Meine kleinen Vorhaben" icon="checkbox">
+    <Card title={t("Meine kleinen Vorhaben")} icon="checkbox">
       {plans.length === 0 && (
         <Text style={[styles.muted, { marginBottom: 10 }]}>
-          Wähle bis zu drei kleine Dinge, die dir guttun. Abhaken, wenn es gepasst hat – kein Muss. An schlechten Tagen
-          hat Ruhe Vorrang.
+          {t("Wähle bis zu drei kleine Dinge, die dir guttun. Abhaken, wenn es gepasst hat – kein Muss. An schlechten Tagen hat Ruhe Vorrang.")}
         </Text>
       )}
       {plans.map((p) => {
@@ -69,7 +69,7 @@ export function PlansCard({
               updateLog({ plansDone: isDone ? done.filter((x) => x !== p.id) : [...done, p.id] })
             }
             onLongPress={() =>
-              confirmDelete('Vorhaben entfernen?', `„${p.text}“ wird aus deiner Liste entfernt.`, () =>
+              confirmDelete(t("Vorhaben entfernen?"), t("„{0}“ wird aus deiner Liste entfernt.", p.text), () =>
                 setPlans((ps) => ps.filter((x) => x.id !== p.id)),
               )
             }
@@ -93,13 +93,13 @@ export function PlansCard({
             />
             <View style={{ flex: 1 }}>
               <Text style={styles.text}>{p.text}</Text>
-              <Text style={styles.muted}>diese Woche {weekCount(p.id)}×</Text>
+              <Text style={styles.muted}>{t("diese Woche {0}×", weekCount(p.id))}</Text>
             </View>
           </Pressable>
         );
       })}
       {plans.length > 0 && (
-        <Text style={[styles.muted, { marginTop: 8 }]}>Lange drücken, um ein Vorhaben zu entfernen.</Text>
+        <Text style={[styles.muted, { marginTop: 8 }]}>{t("Lange drücken, um ein Vorhaben zu entfernen.")}</Text>
       )}
       {plans.length < MAX_PLANS && (
         <>
@@ -108,7 +108,7 @@ export function PlansCard({
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => add(text)}
-              placeholder="Eigenes Vorhaben …"
+              placeholder={t("Eigenes Vorhaben …")}
               placeholderTextColor={colors.muted}
               returnKeyType="done"
               style={[styles.input, { flex: 1 }]}
@@ -116,7 +116,7 @@ export function PlansCard({
             <Pressable
               onPress={() => add(text)}
               accessibilityRole="button"
-              accessibilityLabel="Vorhaben hinzufügen"
+              accessibilityLabel={t("Vorhaben hinzufügen")}
               style={{
                 width: 44,
                 height: 44,
@@ -129,9 +129,9 @@ export function PlansCard({
               <Ionicons name="add" size={24} color={colors.onPrimary} />
             </Pressable>
           </View>
-          <Text style={[styles.label, { marginTop: 10 }]}>Ideen</Text>
+          <Text style={[styles.label, { marginTop: 10 }]}>{t("Ideen")}</Text>
           <View style={[styles.chips, { marginBottom: 0 }]}>
-            {SUGGESTIONS.filter((s) => !plans.some((p) => p.text === s)).map((s) => (
+            {SUGGESTIONS.map((s) => t(s)).filter((s) => !plans.some((p) => p.text === s)).map((s) => (
               <Pressable key={s} onPress={() => add(s)} style={[styles.chip, { paddingVertical: 6 }]}>
                 <Text style={[styles.chipText, { fontSize: fs(13) }]}>+ {s}</Text>
               </Pressable>

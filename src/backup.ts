@@ -1,6 +1,7 @@
 import { Platform, Share } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Diary, Food, Logs, Profile, QuickItem } from './types';
+import { t } from './i18n';
 
 /**
  * Datensicherung: alle Einträge als eine JSON-Datei – zum Aufbewahren oder für ein neues Handy.
@@ -40,15 +41,15 @@ export function parseBackup(text: string): { data: BackupData; exportedAt: strin
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new Error('Die Datei konnte nicht gelesen werden. Ist es eine Gutgetan-Sicherung (.json)?');
+    throw new Error(t("Die Datei konnte nicht gelesen werden. Ist es eine Gutgetan-Sicherung (.json)?"));
   }
   if (!isObj(raw) || raw.app !== 'Gutgetan' || !isObj(raw.data)) {
-    throw new Error('Das ist keine Gutgetan-Sicherung.');
+    throw new Error(t("Das ist keine Gutgetan-Sicherung."));
   }
-  if (raw.version !== 1) throw new Error('Diese Sicherung stammt aus einer neueren App-Version. Bitte die App aktualisieren.');
+  if (raw.version !== 1) throw new Error(t("Diese Sicherung stammt aus einer neueren App-Version. Bitte die App aktualisieren."));
   const d = raw.data;
   if (!isObj(d.diary) || !isObj(d.profile) || !isObj(d.logs) || !Array.isArray(d.customFoods) || !Array.isArray(d.favorites)) {
-    throw new Error('Die Sicherung ist unvollständig oder beschädigt.');
+    throw new Error(t("Die Sicherung ist unvollständig oder beschädigt."));
   }
   return { data: d as unknown as BackupData, exportedAt: String(raw.exportedAt ?? '') };
 }
@@ -67,7 +68,7 @@ export async function exportBackup(text: string): Promise<boolean> {
   file.create();
   file.write(text);
   if (!(await Sharing.isAvailableAsync())) return false;
-  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Gutgetan-Sicherung speichern', UTI: 'public.json' });
+  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: t("Gutgetan-Sicherung speichern"), UTI: 'public.json' });
   return true;
 }
 

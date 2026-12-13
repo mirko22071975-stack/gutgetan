@@ -4,19 +4,23 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card } from '../components/ui';
 import { ABOUT_ME, APP, FEATURES, PRINCIPLES } from '../content/about';
 import { useTheme } from '../theme';
+import { LANGUAGES, Lang, getLang, t } from '../i18n';
 
 /** Willkommensseite: stellt die App und den Entwickler vor. */
 export function WelcomeScreen({
   onDone,
-  doneLabel = 'Los geht’s',
+  doneLabel = t("Los geht’s"),
   quiet,
   onQuietChange,
+  onLanguage,
 }: {
   onDone: () => void;
   doneLabel?: string;
   /** nur beim ersten Start: Auswahl, ob Kalorienzahlen angezeigt werden */
   quiet?: boolean;
   onQuietChange?: (quiet: boolean) => void;
+  /** nur beim ersten Start: Sprache wählen */
+  onLanguage?: (l: Lang) => void;
 }) {
   const { colors, styles, fs } = useTheme();
 
@@ -56,6 +60,24 @@ export function WelcomeScreen({
 
   return (
     <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+      {onLanguage && (
+        <View style={[styles.chips, { justifyContent: 'center', marginBottom: 0 }]} accessibilityRole="radiogroup" accessibilityLabel="Sprache / Language">
+          {LANGUAGES.map((l) => {
+            const active = getLang() === l.value;
+            return (
+              <Pressable
+                key={l.value}
+                onPress={() => onLanguage(l.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: active }}
+                style={[styles.chip, { paddingVertical: 6 }, active && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, { fontSize: fs(13) }, active && { color: colors.onPrimary }]}>{l.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
       {/* Kopf */}
       <View style={{ alignItems: 'center', marginTop: 12, marginBottom: 24 }}>
         <Image
@@ -64,20 +86,20 @@ export function WelcomeScreen({
           accessibilityIgnoresInvertColors
         />
         <Text style={[styles.h1, { fontSize: fs(30) }]}>{APP.name}</Text>
-        <Text style={{ fontSize: fs(17), color: colors.primary, fontWeight: '600', marginTop: 4 }}>{APP.tagline}</Text>
+        <Text style={{ fontSize: fs(17), color: colors.primary, fontWeight: '600', marginTop: 4 }}>{t(APP.tagline)}</Text>
         <Text style={[styles.text, { textAlign: 'center', marginTop: 12, lineHeight: fs(22), color: colors.muted }]}>
-          {APP.intro}
+          {t(APP.intro)}
         </Text>
       </View>
 
       {/* Funktionen */}
       <Text style={[styles.label, { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 }]}>
-        Was dich erwartet
+        {t("Was dich erwartet")}
       </Text>
       <Card>
         {FEATURES.map((f, i) => (
           <View
-            key={f.title}
+            key={t(f.title)}
             style={[
               styles.row,
               { alignItems: 'flex-start', gap: 14, paddingVertical: 10 },
@@ -97,8 +119,8 @@ export function WelcomeScreen({
               <Ionicons name={f.icon} size={21} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.text, { fontWeight: '700' }]}>{f.title}</Text>
-              <Text style={[styles.muted, { lineHeight: fs(19), marginTop: 2 }]}>{f.text}</Text>
+              <Text style={[styles.text, { fontWeight: '700' }]}>{t(f.title)}</Text>
+              <Text style={[styles.muted, { lineHeight: fs(19), marginTop: 2 }]}>{t(f.text)}</Text>
             </View>
           </View>
         ))}
@@ -106,7 +128,7 @@ export function WelcomeScreen({
 
       {/* Über mich */}
       <Text style={[styles.label, { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 8, marginBottom: 8 }]}>
-        Wer dahintersteht
+        {t("Wer dahintersteht")}
       </Text>
       <Card>
         <View style={[styles.row, { gap: 14, marginBottom: 12 }]}>
@@ -124,7 +146,7 @@ export function WelcomeScreen({
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.h2}>{ABOUT_ME.name}</Text>
-            <Text style={[styles.muted, { marginTop: 2 }]}>{ABOUT_ME.title}</Text>
+            <Text style={[styles.muted, { marginTop: 2 }]}>{t(ABOUT_ME.title)}</Text>
           </View>
         </View>
         {ABOUT_ME.paragraphs.map((p) => (
@@ -144,9 +166,9 @@ export function WelcomeScreen({
       {/* Grundsätze */}
       <View style={{ marginTop: 4, marginBottom: 20, gap: 10 }}>
         {PRINCIPLES.map((p) => (
-          <View key={p.text} style={[styles.row, { gap: 10, alignItems: 'flex-start' }]}>
+          <View key={t(p.text)} style={[styles.row, { gap: 10, alignItems: 'flex-start' }]}>
             <Ionicons name={p.icon} size={18} color={colors.muted} style={{ marginTop: 1 }} />
-            <Text style={[styles.muted, { flex: 1, lineHeight: fs(19) }]}>{p.text}</Text>
+            <Text style={[styles.muted, { flex: 1, lineHeight: fs(19) }]}>{t(p.text)}</Text>
           </View>
         ))}
       </View>
@@ -154,27 +176,24 @@ export function WelcomeScreen({
       {onQuietChange && (
         <>
           <Text style={[styles.label, { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 }]}>
-            Wie möchtest du starten?
+            {t("Wie möchtest du starten?")}
           </Text>
           <View style={{ gap: 10, marginBottom: 10 }}>
             {option(
               false,
               'restaurant-outline',
-              'Mit Kalorien',
-              'Mahlzeiten mit kcal, Tagesziel und Nährwerten – dazu Befinden, Trinken und Pacing.',
+              t("Mit Kalorien"),
+              t("Mahlzeiten mit kcal, Tagesziel und Nährwerten – dazu Befinden, Trinken und Pacing."),
             )}
             {option(
               true,
               'leaf-outline',
-              'Ruhiger Modus – ohne Zahlen',
-              'Keine Kalorienzahlen und keine Kalorienziele. Du hältst fest, was du isst und trinkst, wie es dir geht und wie viel Energie du hast.',
+              t("Ruhiger Modus – ohne Zahlen"),
+              t("Keine Kalorienzahlen und keine Kalorienziele. Du hältst fest, was du isst und trinkst, wie es dir geht und wie viel Energie du hast."),
             )}
           </View>
           <Text style={[styles.muted, { lineHeight: fs(19), marginBottom: 20 }]}>
-            Der ruhige Modus kann gut passen, wenn Zahlen dich unter Druck setzen oder wenn es dir vor allem um Energie
-            und Pacing geht. Wenn du gerade wegen Essstörungen oder Untergewicht begleitet wirst, sprich die Nutzung am
-            besten mit deiner Behandlerin oder deinem Behandler ab. Du kannst die Einstellung jederzeit im Menü ☰ auf
-            „Start“ ändern.
+            {t("Der ruhige Modus kann gut passen, wenn Zahlen dich unter Druck setzen oder wenn es dir vor allem um Energie und Pacing geht. Wenn du gerade wegen Essstörungen oder Untergewicht begleitet wirst, sprich die Nutzung am besten mit deiner Behandlerin oder deinem Behandler ab. Du kannst die Einstellung jederzeit im Menü ☰ auf „Start“ ändern.")}
           </Text>
         </>
       )}

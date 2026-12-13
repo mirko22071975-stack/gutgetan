@@ -1,5 +1,6 @@
 import type { HealthApi, HealthDay } from './types';
 import { dayRange, nightRange, round } from './types';
+import { tk } from '../i18n';
 export * from './types';
 
 type HC = typeof import('react-native-health-connect');
@@ -94,4 +95,4 @@ export const health: HealthApi | null = hc
 
 export const healthUnavailableReason = hc
   ? ''
-  : 'Health Connect ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.';
+  : tk("Health Connect ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.");

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
@@ -20,14 +20,15 @@ import { applyReminders, onReminderTap } from './src/reminders';
 import { useAppData } from './src/storage';
 import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
+import { Lang, setLang, t, tk } from './src/i18n';
 
 type Tab = 'heute' | 'befinden' | 'verlauf' | 'profil';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const TABS: { key: Tab; label: string; icon: IconName; iconActive: IconName }[] = [
-  { key: 'profil', label: 'Start', icon: 'home-outline', iconActive: 'home' },
-  { key: 'befinden', label: 'Befinden', icon: 'partly-sunny-outline', iconActive: 'partly-sunny' },
-  { key: 'heute', label: 'Tagebuch', icon: 'restaurant-outline', iconActive: 'restaurant' },
-  { key: 'verlauf', label: 'Verlauf', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
+  { key: 'profil', label: tk("Start"), icon: 'home-outline', iconActive: 'home' },
+  { key: 'befinden', label: tk("Befinden"), icon: 'partly-sunny-outline', iconActive: 'partly-sunny' },
+  { key: 'heute', label: tk("Tagebuch"), icon: 'restaurant-outline', iconActive: 'restaurant' },
+  { key: 'verlauf', label: tk("Verlauf"), icon: 'stats-chart-outline', iconActive: 'stats-chart' },
 ];
 
 export default function App() {
@@ -38,8 +39,26 @@ export default function App() {
   );
 }
 
+/** Sprache des Geräts als Vorschlag, solange keine Sprache gewählt ist. */
+function deviceLang(): Lang {
+  let loc = 'de';
+  try {
+    loc = Intl.DateTimeFormat().resolvedOptions().locale || 'de';
+  } catch {
+    /* Standard: Deutsch */
+  }
+  const l = loc.slice(0, 2).toLowerCase();
+  return l === 'en' || l === 'uk' || l === 'ru' ? l : 'de';
+}
+
 function Root() {
   const data = useAppData();
+  const lang = data.profile.language ?? deviceLang();
+  // vor dem Zeichnen setzen, damit alle Texte in der gewählten Sprache erscheinen
+  setLang(lang);
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = lang;
+  }, [lang]);
   return (
     <ThemeProvider
       mode={data.profile.themeMode ?? 'system'}
@@ -115,16 +134,16 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     if (!health) return;
     if (!(await health.isAvailable())) {
       notify(
-        'Nicht verfügbar',
+        t("Nicht verfügbar"),
         health.sourceName === 'Health Connect'
-          ? 'Health Connect ist auf diesem Gerät nicht installiert oder muss aktualisiert werden.'
-          : 'Apple Health ist auf diesem Gerät nicht verfügbar.',
+          ? t("Health Connect ist auf diesem Gerät nicht installiert oder muss aktualisiert werden.")
+          : t("Apple Health ist auf diesem Gerät nicht verfügbar."),
       );
       return;
     }
     const ok = await health.requestAccess();
     if (ok) data.setProfile((p) => ({ ...p, healthEnabled: true }));
-    else notify('Verbindung fehlgeschlagen', `Der Zugriff auf ${health.sourceName} konnte nicht angefragt werden.`);
+    else notify(t("Verbindung fehlgeschlagen"), t("Der Zugriff auf {0} konnte nicht angefragt werden.", health.sourceName));
   }, [data.setProfile]);
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -164,6 +183,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           onDone={() => data.setProfile((p) => ({ ...p, welcomeSeen: true }))}
           quiet={!!data.profile.quiet}
           onQuietChange={(quiet) => data.setProfile((p) => ({ ...p, quiet }))}
+          onLanguage={(language) => data.setProfile((p) => ({ ...p, language }))}
         />
       ) : (
         <View style={{ flex: 1 }}>
@@ -239,8 +259,8 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           <Modal visible={menuOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setMenuOpen(false)}>
             <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12 }}>
-                <Text style={{ fontSize: fs(24), fontWeight: '800', color: colors.text }}>Menü</Text>
-                <Pressable onPress={() => setMenuOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Menü schließen">
+                <Text style={{ fontSize: fs(24), fontWeight: '800', color: colors.text }}>{t("Menü")}</Text>
+                <Pressable onPress={() => setMenuOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("Menü schließen")}>
                   <Ionicons name="close" size={28} color={colors.text} />
                 </Pressable>
               </View>
@@ -251,12 +271,12 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
       )}
       {data.loaded && data.profile.welcomeSeen && (
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card }}>
-        {TABS.map((t) => {
-          const active = t.key === tab;
+        {TABS.map((tb) => {
+          const active = tb.key === tab;
           return (
             <Pressable
-              key={t.key}
-              onPress={() => setTab(t.key)}
+              key={tb.key}
+              onPress={() => setTab(tb.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               style={{ flex: 1, alignItems: 'center', paddingTop: 8, paddingBottom: 6 }}
@@ -272,10 +292,10 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
                   marginBottom: 3,
                 }}
               >
-                <Ionicons name={active ? t.iconActive : t.icon} size={22} color={active ? colors.primary : colors.muted} />
+                <Ionicons name={active ? tb.iconActive : tb.icon} size={22} color={active ? colors.primary : colors.muted} />
               </View>
               <Text style={{ fontSize: fs(11.5), letterSpacing: 0.2, color: active ? colors.primary : colors.muted, fontWeight: active ? '700' : '500' }}>
-                {t.label}
+                {t(tb.label)}
               </Text>
             </Pressable>
           );
@@ -304,7 +324,7 @@ function NextButton({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
     >
       {last && <Ionicons name="arrow-back" size={20} color={colors.primary} />}
       <Text style={[styles.btnText, { color: last ? colors.primary : colors.onPrimary }]}>
-        {last ? `Zurück zum ${target.label}` : `Weiter zum ${target.label}`}
+        {last ? t("Zurück zum {0}", t(target.label)) : t("Weiter zum {0}", t(target.label))}
       </Text>
       {!last && <Ionicons name="arrow-forward" size={20} color={colors.onPrimary} />}
     </Pressable>

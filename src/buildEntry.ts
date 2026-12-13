@@ -1,5 +1,6 @@
 import { TOPPING_BASES, Topping, toppingFood } from './data/toppings';
 import { portionText } from './portion';
+import { t } from './i18n';
 import { Food, QuickItem } from './types';
 
 /**
@@ -31,7 +32,7 @@ export function buildEntry(
   }
 
   return {
-    name: toppings.length ? `${food.name} mit ${toppings.map((t) => t.label).join(', ')}` : food.name,
+    name: toppings.length ? t('{0} mit {1}', food.name, toppings.map((x) => t(x.label)).join(', ')) : food.name,
     grams: Math.round(g + tg),
     kcal: Math.round(kcal),
     protein: +protein.toFixed(1),

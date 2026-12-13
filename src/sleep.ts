@@ -1,5 +1,6 @@
 import { addDays, dateKey } from './calc';
 import type { Entry, Logs } from './types';
+import { locale, t } from './i18n';
 
 /** Minuten ab Mitternacht als „23:15“ */
 export const hhmm = (m: number) => {
@@ -71,7 +72,7 @@ export function lateCaffeine(entries: Entry[], cutoff: number, day: Date): { nam
 // ── Rückblick ────────────────────────────────────────────
 
 const avg = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
-const de1 = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const de1 = (n: number) => n.toLocaleString(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
 /** Vergleich: Schlafbewertung der Folgenacht bei zwei Gruppen von Tagen (je mind. 3 Tage). */
 function compareNextSleep(
@@ -106,7 +107,7 @@ export function sleepInsights(logs: Logs, diary: Record<string, Entry[]>, today 
   });
   if (caf) {
     out.push(
-      `Nach Tagen mit spätem Koffein (${caf.nYes}×) hast du deinen Schlaf im Schnitt mit ${de1(caf.yes)} von 5 bewertet, an anderen Tagen (${caf.nNo}×) mit ${de1(caf.no)}.`,
+      t("Nach Tagen mit spätem Koffein ({0}×) hast du deinen Schlaf im Schnitt mit {1} von 5 bewertet, an anderen Tagen ({2}×) mit {3}.", caf.nYes, de1(caf.yes), caf.nNo, de1(caf.no)),
     );
   }
 
@@ -115,7 +116,7 @@ export function sleepInsights(logs: Logs, diary: Record<string, Entry[]>, today 
     const r = compareNextSleep(logs, days.filter((d) => d >= first), (d) => !!logs[dateKey(d)]?.routine?.length);
     if (r) {
       out.push(
-        `Nach Abenden mit Abendroutine (${r.nYes}×) lag deine Schlafbewertung bei ${de1(r.yes)} von 5, ohne (${r.nNo}×) bei ${de1(r.no)}.`,
+        t("Nach Abenden mit Abendroutine ({0}×) lag deine Schlafbewertung bei {1} von 5, ohne ({2}×) bei {3}.", r.nYes, de1(r.yes), r.nNo, de1(r.no)),
       );
     }
   }
@@ -127,8 +128,8 @@ export function sleepInsights(logs: Logs, diary: Record<string, Entry[]>, today 
   if (sp !== undefined) {
     out.push(
       sp <= 60
-        ? `Deine Aufstehzeiten der letzten 7 Tage lagen nah beieinander (höchstens ${durationText(sp)} Unterschied).`
-        : `Deine Aufstehzeiten der letzten 7 Tage lagen bis zu ${durationText(sp)} auseinander.`,
+        ? t("Deine Aufstehzeiten der letzten 7 Tage lagen nah beieinander (höchstens {0} Unterschied).", durationText(sp))
+        : t("Deine Aufstehzeiten der letzten 7 Tage lagen bis zu {0} auseinander.", durationText(sp)),
     );
   }
   return out;

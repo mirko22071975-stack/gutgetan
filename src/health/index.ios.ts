@@ -1,5 +1,6 @@
 import { Linking } from 'react-native';
 import type { HealthApi, HealthDay } from './types';
+import { tk } from '../i18n';
 import { dayRange, mergedMinutes, nightRange, round } from './types';
 export * from './types';
 
@@ -106,4 +107,4 @@ export const health: HealthApi | null = hk
 
 export const healthUnavailableReason = hk
   ? ''
-  : 'Apple Health ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.';
+  : tk('Apple Health ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.');

@@ -8,6 +8,7 @@ import { DayLog, Logs, Profile } from '../types';
 import { QuickCheckin } from './QuickCheckin';
 import { TreasureHint } from './TreasureHint';
 import { WeeklyReview } from './WeeklyReview';
+import { t } from '../i18n';
 
 /** Willkommen zurück, Wochenrückblick, Kurz-Check-in und Schatzkisten-Hinweis –
  *  genutzt im Tagebuch und oben auf der Startseite. */
@@ -54,12 +55,12 @@ export function TodayTop({
         >
           <Ionicons name="sunny" size={20} color={colors.gold} style={{ marginTop: 1 }} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.text, { fontWeight: '700' }]}>Schön, dass du wieder da bist!</Text>
+            <Text style={[styles.text, { fontWeight: '700' }]}>{t("Schön, dass du wieder da bist!")}</Text>
             <Text style={[styles.muted, { marginTop: 2 }]}>
-              Lücken sind völlig in Ordnung – du musst nichts nachtragen. Fang einfach bei heute an.
+              {t("Lücken sind völlig in Ordnung – du musst nichts nachtragen. Fang einfach bei heute an.")}
             </Text>
           </View>
-          <Pressable onPress={onDismissWelcomeBack} hitSlop={10} accessibilityLabel="Hinweis schließen">
+          <Pressable onPress={onDismissWelcomeBack} hitSlop={10} accessibilityLabel={t("Hinweis schließen")}>
             <Ionicons name="close" size={20} color={colors.muted} />
           </Pressable>
         </View>
@@ -68,7 +69,7 @@ export function TodayTop({
       {isToday && showReview && (
         <WeeklyReview
           summary={lastWeek}
-          title="Dein Wochenrückblick"
+          title={t("Dein Wochenrückblick")}
           onClose={() => setProfile((p) => ({ ...p, weekReviewSeen: thisWeekKey }))}
         />
       )}

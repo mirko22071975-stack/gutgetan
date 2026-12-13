@@ -6,8 +6,9 @@ import { caffeineCutoff, hhmm, lateCaffeine, sleepInsights } from '../sleep';
 import { useTheme } from '../theme';
 import { Diary, Logs } from '../types';
 import { Card } from './ui';
+import { t, tk } from '../i18n';
 
-const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WD = [tk("So"), tk("Mo"), tk("Di"), tk("Mi"), tk("Do"), tk("Fr"), tk("Sa")];
 
 /** Verlauf: Schlafzeiten, Pausen, Abendroutine und spätes Koffein der letzten 7 Tage. */
 export function SleepHistory({ logs, diary }: { logs: Logs; diary: Diary }) {
@@ -25,17 +26,17 @@ export function SleepHistory({ logs, diary }: { logs: Logs; diary: Diary }) {
   const insights = sleepInsights(logs, diary, today);
 
   return (
-    <Card title="Schlaf & Pausen – 7 Tage" icon="moon">
+    <Card title={t("Schlaf & Pausen – 7 Tage")} icon="moon">
       <View style={[styles.row, { paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: colors.border }]}>
-        <Text style={[styles.muted, { width: 52 }]}>Tag</Text>
-        <Text style={[styles.muted, { flex: 1 }]}>Bett (Nacht davor)</Text>
-        <Text style={[styles.muted, { width: 64, textAlign: 'center' }]}>Pausen</Text>
-        <Text style={[styles.muted, { width: 56, textAlign: 'right' }]}>Abend</Text>
+        <Text style={[styles.muted, { width: 52 }]}>{t("Tag")}</Text>
+        <Text style={[styles.muted, { flex: 1 }]}>{t("Bett (Nacht davor)")}</Text>
+        <Text style={[styles.muted, { width: 64, textAlign: 'center' }]}>{t("Pausen")}</Text>
+        <Text style={[styles.muted, { width: 56, textAlign: 'right' }]}>{t("Abend")}</Text>
       </View>
       {rows.map(({ d, l, late }) => (
         <View key={d.toISOString()} style={[styles.row, { paddingVertical: 7 }]}>
           <Text style={[styles.text, { width: 52, fontWeight: '600' }]}>
-            {WD[d.getDay()]} {d.getDate()}.
+            {t(WD[d.getDay()])} {d.getDate()}.
           </Text>
           <Text style={[styles.text, { flex: 1 }]}>
             {l.bedTime !== undefined || l.wakeTime !== undefined
@@ -45,20 +46,20 @@ export function SleepHistory({ logs, diary }: { logs: Logs; diary: Diary }) {
           <Text style={[styles.text, { width: 64, textAlign: 'center' }]}>{l.pauses ? l.pauses : '–'}</Text>
           <View style={[styles.row, { width: 56, justifyContent: 'flex-end', gap: 4 }]}>
             {!!l.routine?.length && (
-              <MaterialCommunityIcons name="spa-outline" size={18} color={colors.accent} accessibilityLabel={`Abendroutine: ${l.routine.join(', ')}`} />
+              <MaterialCommunityIcons name="spa-outline" size={18} color={colors.accent} accessibilityLabel={t("Abendroutine: {0}", l.routine.map((x) => t(x)).join(', '))} />
             )}
-            {late && <MaterialCommunityIcons name="coffee-outline" size={18} color={colors.gold} accessibilityLabel="spätes Koffein" />}
+            {late && <MaterialCommunityIcons name="coffee-outline" size={18} color={colors.gold} accessibilityLabel={t("spätes Koffein")} />}
           </View>
         </View>
       ))}
       <View style={[styles.row, { gap: 14, marginTop: 6, flexWrap: 'wrap' }]}>
         <View style={[styles.row, { gap: 4 }]}>
           <MaterialCommunityIcons name="spa-outline" size={14} color={colors.accent} />
-          <Text style={styles.muted}>Abendroutine</Text>
+          <Text style={styles.muted}>{t("Abendroutine")}</Text>
         </View>
         <View style={[styles.row, { gap: 4 }]}>
           <MaterialCommunityIcons name="coffee-outline" size={14} color={colors.gold} />
-          <Text style={styles.muted}>spätes Koffein</Text>
+          <Text style={styles.muted}>{t("spätes Koffein")}</Text>
         </View>
       </View>
       {insights.length > 0 && (
@@ -69,8 +70,7 @@ export function SleepHistory({ logs, diary }: { logs: Logs; diary: Diary }) {
             </Text>
           ))}
           <Text style={[styles.muted, { lineHeight: fs(18) }]}>
-            Das sind Beobachtungen aus deinen Einträgen, kein Beweis – vieles spielt zusammen. Ein guter Stoff für das
-            nächste Gespräch.
+            {t("Das sind Beobachtungen aus deinen Einträgen, kein Beweis – vieles spielt zusammen. Ein guter Stoff für das nächste Gespräch.")}
           </Text>
         </View>
       )}

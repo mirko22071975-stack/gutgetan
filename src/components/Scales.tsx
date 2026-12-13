@@ -3,6 +3,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '../theme';
+import { t } from '../i18n';
 
 type MciName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -80,7 +81,7 @@ export const MOOD_ICONS: MciName[] = [
 ];
 
 export const ENERGY_WORD = (e: number) =>
-  e <= 1 ? 'kaum Energie' : e <= 3 ? 'wenig Energie' : e <= 6 ? 'mittlere Energie' : e <= 8 ? 'gute Energie' : 'viel Energie';
+  e <= 1 ? t("kaum Energie") : e <= 3 ? t("wenig Energie") : e <= 6 ? t("mittlere Energie") : e <= 8 ? t("gute Energie") : t("viel Energie");
 
 /** Energie 0–10 als ansteigende Balken – Antippen wählt den Wert. */
 export function EnergyMeter({
@@ -106,10 +107,10 @@ export function EnergyMeter({
         </Text>
         <Text style={[styles.muted, { fontSize: fs(15) }]}>/ 10</Text>
         <Text style={[styles.text, { marginLeft: 6, fontWeight: '600', color: value !== undefined ? colors.text : colors.muted }]}>
-          {value !== undefined ? ENERGY_WORD(value) : 'Tippe auf einen Balken'}
+          {value !== undefined ? ENERGY_WORD(value) : t("Tippe auf einen Balken")}
         </Text>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: H }} accessibilityRole="adjustable" accessibilityLabel="Energie von 0 bis 10">
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: H }} accessibilityRole="adjustable" accessibilityLabel={t("Energie von 0 bis 10")}>
         {Array.from({ length: 11 }, (_, i) => {
           const on = value !== undefined && i <= value;
           return (
@@ -117,7 +118,7 @@ export function EnergyMeter({
               key={i}
               onPress={() => onChange(toggle(value, i))}
               accessibilityRole="button"
-              accessibilityLabel={`Energie ${i}`}
+              accessibilityLabel={t("Energie {0}", i)}
               accessibilityState={{ selected: value === i }}
               hitSlop={{ top: 20 }}
               style={({ pressed }) => ({

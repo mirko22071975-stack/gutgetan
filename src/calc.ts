@@ -1,4 +1,5 @@
 import { DayLog, Entry, Profile } from './types';
+import { locale, t, tk } from './i18n';
 
 export const DEFAULT_GOAL = 2000;
 
@@ -57,22 +58,29 @@ export function addDays(d: Date, n: number): Date {
 export function formatDay(d: Date): string {
   const today = dateKey(new Date());
   const k = dateKey(d);
-  if (k === today) return 'Heute';
-  if (k === dateKey(addDays(new Date(), -1))) return 'Gestern';
-  const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()];
+  if (k === today) return t("Heute");
+  if (k === dateKey(addDays(new Date(), -1))) return t("Gestern");
+  const wd = [t("So"), t("Mo"), t("Di"), t("Mi"), t("Do"), t("Fr"), t("Sa")][d.getDay()];
   return `${wd}, ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
 }
 
-const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const WEEKDAYS = [tk("Sonntag"), tk("Montag"), tk("Dienstag"), tk("Mittwoch"), tk("Donnerstag"), tk("Freitag"), tk("Samstag")];
+const MONTHS = [tk("Januar"), tk("Februar"), tk("März"), tk("April"), tk("Mai"), tk("Juni"), tk("Juli"), tk("August"), tk("September"), tk("Oktober"), tk("November"), tk("Dezember")];
 
 /** Überschrift und Datumszeile für die Tagesansicht, z. B. „Heute“ / „Sonntag, 13. Dezember 2026“. */
+/** Monatsname innerhalb eines Datums (im Ukrainischen/Russischen im Genitiv, z. B. „13 грудня“). */
+export function monthInDate(m: number): string {
+  const k = 'Datum: ' + MONTHS[m];
+  const r = t(k);
+  return r === k ? t(MONTHS[m]) : r;
+}
+
 export function dayTitle(d: Date): { title: string; subtitle: string } {
   const k = dateKey(d);
-  const full = `${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-  const wd = WEEKDAYS[d.getDay()];
-  if (k === dateKey(new Date())) return { title: 'Heute', subtitle: `${wd}, ${full}` };
-  if (k === dateKey(addDays(new Date(), -1))) return { title: 'Gestern', subtitle: `${wd}, ${full}` };
+  const full = t('{0}. {1} {2}', d.getDate(), monthInDate(d.getMonth()), d.getFullYear());
+  const wd = t(WEEKDAYS[d.getDay()]);
+  if (k === dateKey(new Date())) return { title: t("Heute"), subtitle: `${wd}, ${full}` };
+  if (k === dateKey(addDays(new Date(), -1))) return { title: t("Gestern"), subtitle: `${wd}, ${full}` };
   return { title: wd, subtitle: full };
 }
 
@@ -93,12 +101,12 @@ export function parseKey(k: string): Date {
   return new Date(y, m - 1, d);
 }
 
-export const LEVEL_LABEL = ['gering', 'mittel', 'hoch'] as const;
-export const MOOD_LABEL = ['', 'sehr schlecht', 'eher schlecht', 'mittel', 'eher gut', 'sehr gut'] as const;
+export const LEVEL_LABEL = [tk('gering'), tk('mittel'), tk('hoch')] as const;
+export const MOOD_LABEL = ['', tk("sehr schlecht"), tk("eher schlecht"), tk('mittel'), tk("eher gut"), tk("sehr gut")] as const;
 
 /** Zahl im deutschen Format, max. eine Nachkommastelle. */
 export function de(n: number, digits = 1): string {
-  return n.toLocaleString('de-DE', { maximumFractionDigits: digits });
+  return n.toLocaleString(locale(), { maximumFractionDigits: digits });
 }
 
 /** Getränke-ml aus dem Tagebuch */

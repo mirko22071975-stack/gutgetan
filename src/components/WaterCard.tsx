@@ -4,6 +4,7 @@ import { useTheme } from '../theme';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, View } from 'react-native';
 import { Card } from './ui';
+import { locale, t } from '../i18n';
 
 /** Schnell-Knöpfe: Menge und Größe des Glas-Symbols */
 const STEPS: { ml: number; icon: React.ComponentProps<typeof MaterialCommunityIcons>['name']; size: number }[] = [
@@ -99,11 +100,11 @@ export function WaterCard({
     ],
   });
 
-  const liters = (v: number) => (v / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+  const liters = (v: number) => (v / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 });
 
   return (
     <Card
-      title="Trinken"
+      title={t("Trinken")}
       icon="water"
       right={
         <Text style={styles.text}>
@@ -118,7 +119,7 @@ export function WaterCard({
           style={{ width: 70, alignItems: 'center', paddingTop: 30 }}
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel={`Trinkflasche zu ${Math.round(share * 100)} Prozent gefüllt`}
+          accessibilityLabel={t("Trinkflasche zu {0} Prozent gefüllt", Math.round(share * 100))}
         >
           <Animated.View style={{ position: 'absolute', top: 8, zIndex: 2, opacity: dropO, transform: [{ translateY: dropY }] }}>
             <Ionicons name="water" size={16} color={colors.water} />
@@ -180,7 +181,7 @@ export function WaterCard({
               key={s.ml}
               onPress={() => onChange(ml + s.ml)}
               accessibilityRole="button"
-              accessibilityLabel={`${s.ml} Milliliter trinken`}
+              accessibilityLabel={t("{0} Milliliter trinken", s.ml)}
               style={({ pressed }) => ({
                 width: '47%',
                 flexDirection: 'row',
@@ -195,17 +196,17 @@ export function WaterCard({
               })}
             >
               <MaterialCommunityIcons name={s.icon} size={s.size} color={colors.water} />
-              <Text style={{ fontSize: fs(15), fontWeight: '700', color: colors.water }}>{s.ml} ml</Text>
+              <Text style={{ fontSize: fs(15), fontWeight: '700', color: colors.water }}>{t("{0} ml", s.ml)}</Text>
             </Pressable>
           ))}
           <Pressable
             onPress={() => onChange(Math.max(0, ml - 250))}
             disabled={ml === 0}
             accessibilityRole="button"
-            accessibilityLabel="250 Milliliter abziehen"
+            accessibilityLabel={t("250 Milliliter abziehen")}
             style={{ paddingVertical: 4, paddingHorizontal: 2, opacity: ml === 0 ? 0.4 : 1 }}
           >
-            <Text style={{ fontSize: fs(13), color: colors.muted }}>− 250 ml korrigieren</Text>
+            <Text style={{ fontSize: fs(13), color: colors.muted }}>{t("− 250 ml korrigieren")}</Text>
           </Pressable>
         </View>
       </View>
@@ -214,13 +215,12 @@ export function WaterCard({
         <View style={[styles.row, { gap: 8, marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: colors.goldSoft }]}>
           <Ionicons name="sparkles" size={18} color={colors.gold} />
           <Text style={[styles.text, { flex: 1 }]}>
-            <Text style={{ fontWeight: '700' }}>Trinkziel erreicht.</Text> Schön, dass du gut für dich sorgst.
+            <Text style={{ fontWeight: '700' }}>{t("Trinkziel erreicht.")}</Text>{' '}{t("Schön, dass du gut für dich sorgst.")}
           </Text>
         </View>
       ) : (
         <Text style={[styles.muted, { marginTop: 10 }]}>
-          {fromDrinks > 0 ? `Davon ${fromDrinks} ml aus Getränken im Tagebuch. ` : ''}
-          Noch {liters(goal - total)} l bis zu deinem Ziel – Getränke aus den Mahlzeiten zählen automatisch mit.
+          {t("{0}Noch {1} l bis zu deinem Ziel – Getränke aus den Mahlzeiten zählen automatisch mit.", fromDrinks > 0 ? t("Davon {0} ml aus Getränken im Tagebuch. ", fromDrinks) : '', liters(goal - total))}
         </Text>
       )}
     </Card>

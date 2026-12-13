@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { lookupBarcode } from '../off';
 import { Food } from '../types';
 import { Button } from './ui';
+import { t } from '../i18n';
 
 export function BarcodeScanner({
   visible,
@@ -52,7 +53,7 @@ export function BarcodeScanner({
       if (food) onFound(food);
       else onNotFound(code);
     } catch {
-      setError('Keine Verbindung zur Produktdatenbank. Bitte Internet prüfen und erneut versuchen.');
+      setError(t("Keine Verbindung zur Produktdatenbank. Bitte Internet prüfen und erneut versuchen."));
       lock.current = false;
     } finally {
       setBusy(false);
@@ -63,9 +64,9 @@ export function BarcodeScanner({
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }} edges={['top', 'bottom']}>
         <View style={[styles.row, { justifyContent: 'space-between', padding: 16 }]}>
-          <Text style={[styles.h2, { color: '#fff' }]}>Barcode scannen</Text>
+          <Text style={[styles.h2, { color: '#fff' }]}>{t("Barcode scannen")}</Text>
           <Pressable onPress={onClose} hitSlop={12}>
-            <Text style={{ color: '#fff', fontSize: fs(16) }}>Schließen</Text>
+            <Text style={{ color: '#fff', fontSize: fs(16) }}>{t("Schließen")}</Text>
           </Pressable>
         </View>
 
@@ -75,14 +76,13 @@ export function BarcodeScanner({
           ) : !permission.granted ? (
             <View style={{ padding: 24 }}>
               <Text style={[styles.text, { color: '#fff', marginBottom: 16, textAlign: 'center' }]}>
-                Für den Scanner braucht die App Zugriff auf die Kamera. Bilder werden nicht gespeichert.
+                {t("Für den Scanner braucht die App Zugriff auf die Kamera. Bilder werden nicht gespeichert.")}
               </Text>
               {permission.canAskAgain ? (
-                <Button title="Kamera erlauben" onPress={requestPermission} />
+                <Button title={t("Kamera erlauben")} onPress={requestPermission} />
               ) : (
                 <Text style={[styles.muted, { color: '#ccc', textAlign: 'center' }]}>
-                  Der Zugriff wurde abgelehnt. Du kannst ihn in den Einstellungen des Telefons erlauben – oder den
-                  Code unten eintippen.
+                  {t("Der Zugriff wurde abgelehnt. Du kannst ihn in den Einstellungen des Telefons erlauben – oder den Code unten eintippen.")}
                 </Text>
               )}
             </View>
@@ -102,14 +102,14 @@ export function BarcodeScanner({
           {busy && (
             <View style={{ position: 'absolute', alignSelf: 'center', backgroundColor: '#000a', padding: 16, borderRadius: 12 }}>
               <ActivityIndicator color="#fff" />
-              <Text style={{ color: '#fff', marginTop: 8 }}>Suche Produkt …</Text>
+              <Text style={{ color: '#fff', marginTop: 8 }}>{t("Suche Produkt …")}</Text>
             </View>
           )}
         </View>
 
         <View style={{ padding: 16, backgroundColor: colors.bg }}>
           {error && <Text style={{ color: colors.over, marginBottom: 8 }}>{error}</Text>}
-          <Text style={styles.label}>Oder Barcode-Nummer eintippen</Text>
+          <Text style={styles.label}>{t("Oder Barcode-Nummer eintippen")}</Text>
           <View style={[styles.row, { gap: 8 }]}>
             <TextInput
               value={manual}
@@ -119,9 +119,9 @@ export function BarcodeScanner({
               placeholderTextColor={colors.muted}
               style={[styles.input, { flex: 1 }]}
             />
-            <Button title="Suchen" disabled={manual.length < 8 || busy} onPress={() => { lock.current = false; handle(manual); }} />
+            <Button title={t("Suchen")} disabled={manual.length < 8 || busy} onPress={() => { lock.current = false; handle(manual); }} />
           </View>
-          <Text style={[styles.muted, { marginTop: 8 }]}>Produktdaten: Open Food Facts (frei, von Nutzenden gepflegt).</Text>
+          <Text style={[styles.muted, { marginTop: 8 }]}>{t("Produktdaten: Open Food Facts (frei, von Nutzenden gepflegt).")}</Text>
         </View>
       </SafeAreaView>
     </Modal>
