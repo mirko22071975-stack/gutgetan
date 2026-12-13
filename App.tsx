@@ -6,6 +6,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
+import { TodayTop } from './src/components/TodayTop';
 import { TodayScreen } from './src/screens/TodayScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { WellbeingScreen } from './src/screens/WellbeingScreen';
@@ -57,6 +58,14 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   const updateLog = useCallback(
     (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [key]: { ...(l[key] ?? {}), ...patch } })),
     [key, setLogs],
+  );
+
+  // Heutiger Eintrag – für den Kurz-Check-in oben im Profil (Startseite)
+  const todayKey = dateKey(new Date());
+  const todayLog = data.logs[todayKey] ?? {};
+  const updateTodayLog = useCallback(
+    (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [todayKey]: { ...(l[todayKey] ?? {}), ...patch } })),
+    [todayKey, setLogs],
   );
 
   // Trink-Erinnerungen bei jeder Änderung der Einstellung neu planen
@@ -165,6 +174,22 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           {tab === 'profil' && (
             <ProfileScreen
               footer={<NextButton tab={tab} setTab={setTab} />}
+              top={
+                <TodayTop
+                  day={new Date()}
+                  log={todayLog}
+                  updateLog={updateTodayLog}
+                  logs={data.logs}
+                  profile={data.profile}
+                  setProfile={data.setProfile}
+                  onOpenBefinden={() => {
+                    setDay(new Date());
+                    setTab('befinden');
+                  }}
+                  welcomeBack={welcomeBack}
+                  onDismissWelcomeBack={() => setWelcomeBack(0)}
+                />
+              }
               profile={data.profile}
               setProfile={data.setProfile}
               setDiary={data.setDiary}

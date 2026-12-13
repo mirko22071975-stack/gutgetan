@@ -32,6 +32,7 @@ export function ProfileScreen({
   onHealthConnect,
   onHealthClear,
   footer,
+  top,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
@@ -39,6 +40,7 @@ export function ProfileScreen({
   onHealthConnect: () => void;
   onHealthClear: () => void;
   footer?: React.ReactNode;
+  top?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
   const [age, setAge] = useState(profile.age?.toString() ?? '');
@@ -74,6 +76,13 @@ export function ProfileScreen({
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
       <Text style={[styles.h1, { marginBottom: 4 }]}>Profil & Ziel</Text>
+
+      {top && (
+        <>
+          <Section title="Heute" />
+          {top}
+        </>
+      )}
 
       <Section title="Allgemein" />
 

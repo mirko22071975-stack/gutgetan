@@ -4,11 +4,8 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
 import { Card, ProgressBar, Section } from '../components/ui';
-import { addDays, dateKey, drinkMl, sum } from '../calc';
-import { weekStart, weekSummary } from '../insights';
-import { QuickCheckin } from '../components/QuickCheckin';
-import { TreasureHint } from '../components/TreasureHint';
-import { WeeklyReview } from '../components/WeeklyReview';
+import { dateKey, drinkMl, sum } from '../calc';
+import { TodayTop } from '../components/TodayTop';
 import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
@@ -65,11 +62,6 @@ export function TodayScreen({
   footer?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
-  const isToday = dateKey(day) === dateKey(new Date());
-  const thisWeek = weekStart(new Date());
-  const thisWeekKey = dateKey(thisWeek);
-  const lastWeek = weekSummary(logs, addDays(thisWeek, -7), profile.plans ?? []);
-  const showReview = profile.weekReviewSeen !== thisWeekKey && lastWeek.daysWithEntries > 0;
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
   const key = dateKey(day);
   const entries = diary[key] ?? [];
@@ -104,40 +96,17 @@ export function TodayScreen({
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
         <DayHeader day={day} setDay={setDay} />
 
-        {welcomeBack > 0 && (
-          <View
-            style={{
-              flexDirection: 'row',
-              gap: 10,
-              padding: 14,
-              borderRadius: 16,
-              marginBottom: 12,
-              backgroundColor: colors.accentSoft,
-            }}
-          >
-            <Ionicons name="sunny" size={20} color={colors.gold} style={{ marginTop: 1 }} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.text, { fontWeight: '700' }]}>Schön, dass du wieder da bist!</Text>
-              <Text style={[styles.muted, { marginTop: 2 }]}>
-                Lücken sind völlig in Ordnung – du musst nichts nachtragen. Fang einfach bei heute an.
-              </Text>
-            </View>
-            <Pressable onPress={onDismissWelcomeBack} hitSlop={10} accessibilityLabel="Hinweis schließen">
-              <Ionicons name="close" size={20} color={colors.muted} />
-            </Pressable>
-          </View>
-        )}
-
-        {isToday && showReview && (
-          <WeeklyReview
-            summary={lastWeek}
-            title="Dein Wochenrückblick"
-            onClose={() => setProfile((p) => ({ ...p, weekReviewSeen: thisWeekKey }))}
-          />
-        )}
-
-        <QuickCheckin log={log} updateLog={updateLog} onMore={onOpenBefinden} />
-        <TreasureHint logs={logs} day={day} log={log} />
+        <TodayTop
+          day={day}
+          log={log}
+          updateLog={updateLog}
+          logs={logs}
+          profile={profile}
+          setProfile={setProfile}
+          onOpenBefinden={onOpenBefinden}
+          welcomeBack={welcomeBack}
+          onDismissWelcomeBack={onDismissWelcomeBack}
+        />
 
         <Section title="Überblick" />
         <Card title="Kalorien" icon="pie-chart">
