@@ -63,6 +63,9 @@ export function TodayScreen({
 }) {
   const { colors, styles } = useTheme();
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
+  // Mahlzeiten sind zugeklappt: nur Name, kcal und „+ Hinzufügen“. Antippen zeigt die Einträge.
+  const [open, setOpen] = useState<Meal[]>([]);
+  const toggleOpen = (m: Meal) => setOpen((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]));
   const key = dateKey(day);
   const entries = diary[key] ?? [];
   const total = sum(entries);
@@ -140,15 +143,26 @@ export function TodayScreen({
         {MEALS.map((m) => {
           const list = entries.filter((e) => e.meal === m.key);
           const kcal = sum(list).kcal;
+          const isOpen = open.includes(m.key) && list.length > 0;
           return (
             <Card
               key={m.key}
               title={m.label}
               icon={MEAL_ICON[m.key]}
-              right={<Text style={styles.muted}>{Math.round(kcal)} kcal</Text>}
+              onHeadPress={list.length ? () => toggleOpen(m.key) : undefined}
+              headLabel={`${m.label}, ${Math.round(kcal)} kcal${list.length ? isOpen ? ', Einträge ausblenden' : ', Einträge anzeigen' : ''}`}
+              expanded={isOpen}
+              right={
+                <View style={[styles.row, { gap: 6 }]}>
+                  <Text style={styles.muted}>{Math.round(kcal)} kcal</Text>
+                  {list.length > 0 && (
+                    <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
+                  )}
+                </View>
+              }
               style={{ marginBottom: 10 }}
             >
-              {list.map((e) => (
+              {isOpen && list.map((e) => (
                 <Pressable
                   key={e.id}
                   onLongPress={() => askRemove(e)}
@@ -183,13 +197,13 @@ export function TodayScreen({
                   )}
                 </Pressable>
               ))}
-              <Pressable onPress={() => setModalMeal(m.key)} style={{ paddingTop: list.length ? 10 : 0 }} hitSlop={6}>
+              <Pressable onPress={() => setModalMeal(m.key)} style={{ paddingTop: isOpen ? 10 : 0 }} hitSlop={6}>
                 <Text style={{ color: colors.primary, fontWeight: '600', fontSize: 15 }}>+ Hinzufügen</Text>
               </Pressable>
             </Card>
           );
         })}
-        {entries.length > 0 && (
+        {open.some((m) => entries.some((e) => e.meal === m)) && (
           <Text style={[styles.muted, { textAlign: 'center' }]}>Tipp: Eintrag lange drücken, um ihn zu löschen.</Text>
         )}
         {footer}

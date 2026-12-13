@@ -16,6 +16,9 @@ export function Card({
   icon,
   accent = 'navy',
   right,
+  onHeadPress,
+  headLabel,
+  expanded,
 }: {
   children: React.ReactNode;
   style?: ViewStyle;
@@ -23,13 +26,24 @@ export function Card({
   icon?: IconName;
   accent?: 'navy' | 'gold';
   right?: React.ReactNode;
+  /** Kopfzeile antippbar machen (z. B. zum Auf- und Zuklappen) */
+  onHeadPress?: () => void;
+  headLabel?: string;
+  expanded?: boolean;
 }) {
   const { styles, colors } = useTheme();
   if (!title) return <View style={[styles.card, style]}>{children}</View>;
   const gold = accent === 'gold';
   return (
     <View style={[styles.card, { padding: 0, overflow: 'hidden' }, style]}>
-      <View style={styles.cardHead}>
+      <Pressable
+        onPress={onHeadPress}
+        disabled={!onHeadPress}
+        accessibilityRole={onHeadPress ? 'button' : undefined}
+        accessibilityLabel={headLabel}
+        accessibilityState={onHeadPress ? { expanded } : undefined}
+        style={({ pressed }) => [styles.cardHead, { opacity: pressed ? 0.7 : 1 }]}
+      >
         {icon && (
           <View style={[styles.cardIcon, { backgroundColor: gold ? colors.goldSoft : colors.accentSoft }]}>
             <Ionicons name={icon} size={16} color={gold ? colors.gold : colors.accent} />
@@ -39,7 +53,7 @@ export function Card({
           {title}
         </Text>
         {right}
-      </View>
+      </Pressable>
       <View style={{ padding: 16 }}>{children}</View>
     </View>
   );
