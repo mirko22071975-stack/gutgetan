@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
@@ -12,6 +12,7 @@ import { WellbeingScreen } from './src/screens/WellbeingScreen';
 import { notify } from './src/dialog';
 import { health } from './src/health';
 import { useHealthSync } from './src/health/useHealthSync';
+import { applyReminders } from './src/reminders';
 import { useAppData } from './src/storage';
 import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
@@ -56,6 +57,13 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [key]: { ...(l[key] ?? {}), ...patch } })),
     [key, setLogs],
   );
+
+  // Trink-Erinnerungen bei jeder Änderung der Einstellung neu planen
+  const reminderKey = JSON.stringify(data.profile.drinkReminder ?? null);
+  useEffect(() => {
+    if (data.loaded) applyReminders(data.profile.drinkReminder);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.loaded, reminderKey]);
 
   const healthEnabled = !!data.profile.healthEnabled && !!health;
   const { busy: healthBusy, syncDays } = useHealthSync(healthEnabled, data.loaded, data.logs, setLogs);

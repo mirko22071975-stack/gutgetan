@@ -50,6 +50,16 @@ export type Sex = 'm' | 'w' | 'd';
 export type Activity = 1.2 | 1.375 | 1.55 | 1.725;
 export type GoalMode = 'halten' | 'reduzieren' | 'aufbauen';
 
+export interface DrinkReminder {
+  enabled: boolean;
+  /** erste Erinnerung (volle Stunde) */
+  from: number;
+  /** letzte mögliche Erinnerung (volle Stunde) */
+  to: number;
+  /** Abstand in Minuten */
+  every: number;
+}
+
 export interface Profile {
   age?: number;
   sex?: Sex;
@@ -67,6 +77,8 @@ export interface Profile {
   welcomeSeen?: boolean;
   /** Gesundheitsdaten vom Handy einlesen */
   healthEnabled?: boolean;
+  /** Trink-Erinnerung als Benachrichtigung */
+  drinkReminder?: DrinkReminder;
 }
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD

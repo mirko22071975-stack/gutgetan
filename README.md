@@ -18,6 +18,10 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
 - **Profil**: Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
 
+## Trink-Erinnerung
+
+Unter Profil › Trink-Erinnerung lassen sich sanfte Benachrichtigungen einschalten (Abstand 1–3 Stunden, Zeitfenster frei wählbar). Es sind **lokale** Benachrichtigungen: Das Handy plant sie selbst, es gibt keinen Server und keine Push-Dienste. Funktioniert auf iPhone und Android (auch in Expo Go), nicht in der Web-Version.
+
 ## Gesundheitsdaten (Apple Health / Health Connect)
 
 Optional liest die App **nur lesend** Schritte, Puls (Ø, min, max), Ruhepuls und Schlafdauer der letzten 14 Tage:

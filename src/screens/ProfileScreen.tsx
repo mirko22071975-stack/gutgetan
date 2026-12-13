@@ -6,9 +6,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
-import { confirmDelete } from '../dialog';
+import { confirmDelete, notify } from '../dialog';
 import { health, healthUnavailableReason } from '../health';
-import { Activity, Diary, GoalMode, Profile, Sex } from '../types';
+import {
+  DEFAULT_REMINDER,
+  formatTime,
+  reminderSlots,
+  remindersSupported,
+  requestReminderPermission,
+} from '../reminders';
+import { Activity, Diary, DrinkReminder, GoalMode, Profile, Sex } from '../types';
 
 const ACTIVITY: { value: Activity; label: string; hint: string }[] = [
   { value: 1.2, label: 'Kaum aktiv', hint: 'überwiegend sitzend/liegend, wenig Bewegung' },
@@ -37,6 +44,10 @@ export function ProfileScreen({
   const [manual, setManual] = useState(profile.manualGoal?.toString() ?? '');
   const [water, setWater] = useState(profile.waterGoal?.toString() ?? '');
   const [showAbout, setShowAbout] = useState(false);
+  const reminder: DrinkReminder = { ...DEFAULT_REMINDER, ...profile.drinkReminder };
+  const slots = reminderSlots(reminder);
+  const setReminder = (patch: Partial<DrinkReminder>) =>
+    setProfile((p) => ({ ...p, drinkReminder: { ...DEFAULT_REMINDER, ...p.drinkReminder, ...patch } }));
 
   useEffect(() => {
     setAge(profile.age?.toString() ?? '');
@@ -254,6 +265,75 @@ export function ProfileScreen({
             update({ waterGoal: n && n > 0 ? Math.round(n) : undefined });
           }}
         />
+      </Card>
+
+      <Card
+        title="Trink-Erinnerung"
+        icon="notifications"
+        right={
+          remindersSupported ? (
+            <Switch
+              value={!!reminder.enabled}
+              onValueChange={async (on) => {
+                if (on && !(await requestReminderPermission())) {
+                  notify(
+                    'Benachrichtigungen nicht erlaubt',
+                    'Bitte erlaube Benachrichtigungen für Gutgetan in den Einstellungen des Handys und versuche es dann erneut.',
+                  );
+                  return;
+                }
+                setReminder({ enabled: on });
+              }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={Platform.OS !== 'ios' ? (reminder.enabled ? colors.onPrimary : colors.card) : undefined}
+              ios_backgroundColor={colors.border}
+              accessibilityLabel="Trink-Erinnerung"
+            />
+          ) : undefined
+        }
+      >
+        {!remindersSupported ? (
+          <Text style={styles.muted}>
+            Erinnerungen gibt es nur in der App auf iPhone oder Android – nicht in der Web-Version.
+          </Text>
+        ) : !reminder.enabled ? (
+          <Text style={styles.muted}>
+            Eine sanfte Benachrichtigung erinnert dich tagsüber ans Trinken. Uhrzeit und Abstand stellst du selbst ein.
+          </Text>
+        ) : (
+          <>
+            <Text style={styles.label}>Erinnern alle</Text>
+            <Chips<number>
+              options={[
+                { value: 60, label: '1 Std.' },
+                { value: 90, label: '1,5 Std.' },
+                { value: 120, label: '2 Std.' },
+                { value: 180, label: '3 Std.' },
+              ]}
+              value={reminder.every}
+              onChange={(every) => setReminder({ every })}
+            />
+            <Text style={styles.label}>Ab</Text>
+            <Chips<number>
+              options={[7, 8, 9, 10, 11].map((h) => ({ value: h, label: `${h} Uhr` }))}
+              value={reminder.from}
+              onChange={(from) => setReminder({ from })}
+            />
+            <Text style={styles.label}>Bis</Text>
+            <Chips<number>
+              options={[17, 18, 19, 20, 21].map((h) => ({ value: h, label: `${h} Uhr` }))}
+              value={reminder.to}
+              onChange={(to) => setReminder({ to })}
+            />
+            <Text style={[styles.text, { fontWeight: '600' }]}>
+              {slots.length} {slots.length === 1 ? 'Erinnerung' : 'Erinnerungen'} täglich: {slots.map(formatTime).join(' · ')} Uhr
+            </Text>
+            <Text style={[styles.muted, { marginTop: 6 }]}>
+              Tipp: Bei Reizempfindlichkeit lieber seltener erinnern lassen. Ton und Vibration stellst du in den
+              Mitteilungs-Einstellungen des Handys ein.
+            </Text>
+          </>
+        )}
       </Card>
 
       <Section title="Info" />

@@ -62,6 +62,14 @@
             "minSdkVersion": 26
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#24476A",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {
