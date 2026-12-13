@@ -20,10 +20,11 @@ import { de, num, uid } from '../calc';
 import { confirmDelete as askDelete, notify } from '../dialog';
 import { Entry, Food, FoodKind, Meal, MEALS, QuickItem } from '../types';
 import { quickKey } from '../quick';
+import { parseMeal } from '../quickParse';
 import { BarcodeScanner } from './BarcodeScanner';
 import { Button, Chips, Field } from './ui';
 
-type Mode = 'search' | 'amount' | 'custom' | 'quick';
+type Mode = 'search' | 'amount' | 'custom' | 'quick' | 'text';
 type Tab = 'speise' | 'getraenk';
 
 export function AddFoodModal({
@@ -78,6 +79,17 @@ export function AddFoodModal({
   const [cF, setCF] = useState('');
   const [cBarcode, setCBarcode] = useState<string | undefined>();
   const [scanning, setScanning] = useState(false);
+  const [freeText, setFreeText] = useState('');
+  const [skip, setSkip] = useState<number[]>([]);
+  const parsed = useMemo(() => parseMeal(freeText, customFoods), [freeText, customFoods]);
+  const parsedItems = parsed.items.filter((_, i) => !skip.includes(i));
+  const addParsed = () => {
+    const now = Date.now();
+    parsedItems.forEach((it, i) => onAdd({ ...it.entry, id: uid(), meal, createdAt: now + i }));
+    setFreeText('');
+    setSkip([]);
+    onClose();
+  };
 
   React.useEffect(() => {
     if (visible) {
@@ -86,6 +98,8 @@ export function AddFoodModal({
       setTab('speise');
       setQuery('');
       setSelected(null);
+      setFreeText('');
+      setSkip([]);
     }
   }, [visible, initialMeal]);
 
@@ -316,6 +330,7 @@ export function AddFoodModal({
     mode === 'search' ? 'Hinzufügen'
     : mode === 'amount' ? 'Menge festlegen'
     : mode === 'custom' ? 'Eigenes Lebensmittel'
+    : mode === 'text' ? 'Schnell eintragen'
     : 'Schnelleintrag';
 
   return (
@@ -375,6 +390,24 @@ export function AddFoodModal({
                   );
                 })}
               </View>
+              <Pressable
+                onPress={() => { setSkip([]); setMode('text'); }}
+                accessibilityRole="button"
+                accessibilityLabel="Schnell eintragen: einfach schreiben oder sprechen"
+                style={({ pressed }) => [
+                  styles.row,
+                  { gap: 12, padding: 12, borderRadius: 14, marginBottom: 10, backgroundColor: colors.accentSoft, opacity: pressed ? 0.7 : 1 },
+                ]}
+              >
+                <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>
+                  <Ionicons name="mic" size={20} color={colors.onPrimary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.text, { fontWeight: '700' }]}>Schnell eintragen</Text>
+                  <Text style={styles.muted}>Einfach schreiben oder sprechen – ohne Suchen</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+              </Pressable>
               <TextInput
                 placeholder={tab === 'speise' ? 'Speise suchen, z. B. Haferflocken' : 'Getränk suchen, z. B. Kaffee'}
                 placeholderTextColor={colors.muted}
@@ -444,6 +477,85 @@ export function AddFoodModal({
                 )}
               />
             </View>
+          )}
+
+          {mode === 'text' && (
+            <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 4 }} keyboardShouldPersistTaps="handled">
+              <Text style={[styles.muted, { marginBottom: 8 }]}>
+                Schreib auf, was du gegessen oder getrunken hast – so, wie du es sagen würdest.
+              </Text>
+              <TextInput
+                value={freeText}
+                onChangeText={(t) => { setFreeText(t); setSkip([]); }}
+                placeholder="z. B. 2 Scheiben Dinkelbrot mit Butter und Käse, ein Kaffee mit Milch"
+                placeholderTextColor={colors.muted}
+                multiline
+                autoFocus
+                accessibilityLabel="Was hast du gegessen oder getrunken?"
+                style={[styles.input, { minHeight: 90, textAlignVertical: 'top', paddingTop: 12 }]}
+              />
+              <View style={[styles.row, { gap: 8, marginTop: 8 }]}>
+                <Ionicons name="mic-outline" size={18} color={colors.muted} />
+                <Text style={[styles.muted, { flex: 1 }]}>
+                  Tipp: Tippe auf das Mikrofon deiner Tastatur und sprich einfach.
+                </Text>
+              </View>
+
+              {parsed.items.length > 0 && (
+                <Text style={[styles.label, { marginTop: 18, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+                  Erkannt
+                </Text>
+              )}
+              {parsed.items.map((it, i) => {
+                const off = skip.includes(i);
+                return (
+                  <View
+                    key={i}
+                    style={[styles.row, { gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, opacity: off ? 0.4 : 1 }]}
+                  >
+                    <Ionicons name={it.drink ? 'water' : 'restaurant'} size={18} color={colors.accent} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.text, off && { textDecorationLine: 'line-through' }]}>{it.entry.name}</Text>
+                      <Text style={styles.muted}>
+                        {it.entry.amountLabel ? `${it.entry.amountLabel} · ` : ''}
+                        {it.entry.grams} {it.drink ? 'ml' : 'g'} · {it.entry.kcal} kcal
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={() => setSkip((l) => (off ? l.filter((x) => x !== i) : [...l, i]))}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={off ? `${it.entry.name} doch eintragen` : `${it.entry.name} weglassen`}
+                    >
+                      <Ionicons name={off ? 'add-circle-outline' : 'close-circle-outline'} size={24} color={colors.muted} />
+                    </Pressable>
+                  </View>
+                );
+              })}
+
+              {parsed.unknown.length > 0 && (
+                <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft }}>
+                  <Text style={[styles.text, { fontWeight: '700' }]}>Nicht erkannt</Text>
+                  <Text style={[styles.text, { marginTop: 2 }]}>{parsed.unknown.map((u) => `„${u}“`).join(', ')}</Text>
+                  <Text style={[styles.muted, { marginTop: 4 }]}>
+                    Das kannst du danach über die Suche oder „+ Eigenes“ eintragen – oder einfach weglassen.
+                  </Text>
+                </View>
+              )}
+
+              {parsedItems.length > 0 && (
+                <View style={{ marginTop: 18 }}>
+                  <Text style={[styles.muted, { marginBottom: 8 }]}>
+                    Zusammen ca. {parsedItems.reduce((a, it) => a + it.entry.kcal, 0)} kcal · Mengen sind Richtwerte und lassen sich
+                    im Tagebuch jederzeit löschen.
+                  </Text>
+                  <Button
+                    title={parsedItems.length === 1 ? '1 Eintrag übernehmen' : `${parsedItems.length} Einträge übernehmen`}
+                    onPress={addParsed}
+                  />
+                </View>
+              )}
+            </ScrollView>
           )}
 
           {mode === 'amount' && selected && (
