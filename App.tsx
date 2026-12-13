@@ -156,7 +156,11 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           <ActivityIndicator color={colors.primary} />
         </View>
       ) : !data.profile.welcomeSeen ? (
-        <WelcomeScreen onDone={() => data.setProfile((p) => ({ ...p, welcomeSeen: true }))} />
+        <WelcomeScreen
+          onDone={() => data.setProfile((p) => ({ ...p, welcomeSeen: true }))}
+          quiet={!!data.profile.quiet}
+          onQuietChange={(quiet) => data.setProfile((p) => ({ ...p, quiet }))}
+        />
       ) : (
         <View style={{ flex: 1 }}>
           {tab === 'heute' && (

@@ -1,13 +1,58 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card } from '../components/ui';
 import { ABOUT_ME, APP, FEATURES, PRINCIPLES } from '../content/about';
 import { useTheme } from '../theme';
 
 /** Willkommensseite: stellt die App und den Entwickler vor. */
-export function WelcomeScreen({ onDone, doneLabel = 'Los geht’s' }: { onDone: () => void; doneLabel?: string }) {
+export function WelcomeScreen({
+  onDone,
+  doneLabel = 'Los geht’s',
+  quiet,
+  onQuietChange,
+}: {
+  onDone: () => void;
+  doneLabel?: string;
+  /** nur beim ersten Start: Auswahl, ob Kalorienzahlen angezeigt werden */
+  quiet?: boolean;
+  onQuietChange?: (quiet: boolean) => void;
+}) {
   const { colors, styles, fs } = useTheme();
+
+  const option = (value: boolean, icon: React.ComponentProps<typeof Ionicons>['name'], title: string, text: string) => {
+    const active = !!quiet === value;
+    return (
+      <Pressable
+        onPress={() => onQuietChange?.(value)}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: active }}
+        accessibilityLabel={title}
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          gap: 12,
+          alignItems: 'flex-start',
+          padding: 14,
+          borderRadius: 14,
+          borderWidth: 2,
+          borderColor: active ? colors.primary : colors.border,
+          backgroundColor: active ? colors.primarySoft : colors.card,
+          opacity: pressed ? 0.75 : 1,
+        })}
+      >
+        <Ionicons name={icon} size={22} color={active ? colors.primary : colors.muted} style={{ marginTop: 1 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.text, { fontWeight: '700' }]}>{title}</Text>
+          <Text style={[styles.muted, { lineHeight: fs(19), marginTop: 2 }]}>{text}</Text>
+        </View>
+        <Ionicons
+          name={active ? 'radio-button-on' : 'radio-button-off'}
+          size={22}
+          color={active ? colors.primary : colors.muted}
+        />
+      </Pressable>
+    );
+  };
 
   return (
     <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
@@ -105,6 +150,34 @@ export function WelcomeScreen({ onDone, doneLabel = 'Los geht’s' }: { onDone: 
           </View>
         ))}
       </View>
+
+      {onQuietChange && (
+        <>
+          <Text style={[styles.label, { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 }]}>
+            Wie möchtest du starten?
+          </Text>
+          <View style={{ gap: 10, marginBottom: 10 }}>
+            {option(
+              false,
+              'restaurant-outline',
+              'Mit Kalorien',
+              'Mahlzeiten mit kcal, Tagesziel und Nährwerten – dazu Befinden, Trinken und Pacing.',
+            )}
+            {option(
+              true,
+              'leaf-outline',
+              'Ruhiger Modus – ohne Zahlen',
+              'Keine Kalorienzahlen und keine Kalorienziele. Du hältst fest, was du isst und trinkst, wie es dir geht und wie viel Energie du hast.',
+            )}
+          </View>
+          <Text style={[styles.muted, { lineHeight: fs(19), marginBottom: 20 }]}>
+            Der ruhige Modus kann gut passen, wenn Zahlen dich unter Druck setzen oder wenn es dir vor allem um Energie
+            und Pacing geht. Wenn du gerade wegen Essstörungen oder Untergewicht begleitet wirst, sprich die Nutzung am
+            besten mit deiner Behandlerin oder deinem Behandler ab. Du kannst die Einstellung jederzeit im Menü ☰ auf
+            „Start“ ändern.
+          </Text>
+        </>
+      )}
 
       <Button title={doneLabel} onPress={onDone} />
     </ScrollView>
