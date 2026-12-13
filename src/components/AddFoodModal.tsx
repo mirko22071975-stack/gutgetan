@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import {
   SectionList,
   KeyboardAvoidingView,
+  ScrollView,
   Modal,
   Platform,
   Pressable,
@@ -14,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BASE_FOODS, DEFAULT_COUNT, isDrink, isFood, suggestionRank } from '../data/foods';
 import { portionText } from '../portion';
+import { ALL_TOPPINGS, BREAD_FACES, TOPPING_GROUPS, toppingFood } from '../data/toppings';
 import { de, num, uid } from '../calc';
 import { confirmDelete as askDelete, notify } from '../dialog';
 import { Entry, Food, FoodKind, Meal, MEALS } from '../types';
@@ -47,6 +49,7 @@ export function AddFoodModal({
   const [selected, setSelected] = useState<Food | null>(null);
   const [grams, setGrams] = useState('100');
   const [count, setCount] = useState(1);
+  const [toppings, setToppings] = useState<string[]>([]);
   const stepBtn = {
     width: 60,
     height: 60,
@@ -115,11 +118,38 @@ export function AddFoodModal({
     setAsDrink(drink);
     setGrams(String(f.portion ?? 100));
     setCount(DEFAULT_COUNT[f.id] ?? 1);
+    setToppings([]);
     setMode('amount');
   };
 
   const byCount = !!(selected?.portion && selected.portionLabel);
   const g = byCount ? count * selected!.portion! : num(grams) ?? 0;
+  const faces = selected ? BREAD_FACES[selected.id] ?? 0 : 0;
+  // Belag: Summe aller gewählten Beläge für alle Scheiben/Hälften
+  const chosen = ALL_TOPPINGS.filter((t) => toppings.includes(t.foodId));
+  const top = chosen.reduce(
+    (acc, t) => {
+      const food = toppingFood(t);
+      if (!food) return acc;
+      const gr = t.grams * faces * count;
+      return {
+        grams: acc.grams + gr,
+        kcal: acc.kcal + (food.kcal * gr) / 100,
+        protein: acc.protein + (food.protein * gr) / 100,
+        carbs: acc.carbs + (food.carbs * gr) / 100,
+        fat: acc.fat + (food.fat * gr) / 100,
+      };
+    },
+    { grams: 0, kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  );
+  const total = selected
+    ? {
+        kcal: selected.kcal * (g / 100) + top.kcal,
+        protein: selected.protein * (g / 100) + top.protein,
+        carbs: selected.carbs * (g / 100) + top.carbs,
+        fat: selected.fat * (g / 100) + top.fat,
+      }
+    : { kcal: 0, protein: 0, carbs: 0, fat: 0 };
   const factor = g / 100;
 
   const confirmAmount = () => {
@@ -127,12 +157,12 @@ export function AddFoodModal({
     onAdd({
       id: uid(),
       meal,
-      name: selected.name,
-      grams: g,
-      kcal: Math.round(selected.kcal * factor),
-      protein: +(selected.protein * factor).toFixed(1),
-      carbs: +(selected.carbs * factor).toFixed(1),
-      fat: +(selected.fat * factor).toFixed(1),
+      name: chosen.length ? `${selected.name} mit ${chosen.map((t) => t.label).join(', ')}` : selected.name,
+      grams: Math.round(g + top.grams),
+      kcal: Math.round(total.kcal),
+      protein: +total.protein.toFixed(1),
+      carbs: +total.carbs.toFixed(1),
+      fat: +total.fat.toFixed(1),
       drinkMl: asDrink ? g : undefined,
       amountLabel: byCount ? portionText(selected.portionLabel!, count) : undefined,
       createdAt: Date.now(),
@@ -322,7 +352,7 @@ export function AddFoodModal({
           )}
 
           {mode === 'amount' && selected && (
-            <View style={{ padding: 16 }}>
+            <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
               <Text style={[styles.h2, { marginBottom: 4 }]}>{selected.name}</Text>
               <Text style={[styles.muted, { marginBottom: 16 }]}>
                 {selected.brand ? `${selected.brand} · ` : ''}
@@ -372,14 +402,54 @@ export function AddFoodModal({
                   </View>
                 </>
               )}
+              {faces > 0 && (
+                <View style={{ marginBottom: 8 }}>
+                  <Text style={[styles.h2, { fontSize: 16, marginBottom: 2 }]}>Belag (optional)</Text>
+                  <Text style={[styles.muted, { marginBottom: 10 }]}>
+                    Richtmengen je {faces === 2 ? 'Brötchenhälfte' : 'Scheibe'}, z. B. Butter 5 g, Käse 25 g.
+                  </Text>
+                  {TOPPING_GROUPS.map((grp) => (
+                    <View key={grp.title}>
+                      <Text style={styles.label}>{grp.title}</Text>
+                      <View style={styles.chips}>
+                        {grp.items.map((t) => {
+                          const active = toppings.includes(t.foodId);
+                          return (
+                            <Pressable
+                              key={t.foodId}
+                              onPress={() =>
+                                setToppings((cur) =>
+                                  active ? cur.filter((x) => x !== t.foodId) : [...cur, t.foodId],
+                                )
+                              }
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: active }}
+                              style={[styles.chip, { paddingVertical: 6 }, active && styles.chipActive]}
+                            >
+                              <Text style={[styles.chipText, { fontSize: 13 }, active && { color: colors.onPrimary }]}>
+                                {t.label}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              )}
               <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={styles.h1}>{Math.round(selected.kcal * factor)} kcal</Text>
+                <Text style={styles.h1}>{Math.round(total.kcal)} kcal</Text>
                 <Text style={styles.muted}>
-                  E {de(selected.protein * factor)} g · KH {de(selected.carbs * factor)} g · F {de(selected.fat * factor)} g
+                  E {de(total.protein)} g · KH {de(total.carbs)} g · F {de(total.fat)} g
                 </Text>
+                {top.kcal > 0 && (
+                  <Text style={[styles.muted, { marginTop: 4 }]}>
+                    davon Brot {Math.round(selected.kcal * factor)} kcal · Belag {Math.round(top.kcal)} kcal
+                  </Text>
+                )}
               </View>
               <Button title="Hinzufügen" onPress={confirmAmount} disabled={g <= 0} />
-            </View>
+            </ScrollView>
           )}
 
           {(mode === 'custom' || mode === 'quick') && (
