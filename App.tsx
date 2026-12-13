@@ -16,10 +16,10 @@ import { DayLog } from './src/types';
 type Tab = 'heute' | 'befinden' | 'verlauf' | 'profil';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const TABS: { key: Tab; label: string; icon: IconName; iconActive: IconName }[] = [
-  { key: 'heute', label: 'Tagebuch', icon: 'restaurant-outline', iconActive: 'restaurant' },
-  { key: 'befinden', label: 'Befinden', icon: 'partly-sunny-outline', iconActive: 'partly-sunny' },
-  { key: 'verlauf', label: 'Verlauf', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
   { key: 'profil', label: 'Profil', icon: 'person-circle-outline', iconActive: 'person-circle' },
+  { key: 'befinden', label: 'Befinden', icon: 'partly-sunny-outline', iconActive: 'partly-sunny' },
+  { key: 'heute', label: 'Tagebuch', icon: 'restaurant-outline', iconActive: 'restaurant' },
+  { key: 'verlauf', label: 'Verlauf', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
 ];
 
 export default function App() {
