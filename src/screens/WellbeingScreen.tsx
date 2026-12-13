@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme';
-import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, ScrollView, ScrollViewInstance, Text, TextInput, View } from 'react-native';
 import { DayHeader } from '../components/DayHeader';
 import { HealthCard } from '../components/HealthCard';
 import { Card, Section } from '../components/ui';
@@ -51,9 +51,17 @@ export function WellbeingScreen({
   const crash = log.pem === true;
   const [showAll, setShowAll] = useState(false);
   useEffect(() => setShowAll(false), [day]);
+  // Bei „Ja, Crash“ baut sich die Seite um – dann nach oben, damit man nicht mitten in der Seite landet
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const prev = useRef({ crash, day: day.getTime() });
+  useEffect(() => {
+    const sameDay = prev.current.day === day.getTime();
+    if (sameDay && crash && !prev.current.crash) scrollRef.current?.scrollTo({ y: 0, animated: false });
+    prev.current = { crash, day: day.getTime() };
+  }, [crash, day]);
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
       <DayHeader day={day} setDay={setDay} />
       {crash ? (
         <View style={[styles.row, { gap: 10, padding: 14, borderRadius: 16, marginBottom: 4, backgroundColor: scale[0] + '26', alignItems: 'flex-start' }]}>
