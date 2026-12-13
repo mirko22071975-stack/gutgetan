@@ -112,7 +112,7 @@ export function TodayScreen({
                     <Text style={[styles.text, { flex: 1 }]}>{e.name}</Text>
                     <Text style={styles.text}>{e.kcal} kcal</Text>
                   </View>
-                  {e.grams > 0 && <Text style={styles.muted}>{e.drinkMl ? `🥤 ${e.grams} ml` : `${e.grams} g`}</Text>}
+                  {e.grams > 0 && <Text style={styles.muted}>{e.drinkMl ? `${e.grams} ml · Getränk` : `${e.grams} g`}</Text>}
                 </Pressable>
               ))}
               <Pressable onPress={() => setModalMeal(m.key)} style={{ paddingTop: 10 }} hitSlop={6}>

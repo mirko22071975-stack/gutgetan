@@ -1,4 +1,5 @@
 import { useTheme } from '../theme';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo, useState } from 'react';
 import {
   SectionList,
@@ -223,9 +224,16 @@ export function AddFoodModal({
                         borderColor: active ? colors.primary : colors.border,
                       }}
                     >
-                      <Text style={{ fontSize: 16, fontWeight: '700', color: active ? colors.onPrimary : colors.text }}>
-                        {t === 'speise' ? '🍽️  Speisen' : '🥤  Getränke'}
-                      </Text>
+                      <View style={[styles.row, { gap: 8 }]}>
+                        <Ionicons
+                          name={t === 'speise' ? (active ? 'restaurant' : 'restaurant-outline') : active ? 'cafe' : 'cafe-outline'}
+                          size={18}
+                          color={active ? colors.onPrimary : colors.text}
+                        />
+                        <Text style={{ fontSize: 16, fontWeight: '700', color: active ? colors.onPrimary : colors.text }}>
+                          {t === 'speise' ? 'Speisen' : 'Getränke'}
+                        </Text>
+                      </View>
                     </Pressable>
                   );
                 })}
@@ -343,8 +351,8 @@ export function AddFoodModal({
               {mode === 'custom' && (
                 <Chips<FoodKind>
                   options={[
-                    { value: 'speise', label: '🍽️ Speise' },
-                    { value: 'getraenk', label: '🥤 Getränk' },
+                    { value: 'speise', label: 'Speise' },
+                    { value: 'getraenk', label: 'Getränk' },
                   ]}
                   value={cKind}
                   onChange={setCKind}

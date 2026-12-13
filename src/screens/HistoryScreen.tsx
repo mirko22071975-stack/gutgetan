@@ -1,4 +1,5 @@
 import { useTheme } from '../theme';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo } from 'react';
 import { ScrollView, Share, Text, View } from 'react-native';
 import { Button, Card } from '../components/ui';
@@ -75,9 +76,20 @@ export function HistoryScreen({
       <Text style={[styles.h1, { marginBottom: 12 }]}>Verlauf</Text>
       <Card>
         <Text style={styles.h2}>Energie & Belastung – 14 Tage</Text>
-        <Text style={[styles.muted, { marginBottom: 12 }]}>
-          Balken = Energie (0–10) · Punkte = Belastung gesamt · ⚡ = PEM
-        </Text>
+        <View style={[styles.row, { flexWrap: 'wrap', gap: 12, marginTop: 4, marginBottom: 12 }]}>
+          <View style={[styles.row, { gap: 5 }]}>
+            <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: colors.energy }} />
+            <Text style={styles.muted}>Energie (0–10)</Text>
+          </View>
+          <View style={[styles.row, { gap: 5 }]}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.over }} />
+            <Text style={styles.muted}>Belastung</Text>
+          </View>
+          <View style={[styles.row, { gap: 3 }]}>
+            <Ionicons name="flash" size={12} color={colors.over} />
+            <Text style={styles.muted}>PEM</Text>
+          </View>
+        </View>
         <View style={{ height: 120, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
           {pacing.map((x) => (
             <View key={x.d.toISOString()} style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
@@ -108,7 +120,9 @@ export function HistoryScreen({
         <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
           {pacing.map((x) => (
             <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
-              <Text style={{ fontSize: 11, height: 16 }}>{x.pem ? '⚡' : ''}</Text>
+              <View style={{ height: 16, justifyContent: 'center' }}>
+                {x.pem && <Ionicons name="flash" size={12} color={colors.over} />}
+              </View>
               <Text style={[styles.muted, { fontSize: 10 }]}>{x.d.getDate()}.</Text>
             </View>
           ))}

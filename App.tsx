@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
@@ -12,11 +13,12 @@ import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
 
 type Tab = 'heute' | 'befinden' | 'verlauf' | 'profil';
-const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'heute', label: 'Tagebuch', icon: '🍽️' },
-  { key: 'befinden', label: 'Befinden', icon: '🌤️' },
-  { key: 'verlauf', label: 'Verlauf', icon: '📊' },
-  { key: 'profil', label: 'Profil', icon: '⚙️' },
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+const TABS: { key: Tab; label: string; icon: IconName; iconActive: IconName }[] = [
+  { key: 'heute', label: 'Tagebuch', icon: 'restaurant-outline', iconActive: 'restaurant' },
+  { key: 'befinden', label: 'Befinden', icon: 'partly-sunny-outline', iconActive: 'partly-sunny' },
+  { key: 'verlauf', label: 'Verlauf', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
+  { key: 'profil', label: 'Profil', icon: 'person-circle-outline', iconActive: 'person-circle' },
 ];
 
 export default function App() {
@@ -92,10 +94,22 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               onPress={() => setTab(t.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              style={{ flex: 1, alignItems: 'center', paddingVertical: 10 }}
+              style={{ flex: 1, alignItems: 'center', paddingTop: 8, paddingBottom: 6 }}
             >
-              <Text style={{ fontSize: 20, opacity: active ? 1 : 0.5 }}>{t.icon}</Text>
-              <Text style={{ fontSize: 12, color: active ? colors.primary : colors.muted, fontWeight: active ? '700' : '400' }}>
+              <View
+                style={{
+                  width: 56,
+                  height: 30,
+                  borderRadius: 15,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: active ? colors.primarySoft : 'transparent',
+                  marginBottom: 3,
+                }}
+              >
+                <Ionicons name={active ? t.iconActive : t.icon} size={22} color={active ? colors.primary : colors.muted} />
+              </View>
+              <Text style={{ fontSize: 11.5, letterSpacing: 0.2, color: active ? colors.primary : colors.muted, fontWeight: active ? '700' : '500' }}>
                 {t.label}
               </Text>
             </Pressable>
