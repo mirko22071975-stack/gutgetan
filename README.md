@@ -13,6 +13,7 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Trinkmenge**: Schnellbuttons (+150/250/330/500 ml), Tagesziel im Profil einstellbar
 - **Befinden (Check-in)**: Energie 0–10, Befinden, Schlafqualität, Belastung (körperlich/geistig/emotional), PEM ja/nein, Beschwerden, „Was hat mir heute gutgetan?“ und Notiz
 - **Verlauf**: 14 Tage Energie & Belastung mit PEM-Markierung, Trinkmenge der Woche, Kalorien mit Zielmarke, Liste aller Tage
+- **Willkommensseite** beim ersten Start mit App-Vorstellung und „Wer dahintersteht“ (Texte in `src/content/about.ts`), danach im Profil unter „Über Gutgetan“
 - **Dunkelmodus**: folgt automatisch der Systemeinstellung, im Profil auch fest auf Hell oder Dunkel einstellbar
 - **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
 - **Profil**: Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel

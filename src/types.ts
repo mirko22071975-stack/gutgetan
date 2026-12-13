@@ -62,6 +62,8 @@ export interface Profile {
   waterGoal?: number;
   /** Darstellung: System, hell oder dunkel */
   themeMode?: 'system' | 'light' | 'dark';
+  /** Willkommensseite schon gesehen */
+  welcomeSeen?: boolean;
 }
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD

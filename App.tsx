@@ -7,6 +7,7 @@ import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { TodayScreen } from './src/screens/TodayScreen';
+import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { WellbeingScreen } from './src/screens/WellbeingScreen';
 import { useAppData } from './src/storage';
 import { ThemeProvider, useTheme } from './src/theme';
@@ -60,6 +61,8 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <ActivityIndicator color={colors.primary} />
         </View>
+      ) : !data.profile.welcomeSeen ? (
+        <WelcomeScreen onDone={() => data.setProfile((p) => ({ ...p, welcomeSeen: true }))} />
       ) : (
         <View style={{ flex: 1 }}>
           {tab === 'heute' && (
@@ -85,6 +88,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           )}
         </View>
       )}
+      {data.loaded && data.profile.welcomeSeen && (
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card }}>
         {TABS.map((t) => {
           const active = t.key === tab;
@@ -116,6 +120,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           );
         })}
       </View>
+      )}
     </SafeAreaView>
   );
 }

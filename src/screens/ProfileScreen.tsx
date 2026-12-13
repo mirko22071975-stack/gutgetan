@@ -1,6 +1,9 @@
 import { useTheme } from '../theme';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { WelcomeScreen } from './WelcomeScreen';
 import { Button, Card, Chips, Field } from '../components/ui';
 import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete } from '../dialog';
@@ -28,6 +31,7 @@ export function ProfileScreen({
   const [weight, setWeight] = useState(profile.weightKg?.toString() ?? '');
   const [manual, setManual] = useState(profile.manualGoal?.toString() ?? '');
   const [water, setWater] = useState(profile.waterGoal?.toString() ?? '');
+  const [showAbout, setShowAbout] = useState(false);
 
   useEffect(() => {
     setAge(profile.age?.toString() ?? '');
@@ -48,6 +52,27 @@ export function ProfileScreen({
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
       <Text style={[styles.h1, { marginBottom: 12 }]}>Profil & Ziel</Text>
+
+      <Pressable
+        onPress={() => setShowAbout(true)}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.card, styles.row, { gap: 12, opacity: pressed ? 0.7 : 1 }]}
+      >
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="information-circle-outline" size={22} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.text, { fontWeight: '700' }]}>Über Gutgetan</Text>
+          <Text style={styles.muted}>Was die App kann und wer dahintersteht</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+      </Pressable>
+
+      <Modal visible={showAbout} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAbout(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <WelcomeScreen onDone={() => setShowAbout(false)} doneLabel="Schließen" />
+        </SafeAreaView>
+      </Modal>
 
       <Card>
         <Text style={[styles.h2, { marginBottom: 10 }]}>Darstellung</Text>
