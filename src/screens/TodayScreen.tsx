@@ -12,6 +12,32 @@ import { WaterCard } from '../components/WaterCard';
 import { DayLog, Diary, Entry, Food, Logs, Meal, MEALS, Profile, QuickItem } from '../types';
 import { quickKey, recentItems, toQuick } from '../quick';
 
+/** Gedämpfte Farbe je Mahlzeit – nur für Symbol und Balken. */
+const MEAL_COLOR_LIGHT: Record<Meal, string> = {
+  fruehstueck: '#B8860B',
+  mittag: '#3A6EA5',
+  nachmittag: '#C0673F',
+  abend: '#6B5BB5',
+  snack: '#2E8B6A',
+};
+const MEAL_COLOR_DARK: Record<Meal, string> = {
+  fruehstueck: '#E8C062',
+  mittag: '#8FB3D9',
+  nachmittag: '#E3A27F',
+  abend: '#B4A7E6',
+  snack: '#86CDB0',
+};
+
+/** Welche Mahlzeit gerade „dran“ ist – nur als sanfte Orientierung. */
+function mealForNow(d = new Date()): Meal {
+  const h = d.getHours() + d.getMinutes() / 60;
+  if (h < 10.5) return 'fruehstueck';
+  if (h < 14.5) return 'mittag';
+  if (h < 17.5) return 'nachmittag';
+  if (h < 21) return 'abend';
+  return 'snack';
+}
+
 const MEAL_ICON: Record<Meal, React.ComponentProps<typeof Ionicons>['name']> = {
   fruehstueck: 'cafe',
   mittag: 'restaurant',
@@ -61,7 +87,9 @@ export function TodayScreen({
   setFavorites: (fn: (f: QuickItem[]) => QuickItem[]) => void;
   footer?: React.ReactNode;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, dark } = useTheme();
+  const isToday = dateKey(day) === dateKey(new Date());
+  const nowMeal = mealForNow();
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
   // Mahlzeiten sind zugeklappt: nur Name, kcal und „+ Hinzufügen“. Antippen zeigt die Einträge.
   const [open, setOpen] = useState<Meal[]>([]);
@@ -142,65 +170,123 @@ export function TodayScreen({
         <Section title="Mahlzeiten" />
         {MEALS.map((m) => {
           const list = entries.filter((e) => e.meal === m.key);
-          const kcal = sum(list).kcal;
+          const kcal = Math.round(sum(list).kcal);
           const isOpen = open.includes(m.key) && list.length > 0;
+          const isNow = isToday && m.key === nowMeal;
+          const c = (dark ? MEAL_COLOR_DARK : MEAL_COLOR_LIGHT)[m.key];
+          const preview = list.length
+            ? `${list.length} ${list.length === 1 ? 'Eintrag' : 'Einträge'} · ${list.map((e) => e.name).join(' · ')}`
+            : 'Noch nichts eingetragen';
           return (
-            <Card
+            <View
               key={m.key}
-              title={m.label}
-              icon={MEAL_ICON[m.key]}
-              onHeadPress={list.length ? () => toggleOpen(m.key) : undefined}
-              headLabel={`${m.label}, ${Math.round(kcal)} kcal${list.length ? isOpen ? ', Einträge ausblenden' : ', Einträge anzeigen' : ''}`}
-              expanded={isOpen}
-              right={
-                <View style={[styles.row, { gap: 6 }]}>
-                  <Text style={styles.muted}>{Math.round(kcal)} kcal</Text>
-                  {list.length > 0 && (
-                    <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
-                  )}
-                </View>
-              }
-              style={{ marginBottom: 10 }}
+              style={[
+                styles.card,
+                { padding: 0, marginBottom: 10, overflow: 'hidden' },
+                isNow && { borderColor: colors.primary },
+              ]}
             >
-              {isOpen && list.map((e) => (
+              <View style={[styles.row, { padding: 14, gap: 12 }]}>
                 <Pressable
-                  key={e.id}
-                  onLongPress={() => askRemove(e)}
+                  onPress={list.length ? () => toggleOpen(m.key) : () => setModalMeal(m.key)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${m.label}, ${kcal} kcal, ${preview}${list.length ? (isOpen ? '. Einträge ausblenden' : '. Einträge anzeigen') : ''}`}
+                  accessibilityState={list.length ? { expanded: isOpen } : undefined}
+                  style={({ pressed }) => [styles.row, { flex: 1, gap: 12, opacity: pressed ? 0.7 : 1 }]}
+                >
+                  <View
+                    style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c + '26' }}
+                  >
+                    <Ionicons name={MEAL_ICON[m.key]} size={19} color={c} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <View style={[styles.row, { justifyContent: 'space-between', gap: 8 }]}>
+                      <View style={[styles.row, { gap: 6, flexShrink: 1 }]}>
+                        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }} numberOfLines={1}>
+                          {m.label}
+                        </Text>
+                        {isNow && (
+                          <View style={{ backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
+                            <Text style={{ fontSize: 10, fontWeight: '800', color: colors.onPrimary, letterSpacing: 0.5 }}>JETZT</Text>
+                          </View>
+                        )}
+                      </View>
+                      <View style={[styles.row, { gap: 4 }]}>
+                        <Text style={{ fontSize: 15, color: kcal ? colors.text : colors.muted }}>{kcal} kcal</Text>
+                        {list.length > 0 && (
+                          <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
+                        )}
+                      </View>
+                    </View>
+                    <Text style={[styles.muted, { marginTop: 1 }]} numberOfLines={1}>
+                      {preview}
+                    </Text>
+                    <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 7, overflow: 'hidden' }}>
+                      <View style={{ height: 4, borderRadius: 2, width: `${Math.min(100, goal > 0 ? (kcal / goal) * 100 : 0)}%`, backgroundColor: c }} />
+                    </View>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() => setModalMeal(m.key)}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Zu ${m.label} hinzufügen`}
                   style={({ pressed }) => ({
-                    paddingVertical: 8,
-                    borderBottomWidth: 1,
-                    borderBottomColor: colors.border,
+                    width: 38,
+                    height: 38,
+                    borderRadius: 19,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: isNow ? colors.primary : 'transparent',
+                    borderWidth: isNow ? 0 : 1.5,
+                    borderColor: colors.border,
                     opacity: pressed ? 0.6 : 1,
                   })}
                 >
-                  <View style={[styles.row, { justifyContent: 'space-between', gap: 10 }]}>
-                    <Text style={[styles.text, { flex: 1 }]}>{e.name}</Text>
-                    <Text style={styles.text}>{e.kcal} kcal</Text>
-                    <Pressable
-                      onPress={() => toggleFavorite(toQuick(e))}
-                      hitSlop={10}
-                      accessibilityRole="button"
-                      accessibilityLabel={favKeys.has(quickKey(toQuick(e))) ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}
-                    >
-                      <Ionicons
-                        name={favKeys.has(quickKey(toQuick(e))) ? 'star' : 'star-outline'}
-                        size={18}
-                        color={favKeys.has(quickKey(toQuick(e))) ? colors.gold : colors.muted}
-                      />
-                    </Pressable>
-                  </View>
-                  {e.grams > 0 && (
-                    <Text style={styles.muted}>
-                      {e.amountLabel ? `${e.amountLabel} · ` : ''}
-                      {e.drinkMl ? `${e.grams} ml · Getränk` : `${e.grams} g`}
-                    </Text>
-                  )}
+                  <Ionicons name="add" size={24} color={isNow ? colors.onPrimary : colors.primary} />
                 </Pressable>
-              ))}
-              <Pressable onPress={() => setModalMeal(m.key)} style={{ paddingTop: isOpen ? 10 : 0 }} hitSlop={6}>
-                <Text style={{ color: colors.primary, fontWeight: '600', fontSize: 15 }}>+ Hinzufügen</Text>
-              </Pressable>
-            </Card>
+              </View>
+
+              {isOpen && (
+                <View style={{ paddingHorizontal: 16, paddingBottom: 8, borderTopWidth: 1, borderTopColor: colors.border }}>
+                  {list.map((e, i) => (
+                    <Pressable
+                      key={e.id}
+                      onLongPress={() => askRemove(e)}
+                      style={({ pressed }) => ({
+                        paddingVertical: 9,
+                        borderBottomWidth: i < list.length - 1 ? 1 : 0,
+                        borderBottomColor: colors.border,
+                        opacity: pressed ? 0.6 : 1,
+                      })}
+                    >
+                      <View style={[styles.row, { justifyContent: 'space-between', gap: 10 }]}>
+                        <Text style={[styles.text, { flex: 1 }]}>{e.name}</Text>
+                        <Text style={styles.text}>{e.kcal} kcal</Text>
+                        <Pressable
+                          onPress={() => toggleFavorite(toQuick(e))}
+                          hitSlop={10}
+                          accessibilityRole="button"
+                          accessibilityLabel={favKeys.has(quickKey(toQuick(e))) ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}
+                        >
+                          <Ionicons
+                            name={favKeys.has(quickKey(toQuick(e))) ? 'star' : 'star-outline'}
+                            size={18}
+                            color={favKeys.has(quickKey(toQuick(e))) ? colors.gold : colors.muted}
+                          />
+                        </Pressable>
+                      </View>
+                      {e.grams > 0 && (
+                        <Text style={styles.muted}>
+                          {e.amountLabel ? `${e.amountLabel} · ` : ''}
+                          {e.drinkMl ? `${e.grams} ml · Getränk` : `${e.grams} g`}
+                        </Text>
+                      )}
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            </View>
           );
         })}
         {open.some((m) => entries.some((e) => e.meal === m)) && (
