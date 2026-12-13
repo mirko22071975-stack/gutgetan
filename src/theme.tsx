@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useMemo } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
+import { Platform, StyleSheet, useColorScheme } from 'react-native';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -136,6 +136,24 @@ export function ThemeProvider({ mode, children }: { mode: ThemeMode; children: R
   const system = useColorScheme();
   const isDark = mode === 'dark' || (mode === 'system' && system === 'dark');
   const value = useMemo(() => (isDark ? darkTheme : lightTheme), [isDark]);
+
+  // Web: Seitenhintergrund und Browser-Leisten (z. B. Safari) an das Farbschema anpassen,
+  // damit oben und unten keine hellen Ränder bleiben.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const bg = value.colors.bg;
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'theme-color');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', bg);
+  }, [value, isDark]);
+
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
