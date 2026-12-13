@@ -52,7 +52,7 @@ Die Werte erscheinen im Befinden, im Verlauf („Schritte & Ruhepuls“) und im 
 Vor einer Veröffentlichung nötig: eine Datenschutzerklärung (Apple und Google verlangen sie für Gesundheitsdaten). Für den Play Store muss außerdem die Health-Connect-Datenerklärung ausgefüllt werden.
 
 ## Im Browser testen (ohne Installation)
-https://mirko22071975-stack.github.io/kalorien-app-/
+https://mirko22071975-stack.github.io/gutgetan/
 Am iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Die Web-Version wird bei jeder Änderung automatisch neu veröffentlicht.
 Einmalig nötig: Settings → Pages → Source „GitHub Actions“.
 Einschränkungen: Der Barcode-Scanner funktioniert dort nur per Zahleneingabe; die Daten liegen im Browser-Speicher.
