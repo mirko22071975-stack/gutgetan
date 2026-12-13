@@ -15,7 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BASE_FOODS, DEFAULT_COUNT, isDrink, isFood, suggestionRank } from '../data/foods';
 import { portionText } from '../portion';
-import { ALL_TOPPINGS, BREAD_FACES, TOPPING_GROUPS, toppingFood } from '../data/toppings';
+import { TOPPING_BASES, toppingFood } from '../data/toppings';
 import { de, num, uid } from '../calc';
 import { confirmDelete as askDelete, notify } from '../dialog';
 import { Entry, Food, FoodKind, Meal, MEALS } from '../types';
@@ -124,9 +124,10 @@ export function AddFoodModal({
 
   const byCount = !!(selected?.portion && selected.portionLabel);
   const g = byCount ? count * selected!.portion! : num(grams) ?? 0;
-  const faces = selected ? BREAD_FACES[selected.id] ?? 0 : 0;
+  const base = selected ? TOPPING_BASES[selected.id] : undefined;
+  const faces = base?.factor ?? 0;
   // Belag: Summe aller gewählten Beläge für alle Scheiben/Hälften
-  const chosen = ALL_TOPPINGS.filter((t) => toppings.includes(t.foodId));
+  const chosen = (base?.groups.flatMap((grp) => grp.items) ?? []).filter((t) => toppings.includes(t.foodId));
   const top = chosen.reduce(
     (acc, t) => {
       const food = toppingFood(t);
@@ -402,13 +403,13 @@ export function AddFoodModal({
                   </View>
                 </>
               )}
-              {faces > 0 && (
+              {base && (
                 <View style={{ marginBottom: 8 }}>
-                  <Text style={[styles.h2, { fontSize: 16, marginBottom: 2 }]}>Belag (optional)</Text>
+                  <Text style={[styles.h2, { fontSize: 16, marginBottom: 2 }]}>{base.title}</Text>
                   <Text style={[styles.muted, { marginBottom: 10 }]}>
-                    Richtmengen je {faces === 2 ? 'Brötchenhälfte' : 'Scheibe'}, z. B. Butter 5 g, Käse 25 g.
+                    {base.hint}
                   </Text>
-                  {TOPPING_GROUPS.map((grp) => (
+                  {base.groups.map((grp) => (
                     <View key={grp.title}>
                       <Text style={styles.label}>{grp.title}</Text>
                       <View style={styles.chips}>
@@ -444,7 +445,7 @@ export function AddFoodModal({
                 </Text>
                 {top.kcal > 0 && (
                   <Text style={[styles.muted, { marginTop: 4 }]}>
-                    davon Brot {Math.round(selected.kcal * factor)} kcal · Belag {Math.round(top.kcal)} kcal
+                    davon {selected.name} {Math.round(selected.kcal * factor)} kcal · {base?.groups === TOPPING_BASES.muesli.groups ? 'Zutaten' : 'Belag'} {Math.round(top.kcal)} kcal
                   </Text>
                 )}
               </View>
