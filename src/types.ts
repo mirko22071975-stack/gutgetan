@@ -60,6 +60,18 @@ export interface DrinkReminder {
   every: number;
 }
 
+export interface EveningReminder {
+  enabled: boolean;
+  /** Uhrzeit (volle Stunde) */
+  hour: number;
+}
+
+export interface Plan {
+  id: string;
+  text: string;
+  createdAt: number;
+}
+
 export interface Profile {
   age?: number;
   sex?: Sex;
@@ -79,6 +91,14 @@ export interface Profile {
   healthEnabled?: boolean;
   /** Trink-Erinnerung als Benachrichtigung */
   drinkReminder?: DrinkReminder;
+  /** sanfte Abend-Erinnerung zum Check-in */
+  eveningReminder?: EveningReminder;
+  /** kleine, selbst gewählte Vorhaben */
+  plans?: Plan[];
+  /** letzter Tag, an dem die App geöffnet wurde (YYYY-MM-DD) */
+  lastOpen?: string;
+  /** Wochenrückblick dieser Woche schon geschlossen (Montag als YYYY-MM-DD) */
+  weekReviewSeen?: string;
 }
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD
@@ -110,6 +130,8 @@ export interface DayLog {
   symptoms?: string[];
   /** ausdrücklich „keine Beschwerden“ angegeben */
   noSymptoms?: boolean;
+  /** an diesem Tag erledigte Vorhaben (IDs) */
+  plansDone?: string[];
   good?: string; // Was hat heute gutgetan?
   note?: string;
   /** Werte aus Apple Health / Health Connect (nur lesend übernommen) */

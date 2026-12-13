@@ -1,12 +1,14 @@
 import { useTheme } from '../theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React, { useMemo } from 'react';
-import { ScrollView, Share, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Button, Card, Section } from '../components/ui';
 import { buildReport } from '../report';
 import { notify } from '../dialog';
 import { addDays, dateKey, sum, waterTotal } from '../calc';
-import { Diary, Logs } from '../types';
+import { Diary, Logs, Plan } from '../types';
+import { WeeklyReview } from '../components/WeeklyReview';
+import { weekStart, weekSummary } from '../insights';
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const CHART_H = 160;
@@ -16,13 +18,16 @@ export function HistoryScreen({
   logs,
   goal,
   waterGoal,
+  plans,
 }: {
   diary: Diary;
   logs: Logs;
   goal: number;
   waterGoal: number;
+  plans: Plan[];
 }) {
   const { colors, styles } = useTheme();
+  const [reviewWeek, setReviewWeek] = useState<'diese' | 'letzte'>('diese');
   const days = useMemo(() => {
     const today = new Date();
     return Array.from({ length: 7 }, (_, i) => {
@@ -79,6 +84,28 @@ export function HistoryScreen({
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
       <Text style={[styles.h1, { marginBottom: 4 }]}>Verlauf</Text>
+      <Section title="Rückblick" />
+      <View style={[styles.chips, { marginBottom: 8 }]}>
+        {(['diese', 'letzte'] as const).map((w) => {
+          const active = reviewWeek === w;
+          return (
+            <Pressable
+              key={w}
+              onPress={() => setReviewWeek(w)}
+              accessibilityState={{ selected: active }}
+              style={[styles.chip, active && styles.chipActive]}
+            >
+              <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>
+                {w === 'diese' ? 'Diese Woche' : 'Letzte Woche'}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <WeeklyReview
+        summary={weekSummary(logs, reviewWeek === 'diese' ? weekStart(new Date()) : addDays(weekStart(new Date()), -7), plans)}
+        title={reviewWeek === 'diese' ? 'Diese Woche bisher' : 'Letzte Woche'}
+      />
       <Section title="Pacing" />
       <Card title="Energie & Belastung – 14 Tage" icon="flash" accent="gold">
         <View style={[styles.row, { flexWrap: 'wrap', gap: 12, marginBottom: 12 }]}>

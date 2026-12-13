@@ -4,11 +4,15 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
 import { Card, ProgressBar, Section } from '../components/ui';
-import { dateKey, drinkMl, sum } from '../calc';
+import { addDays, dateKey, drinkMl, sum } from '../calc';
+import { weekStart, weekSummary } from '../insights';
+import { QuickCheckin } from '../components/QuickCheckin';
+import { TreasureHint } from '../components/TreasureHint';
+import { WeeklyReview } from '../components/WeeklyReview';
 import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
-import { DayLog, Diary, Entry, Food, Meal, MEALS } from '../types';
+import { DayLog, Diary, Entry, Food, Logs, Meal, MEALS, Profile } from '../types';
 
 const MEAL_ICON: Record<Meal, React.ComponentProps<typeof Ionicons>['name']> = {
   fruehstueck: 'cafe',
@@ -29,6 +33,12 @@ export function TodayScreen({
   goal,
   customFoods,
   setCustomFoods,
+  logs,
+  profile,
+  setProfile,
+  onOpenBefinden,
+  welcomeBack,
+  onDismissWelcomeBack,
 }: {
   day: Date;
   setDay: (d: Date) => void;
@@ -40,8 +50,19 @@ export function TodayScreen({
   goal: number;
   customFoods: Food[];
   setCustomFoods: (fn: (f: Food[]) => Food[]) => void;
+  logs: Logs;
+  profile: Profile;
+  setProfile: (fn: (p: Profile) => Profile) => void;
+  onOpenBefinden: () => void;
+  welcomeBack: number;
+  onDismissWelcomeBack: () => void;
 }) {
   const { colors, styles } = useTheme();
+  const isToday = dateKey(day) === dateKey(new Date());
+  const thisWeek = weekStart(new Date());
+  const thisWeekKey = dateKey(thisWeek);
+  const lastWeek = weekSummary(logs, addDays(thisWeek, -7), profile.plans ?? []);
+  const showReview = profile.weekReviewSeen !== thisWeekKey && lastWeek.daysWithEntries > 0;
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
   const key = dateKey(day);
   const entries = diary[key] ?? [];
@@ -69,6 +90,41 @@ export function TodayScreen({
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
         <DayHeader day={day} setDay={setDay} />
+
+        {welcomeBack > 0 && (
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              padding: 14,
+              borderRadius: 16,
+              marginBottom: 12,
+              backgroundColor: colors.accentSoft,
+            }}
+          >
+            <Ionicons name="sunny" size={20} color={colors.gold} style={{ marginTop: 1 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.text, { fontWeight: '700' }]}>Schön, dass du wieder da bist!</Text>
+              <Text style={[styles.muted, { marginTop: 2 }]}>
+                Lücken sind völlig in Ordnung – du musst nichts nachtragen. Fang einfach bei heute an.
+              </Text>
+            </View>
+            <Pressable onPress={onDismissWelcomeBack} hitSlop={10} accessibilityLabel="Hinweis schließen">
+              <Ionicons name="close" size={20} color={colors.muted} />
+            </Pressable>
+          </View>
+        )}
+
+        {isToday && showReview && (
+          <WeeklyReview
+            summary={lastWeek}
+            title="Dein Wochenrückblick"
+            onClose={() => setProfile((p) => ({ ...p, weekReviewSeen: thisWeekKey }))}
+          />
+        )}
+
+        <QuickCheckin log={log} updateLog={updateLog} onMore={onOpenBefinden} />
+        <TreasureHint logs={logs} day={day} log={log} />
 
         <Section title="Überblick" />
         <Card title="Kalorien" icon="pie-chart">

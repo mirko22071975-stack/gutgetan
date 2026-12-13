@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
@@ -12,7 +12,8 @@ import { WellbeingScreen } from './src/screens/WellbeingScreen';
 import { notify } from './src/dialog';
 import { health } from './src/health';
 import { useHealthSync } from './src/health/useHealthSync';
-import { applyReminders } from './src/reminders';
+import { daysBetween } from './src/insights';
+import { applyReminders, onReminderTap } from './src/reminders';
 import { useAppData } from './src/storage';
 import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
@@ -59,11 +60,35 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   );
 
   // Trink-Erinnerungen bei jeder Änderung der Einstellung neu planen
-  const reminderKey = JSON.stringify(data.profile.drinkReminder ?? null);
+  const reminderKey = JSON.stringify([data.profile.drinkReminder ?? null, data.profile.eveningReminder ?? null]);
   useEffect(() => {
-    if (data.loaded) applyReminders(data.profile.drinkReminder);
+    if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.loaded, reminderKey]);
+
+  // Tipp auf eine Erinnerung öffnet den passenden Bereich für heute
+  useEffect(
+    () =>
+      onReminderTap((screen) => {
+        if (screen === 'befinden' || screen === 'heute') {
+          setTab(screen);
+          setDay(new Date());
+        }
+      }),
+    [],
+  );
+
+  // „Schön, dass du wieder da bist“ nach mindestens drei Tagen Pause
+  const [welcomeBack, setWelcomeBack] = useState(0);
+  const openedRef = useRef(false);
+  useEffect(() => {
+    if (!data.loaded || openedRef.current) return;
+    openedRef.current = true;
+    const today = dateKey(new Date());
+    const last = data.profile.lastOpen;
+    if (last && daysBetween(last, today) >= 3 && data.profile.welcomeSeen) setWelcomeBack(daysBetween(last, today));
+    if (last !== today) data.setProfile((p) => ({ ...p, lastOpen: today }));
+  }, [data.loaded, data.profile.lastOpen, data.profile.welcomeSeen, data.setProfile]);
 
   const healthEnabled = !!data.profile.healthEnabled && !!health;
   const { busy: healthBusy, syncDays } = useHealthSync(healthEnabled, data.loaded, data.logs, setLogs);
@@ -106,6 +131,12 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               goal={goal}
               customFoods={data.customFoods}
               setCustomFoods={data.setCustomFoods}
+              logs={data.logs}
+              profile={data.profile}
+              setProfile={data.setProfile}
+              onOpenBefinden={() => setTab('befinden')}
+              welcomeBack={welcomeBack}
+              onDismissWelcomeBack={() => setWelcomeBack(0)}
             />
           )}
           {tab === 'befinden' && (
@@ -118,10 +149,13 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               healthBusy={healthBusy}
               onHealthConnect={connectHealth}
               onHealthRefresh={() => syncDays([day])}
+              logs={data.logs}
+              plans={data.profile.plans ?? []}
+              setPlans={(fn) => data.setProfile((p) => ({ ...p, plans: fn(p.plans ?? []) }))}
             />
           )}
           {tab === 'verlauf' && (
-            <HistoryScreen diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} />
+            <HistoryScreen diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} />
           )}
           {tab === 'profil' && (
             <ProfileScreen

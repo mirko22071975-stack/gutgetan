@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import type { DrinkReminder } from './types';
+import type { DrinkReminder, EveningReminder } from './types';
 
 /**
  * Lokale Trink-Erinnerungen: Das Handy plant sie selbst, ganz ohne Server.
@@ -26,8 +26,15 @@ if (remindersSupported) {
 }
 
 export const DEFAULT_REMINDER: DrinkReminder = { enabled: false, from: 9, to: 20, every: 120 };
+export const DEFAULT_EVENING: EveningReminder = { enabled: false, hour: 20 };
 
 const CHANNEL = 'trinken';
+const EVENING_CHANNEL = 'abend';
+const EVENING_MESSAGES = [
+  'Magst du kurz festhalten, wie dein Tag war?',
+  'Ein kurzer Blick zurück: Was hat dir heute gutgetan?',
+  'Zehn Sekunden für dich: Wie war deine Energie heute?',
+];
 const MESSAGES = [
   'Kleine Trinkpause? Ein Glas Wasser tut gut.',
   'Zeit für einen Schluck – magst du kurz etwas trinken?',
@@ -58,30 +65,72 @@ export async function requestReminderPermission(): Promise<boolean> {
 }
 
 /** Plant alle Erinnerungen neu (oder löscht sie, wenn ausgeschaltet). */
-export async function applyReminders(r: DrinkReminder | undefined): Promise<void> {
+export async function applyReminders(r: DrinkReminder | undefined, evening?: EveningReminder): Promise<void> {
   if (!N) return;
   try {
     await N.cancelAllScheduledNotificationsAsync();
-    if (!r?.enabled) return;
-    if (Platform.OS === 'android') {
-      await N.setNotificationChannelAsync(CHANNEL, {
-        name: 'Trink-Erinnerung',
-        importance: N.AndroidImportance.DEFAULT,
-      });
+    if (r?.enabled) {
+      if (Platform.OS === 'android') {
+        await N.setNotificationChannelAsync(CHANNEL, {
+          name: 'Trink-Erinnerung',
+          importance: N.AndroidImportance.DEFAULT,
+        });
+      }
+      const slots = reminderSlots(r);
+      for (let i = 0; i < slots.length; i++) {
+        await N.scheduleNotificationAsync({
+          content: { title: 'Gutgetan', body: MESSAGES[i % MESSAGES.length], data: { screen: 'heute' } },
+          trigger: {
+            type: N.SchedulableTriggerInputTypes.DAILY,
+            hour: Math.floor(slots[i] / 60),
+            minute: slots[i] % 60,
+            channelId: CHANNEL,
+          },
+        });
+      }
     }
-    const slots = reminderSlots(r);
-    for (let i = 0; i < slots.length; i++) {
-      await N.scheduleNotificationAsync({
-        content: { title: 'Gutgetan', body: MESSAGES[i % MESSAGES.length] },
-        trigger: {
-          type: N.SchedulableTriggerInputTypes.DAILY,
-          hour: Math.floor(slots[i] / 60),
-          minute: slots[i] % 60,
-          channelId: CHANNEL,
-        },
-      });
+    if (evening?.enabled) {
+      if (Platform.OS === 'android') {
+        await N.setNotificationChannelAsync(EVENING_CHANNEL, {
+          name: 'Abend-Check-in',
+          importance: N.AndroidImportance.DEFAULT,
+        });
+      }
+      // Wochentags-Rotation des Textes: je Wochentag eine eigene wöchentliche Erinnerung
+      for (let wd = 1; wd <= 7; wd++) {
+        await N.scheduleNotificationAsync({
+          content: {
+            title: 'Gutgetan',
+            body: EVENING_MESSAGES[wd % EVENING_MESSAGES.length],
+            data: { screen: 'befinden' },
+          },
+          trigger: {
+            type: N.SchedulableTriggerInputTypes.WEEKLY,
+            weekday: wd,
+            hour: evening.hour,
+            minute: 0,
+            channelId: EVENING_CHANNEL,
+          },
+        });
+      }
     }
   } catch {
     // Planen fehlgeschlagen (z. B. keine Erlaubnis) – die App läuft normal weiter.
+  }
+}
+
+/** Ruft `cb` mit dem Ziel-Bildschirm auf, wenn jemand auf eine Erinnerung tippt. */
+export function onReminderTap(cb: (screen: string) => void): () => void {
+  if (!N) return () => {};
+  const handle = (resp: any) => {
+    const screen = resp?.notification?.request?.content?.data?.screen;
+    if (typeof screen === 'string') cb(screen);
+  };
+  try {
+    handle(N.getLastNotificationResponse());
+    const sub = N.addNotificationResponseReceivedListener(handle);
+    return () => sub.remove();
+  } catch {
+    return () => {};
   }
 }

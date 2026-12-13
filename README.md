@@ -18,6 +18,17 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
 - **Profil**: Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
 
+## Dranbleiben – ohne Druck
+
+Bewusst **ohne** Serien, Punkte oder Abzeichen, damit Crash-Tage keine Schuldgefühle auslösen:
+
+- **Kurz-Check-in** oben im Tagebuch: Energie und Befinden in zehn Sekunden.
+- **Schatzkiste:** alle Einträge „Was hat mir gutgetan?“ gesammelt. An schweren Tagen (Energie ≤ 3, Befinden schlecht oder PEM) zeigt die App einen davon.
+- **Wochenrückblick:** zu Wochenbeginn im Tagebuch (schließbar) und im Verlauf.
+- **Kleine Vorhaben:** bis zu drei selbst gewählte, abhakbar – kein Muss.
+- **Abend-Check-in:** optionale Erinnerung; ein Tipp öffnet das Befinden.
+- **Willkommen zurück:** nach mindestens drei Tagen Pause ein freundlicher Hinweis statt Vorwurf.
+
 ## Trink-Erinnerung
 
 Unter Profil › Trink-Erinnerung lassen sich sanfte Benachrichtigungen einschalten (Abstand 1–3 Stunden, Zeitfenster frei wählbar). Es sind **lokale** Benachrichtigungen: Das Handy plant sie selbst, es gibt keinen Server und keine Push-Dienste. Funktioniert auf iPhone und Android (auch in Expo Go), nicht in der Web-Version.

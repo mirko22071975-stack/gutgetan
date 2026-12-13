@@ -1,12 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme';
-import React from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import React, { useState } from 'react';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { DayHeader } from '../components/DayHeader';
 import { HealthCard } from '../components/HealthCard';
 import { Card, Chips, Section } from '../components/ui';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
-import { DayLog, Level, SYMPTOMS } from '../types';
+import { DayLog, Level, Logs, Plan, SYMPTOMS } from '../types';
+import { PlansCard } from '../components/PlansCard';
+import { TreasureHint } from '../components/TreasureHint';
+import { treasures } from '../insights';
+import { TreasureScreen } from './TreasureScreen';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 /** Erneutes Antippen der aktiven Auswahl hebt sie wieder auf. */
 function toggle<T>(current: T | undefined, v: T): T | undefined {
@@ -24,6 +29,9 @@ export function WellbeingScreen({
   healthBusy,
   onHealthConnect,
   onHealthRefresh,
+  logs,
+  plans,
+  setPlans,
 }: {
   day: Date;
   setDay: (d: Date) => void;
@@ -33,9 +41,14 @@ export function WellbeingScreen({
   healthBusy: boolean;
   onHealthConnect: () => void;
   onHealthRefresh: () => void;
+  logs: Logs;
+  plans: Plan[];
+  setPlans: (fn: (p: Plan[]) => Plan[]) => void;
 }) {
   const { colors, styles } = useTheme();
   const symptoms = log.symptoms ?? [];
+  const [showTreasure, setShowTreasure] = useState(false);
+  const treasureCount = treasures(logs).length;
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
@@ -91,6 +104,8 @@ export function WellbeingScreen({
           })}
         </View>
       </Card>
+
+      <TreasureHint logs={logs} day={day} log={log} />
 
       <HealthCard
         data={log.health}
@@ -166,6 +181,7 @@ export function WellbeingScreen({
       </Card>
 
       <Section title="Für mich" />
+      <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
       <Card title="Was hat mir heute gutgetan?" icon="leaf" accent="gold">
         <Text style={[styles.muted, { marginBottom: 8 }]}>Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.</Text>
         <TextInput
@@ -176,6 +192,20 @@ export function WellbeingScreen({
           placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
         />
+        <Pressable
+          onPress={() => setShowTreasure(true)}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.row,
+            { gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft, opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          <Ionicons name="leaf" size={18} color={colors.gold} />
+          <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
+            Meine Schatzkiste{treasureCount ? ` (${treasureCount})` : ''}
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
         <Text style={[styles.label, { marginTop: 12 }]}>Notiz (optional)</Text>
         <TextInput
           value={log.note ?? ''}
@@ -189,6 +219,16 @@ export function WellbeingScreen({
       <Text style={[styles.muted, { textAlign: 'center' }]}>
         Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.
       </Text>
+      <Modal
+        visible={showTreasure}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowTreasure(false)}
+      >
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <TreasureScreen logs={logs} onClose={() => setShowTreasure(false)} />
+        </SafeAreaView>
+      </Modal>
     </ScrollView>
   );
 }

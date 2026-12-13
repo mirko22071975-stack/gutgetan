@@ -9,13 +9,14 @@ import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '..
 import { confirmDelete, notify } from '../dialog';
 import { health, healthUnavailableReason } from '../health';
 import {
+  DEFAULT_EVENING,
   DEFAULT_REMINDER,
   formatTime,
   reminderSlots,
   remindersSupported,
   requestReminderPermission,
 } from '../reminders';
-import { Activity, Diary, DrinkReminder, GoalMode, Profile, Sex } from '../types';
+import { Activity, Diary, DrinkReminder, EveningReminder, GoalMode, Profile, Sex } from '../types';
 
 const ACTIVITY: { value: Activity; label: string; hint: string }[] = [
   { value: 1.2, label: 'Kaum aktiv', hint: 'überwiegend sitzend/liegend, wenig Bewegung' },
@@ -46,6 +47,9 @@ export function ProfileScreen({
   const [showAbout, setShowAbout] = useState(false);
   const reminder: DrinkReminder = { ...DEFAULT_REMINDER, ...profile.drinkReminder };
   const slots = reminderSlots(reminder);
+  const evening: EveningReminder = { ...DEFAULT_EVENING, ...profile.eveningReminder };
+  const setEvening = (patch: Partial<EveningReminder>) =>
+    setProfile((p) => ({ ...p, eveningReminder: { ...DEFAULT_EVENING, ...p.eveningReminder, ...patch } }));
   const setReminder = (patch: Partial<DrinkReminder>) =>
     setProfile((p) => ({ ...p, drinkReminder: { ...DEFAULT_REMINDER, ...p.drinkReminder, ...patch } }));
 
@@ -331,6 +335,56 @@ export function ProfileScreen({
             <Text style={[styles.muted, { marginTop: 6 }]}>
               Tipp: Bei Reizempfindlichkeit lieber seltener erinnern lassen. Ton und Vibration stellst du in den
               Mitteilungs-Einstellungen des Handys ein.
+            </Text>
+          </>
+        )}
+      </Card>
+
+      <Card
+        title="Abend-Check-in"
+        icon="moon"
+        right={
+          remindersSupported ? (
+            <Switch
+              value={!!evening.enabled}
+              onValueChange={async (on) => {
+                if (on && !(await requestReminderPermission())) {
+                  notify(
+                    'Benachrichtigungen nicht erlaubt',
+                    'Bitte erlaube Benachrichtigungen für Gutgetan in den Einstellungen des Handys und versuche es dann erneut.',
+                  );
+                  return;
+                }
+                setEvening({ enabled: on });
+              }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={Platform.OS !== 'ios' ? (evening.enabled ? colors.onPrimary : colors.card) : undefined}
+              ios_backgroundColor={colors.border}
+              accessibilityLabel="Abend-Check-in"
+            />
+          ) : undefined
+        }
+      >
+        {!remindersSupported ? (
+          <Text style={styles.muted}>
+            Erinnerungen gibt es nur in der App auf iPhone oder Android – nicht in der Web-Version.
+          </Text>
+        ) : !evening.enabled ? (
+          <Text style={styles.muted}>
+            Einmal am Abend eine freundliche Erinnerung, kurz festzuhalten, wie dein Tag war. Ein Tipp darauf öffnet
+            direkt das Befinden.
+          </Text>
+        ) : (
+          <>
+            <Text style={styles.label}>Uhrzeit</Text>
+            <Chips<number>
+              options={[18, 19, 20, 21, 22].map((h) => ({ value: h, label: `${h} Uhr` }))}
+              value={evening.hour}
+              onChange={(hour) => setEvening({ hour })}
+            />
+            <Text style={[styles.muted, { marginTop: -4 }]}>
+              Täglich um {evening.hour}:00 Uhr. Wer an einem Tag keine Kraft hat, lässt es einfach – das ist völlig in
+              Ordnung.
             </Text>
           </>
         )}
