@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { DayHeader } from '../components/DayHeader';
 import { HealthCard } from '../components/HealthCard';
-import { Card, Chips, Section } from '../components/ui';
+import { Card, Section } from '../components/ui';
+import { EnergyMeter, IconScale, LevelRow, YesNo, useScale } from '../components/Scales';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
 import { DayLog, Level, Logs, Plan, SYMPTOMS } from '../types';
 import { PlansCard } from '../components/PlansCard';
@@ -13,12 +14,6 @@ import { treasures } from '../insights';
 import { TreasureScreen } from './TreasureScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-/** Erneutes Antippen der aktiven Auswahl hebt sie wieder auf. */
-function toggle<T>(current: T | undefined, v: T): T | undefined {
-  return current === v ? undefined : v;
-}
-
-const LEVELS: { value: Level; label: string }[] = LEVEL_LABEL.map((l, i) => ({ value: i as Level, label: l }));
 
 export function WellbeingScreen({
   day,
@@ -48,6 +43,7 @@ export function WellbeingScreen({
   footer?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
+  const scale = useScale();
   const symptoms = log.symptoms ?? [];
   const [showTreasure, setShowTreasure] = useState(false);
   const treasureCount = treasures(logs).length;
@@ -61,50 +57,27 @@ export function WellbeingScreen({
       </Text>
 
       <Section title="Wie geht es mir?" />
-      <Card title="Befinden & Schlaf" icon="partly-sunny">
-        <Text style={styles.label}>Wie geht es dir heute?</Text>
-        <Chips<number>
-          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: MOOD_LABEL[v] }))}
+      <Card title="Befinden & Schlaf" icon="partly-sunny" tint={scale[3]}>
+        <Text style={[styles.label, { marginTop: 0 }]}>Wie geht es dir heute?</Text>
+        <IconScale
+          label="Wie geht es dir heute?"
           value={log.mood}
-          onChange={(v) => updateLog({ mood: toggle(log.mood, v) })}
+          onChange={(mood) => updateLog({ mood })}
+          icons={['emoticon-cry-outline', 'emoticon-sad-outline', 'emoticon-neutral-outline', 'emoticon-happy-outline', 'emoticon-excited-outline']}
+          labels={[1, 2, 3, 4, 5].map((v) => MOOD_LABEL[v])}
         />
-        <Text style={styles.label}>Wie erholsam war der Schlaf?</Text>
-        <Chips<number>
-          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: ['', 'gar nicht', 'wenig', 'mittel', 'gut', 'sehr gut'][v] }))}
+        <Text style={[styles.label, { marginTop: 8 }]}>Wie erholsam war der Schlaf?</Text>
+        <IconScale
+          label="Wie erholsam war der Schlaf?"
           value={log.sleep}
-          onChange={(v) => updateLog({ sleep: toggle(log.sleep, v) })}
+          onChange={(sleep) => updateLog({ sleep })}
+          icons={['battery-10', 'battery-30', 'battery-50', 'battery-80', 'battery']}
+          labels={['gar nicht', 'wenig', 'mittel', 'gut', 'sehr gut']}
         />
       </Card>
 
       <Card title="Energie heute" icon="flash" accent="gold">
-        <Text style={[styles.muted, { marginBottom: 10 }]}>0 = keine Energie · 10 = volle Energie</Text>
-        <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
-          {Array.from({ length: 11 }, (_, i) => {
-            const active = log.energy === i;
-            return (
-              <Text
-                key={i}
-                onPress={() => updateLog({ energy: toggle(log.energy, i) })}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                style={{
-                  width: 40,
-                  height: 40,
-                  lineHeight: 40,
-                  textAlign: 'center',
-                  borderRadius: 20,
-                  overflow: 'hidden',
-                  fontWeight: '700',
-                  fontSize: 16,
-                  backgroundColor: active ? colors.energy : colors.energySoft,
-                  color: active ? colors.onPrimary : colors.energyText,
-                }}
-              >
-                {i}
-              </Text>
-            );
-          })}
-        </View>
+        <EnergyMeter value={log.energy} onChange={(energy) => updateLog({ energy })} />
       </Card>
 
       <TreasureHint logs={logs} day={day} log={log} />
@@ -118,35 +91,22 @@ export function WellbeingScreen({
       />
 
       <Section title="Was war heute los?" />
-      <Card title="Belastung heute" icon="trending-up">
-        <Text style={[styles.muted, { marginBottom: 10 }]}>Wie viel hast du dir heute abverlangt?</Text>
-        <Text style={styles.label}>Körperlich (Haushalt, Wege, Bewegung)</Text>
-        <Chips<Level> options={LEVELS} value={log.strainPhysical} onChange={(v) => updateLog({ strainPhysical: toggle(log.strainPhysical, v) })} />
-        <Text style={styles.label}>Geistig (Konzentration, Bildschirm, Termine)</Text>
-        <Chips<Level> options={LEVELS} value={log.strainCognitive} onChange={(v) => updateLog({ strainCognitive: toggle(log.strainCognitive, v) })} />
-        <Text style={styles.label}>Emotional / Reize (Stress, Gespräche, Lärm)</Text>
-        <Chips<Level> options={LEVELS} value={log.strainEmotional} onChange={(v) => updateLog({ strainEmotional: toggle(log.strainEmotional, v) })} />
+      <Card title="Belastung heute" icon="trending-up" tint={colors.accent}>
+        <Text style={[styles.muted, { marginBottom: 12 }]}>Wie viel hast du dir heute abverlangt?</Text>
+        <LevelRow<Level> icon="walk" title="Körperlich" hint="Haushalt, Wege, Bewegung" labels={LEVEL_LABEL} value={log.strainPhysical} onChange={(strainPhysical) => updateLog({ strainPhysical })} />
+        <LevelRow<Level> icon="brain" title="Geistig" hint="Konzentration, Bildschirm, Termine" labels={LEVEL_LABEL} value={log.strainCognitive} onChange={(strainCognitive) => updateLog({ strainCognitive })} />
+        <LevelRow<Level> icon="account-heart-outline" title="Emotional" hint="Stress, Gespräche, Lärm" labels={LEVEL_LABEL} value={log.strainEmotional} onChange={(strainEmotional) => updateLog({ strainEmotional })} />
       </Card>
 
-      <Card title="Verschlechterung nach Belastung?" icon="flash-off">
+      <Card title="Verschlechterung nach Belastung?" icon="flash-off" tint={scale[0]}>
         <Text style={[styles.text, { fontWeight: '600', marginBottom: 2 }]}>PEM / „Crash“</Text>
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           Deutliche Zunahme der Beschwerden, oft zeitverzögert nach körperlicher, geistiger oder emotionaler Anstrengung.
         </Text>
-        <Chips<string>
-          options={[
-            { value: 'nein', label: 'nein' },
-            { value: 'ja', label: 'ja' },
-          ]}
-          value={log.pem === undefined ? undefined : log.pem ? 'ja' : 'nein'}
-          onChange={(v) => {
-            const next = v === 'ja';
-            updateLog({ pem: log.pem === next ? undefined : next });
-          }}
-        />
+        <YesNo value={log.pem} onChange={(pem) => updateLog({ pem })} no="Nein" yes="Ja, Crash" />
       </Card>
 
-      <Card title="Beschwerden heute" icon="medkit">
+      <Card title="Beschwerden heute" icon="medkit" tint={scale[1]}>
         <View style={styles.chips}>
           <Pressable
             onPress={() => updateLog({ noSymptoms: log.noSymptoms ? undefined : true, symptoms: [] })}

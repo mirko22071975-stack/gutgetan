@@ -15,6 +15,7 @@ export function Card({
   title,
   icon,
   accent = 'navy',
+  tint,
   right,
   onHeadPress,
   headLabel,
@@ -25,6 +26,8 @@ export function Card({
   title?: string;
   icon?: IconName;
   accent?: 'navy' | 'gold';
+  /** eigene Farbe für das Symbol (überschreibt accent) */
+  tint?: string;
   right?: React.ReactNode;
   /** Kopfzeile antippbar machen (z. B. zum Auf- und Zuklappen) */
   onHeadPress?: () => void;
@@ -45,8 +48,8 @@ export function Card({
         style={({ pressed }) => [styles.cardHead, { opacity: pressed ? 0.7 : 1 }]}
       >
         {icon && (
-          <View style={[styles.cardIcon, { backgroundColor: gold ? colors.goldSoft : colors.accentSoft }]}>
-            <Ionicons name={icon} size={16} color={gold ? colors.gold : colors.accent} />
+          <View style={[styles.cardIcon, { backgroundColor: tint ? tint + '2E' : gold ? colors.goldSoft : colors.accentSoft }]}>
+            <Ionicons name={icon} size={16} color={tint ?? (gold ? colors.gold : colors.accent)} />
           </View>
         )}
         <Text style={styles.cardTitle} accessibilityRole="header">
