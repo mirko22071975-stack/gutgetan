@@ -1,7 +1,7 @@
 import { useTheme } from '../theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
 import { Button, Card, Chips, Field } from '../components/ui';
@@ -96,42 +96,72 @@ export function ProfileScreen({
       </Card>
 
       <Card>
-        <Text style={[styles.h2, { marginBottom: 6 }]}>Gesundheitsdaten</Text>
-        {!health ? (
-          <Text style={styles.muted}>{healthUnavailableReason}</Text>
-        ) : profile.healthEnabled ? (
-          <>
-            <Text style={[styles.muted, { marginBottom: 12 }]}>
-              Verbunden mit {health.sourceName}. Gelesen werden Schritte, Puls, Ruhepuls und Schlafdauer der letzten 14
-              Tage – nichts wird zurückgeschrieben. Welche Werte erlaubt sind, legst du in {health.sourceName} fest.
-            </Text>
-            {health.openSettings && (
-              <View style={{ marginBottom: 8 }}>
-                <Button title={`${health.sourceName} öffnen`} variant="secondary" onPress={() => health!.openSettings!()} />
-              </View>
+        <View style={[styles.row, { justifyContent: 'space-between', gap: 12 }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.h2}>Gesundheitsdaten</Text>
+            {health && (
+              <Text style={styles.muted}>
+                {profile.healthEnabled ? `Verbunden mit ${health.sourceName}` : `Mit ${health.sourceName} verknüpfen`}
+              </Text>
             )}
-            <Button
-              title="Verbindung trennen"
-              variant="secondary"
-              onPress={() =>
-                confirmDelete(
-                  'Verbindung trennen?',
-                  'Gutgetan liest dann keine Gesundheitsdaten mehr. Die bereits übernommenen Werte werden aus der App gelöscht.',
-                  () => {
-                    setProfile((p) => ({ ...p, healthEnabled: false }));
-                    onHealthClear();
-                  },
-                )
-              }
+          </View>
+          {health && (
+            <Switch
+              value={!!profile.healthEnabled}
+              onValueChange={(on) => {
+                if (on) onHealthConnect();
+                else
+                  confirmDelete(
+                    'Verknüpfung ausschalten?',
+                    'Gutgetan liest dann keine Gesundheitsdaten mehr. Die bereits übernommenen Werte werden aus der App gelöscht. Deine Einträge zu Energie, Befinden und Mahlzeiten bleiben erhalten.',
+                    () => {
+                      setProfile((p) => ({ ...p, healthEnabled: false }));
+                      onHealthClear();
+                    },
+                  );
+              }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={Platform.OS !== 'ios' ? (profile.healthEnabled ? colors.onPrimary : colors.card) : undefined}
+              ios_backgroundColor={colors.border}
+              accessibilityLabel="Gesundheitsdaten verknüpfen"
             />
-          </>
+          )}
+        </View>
+        {!health ? (
+          <Text style={[styles.muted, { marginTop: 8 }]}>{healthUnavailableReason}</Text>
         ) : (
           <>
-            <Text style={[styles.muted, { marginBottom: 12 }]}>
-              Optional: Schritte, Puls, Ruhepuls und Schlafdauer aus {health.sourceName} im Befinden und Verlauf anzeigen.
-              Nur lesend, die Daten bleiben auf diesem Gerät.
+            <Text style={[styles.muted, { marginTop: 10, lineHeight: 19 }]}>
+              Freiwillig und nur lesend: Schritte, Puls, Ruhepuls und Schlafdauer der letzten 14 Tage. Die Daten bleiben
+              auf diesem Gerät. Welche Werte erlaubt sind, entscheidest du bei der Abfrage des Handys.
             </Text>
-            <Button title={`Mit ${health.sourceName} verbinden`} onPress={onHealthConnect} />
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 8,
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 10,
+                backgroundColor: colors.primarySoft,
+              }}
+            >
+              <Ionicons name="information-circle-outline" size={18} color={colors.primary} style={{ marginTop: 1 }} />
+              <Text style={[styles.muted, { flex: 1, lineHeight: 19 }]}>
+                Ausschalten stoppt das Lesen in Gutgetan. Die Freigabe im Handy entziehst du zusätzlich hier:{'\n'}
+                {Platform.OS === 'ios'
+                  ? 'Einstellungen › Apps › Health › Datenzugriff & Geräte › Gutgetan (je nach iOS-Version leicht anders benannt).'
+                  : 'Health Connect öffnen › App-Berechtigungen › Gutgetan.'}
+              </Text>
+            </View>
+            {health.openSettings && (
+              <Text
+                onPress={() => health!.openSettings!()}
+                accessibilityRole="button"
+                style={{ color: colors.primary, fontWeight: '600', marginTop: 10 }}
+              >
+                {health.sourceName} öffnen
+              </Text>
+            )}
           </>
         )}
       </Card>
