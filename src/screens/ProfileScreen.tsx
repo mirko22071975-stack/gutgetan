@@ -14,6 +14,7 @@ import { confirmDelete, notify } from '../dialog';
 import { health, healthUnavailableReason } from '../health';
 import {
   DEFAULT_EVENING,
+  DEFAULT_PAUSE,
   DEFAULT_REMINDER,
   formatTime,
   reminderSlots,
@@ -132,6 +133,10 @@ export function ProfileScreen({
   const evening: EveningReminder = { ...DEFAULT_EVENING, ...profile.eveningReminder };
   const setEvening = (patch: Partial<EveningReminder>) =>
     setProfile((p) => ({ ...p, eveningReminder: { ...DEFAULT_EVENING, ...p.eveningReminder, ...patch } }));
+  const pause: DrinkReminder = { ...DEFAULT_PAUSE, ...profile.pauseReminder };
+  const pauseSlots = reminderSlots(pause);
+  const setPause = (patch: Partial<DrinkReminder>) =>
+    setProfile((p) => ({ ...p, pauseReminder: { ...DEFAULT_PAUSE, ...p.pauseReminder, ...patch } }));
   const setReminder = (patch: Partial<DrinkReminder>) =>
     setProfile((p) => ({ ...p, drinkReminder: { ...DEFAULT_REMINDER, ...p.drinkReminder, ...patch } }));
 
@@ -595,6 +600,71 @@ export function ProfileScreen({
             <Text style={[styles.muted, { marginTop: -4 }]}>
               Täglich um {evening.hour}:00 Uhr. Wer an einem Tag keine Kraft hat, lässt es einfach – das ist völlig in
               Ordnung.
+            </Text>
+          </>
+        )}
+      </Card>
+
+      <Card
+        title="Pausen-Erinnerung"
+        icon="pause-circle"
+        right={
+          remindersSupported ? (
+            <Switch
+              value={!!pause.enabled}
+              onValueChange={async (on) => {
+                if (on && !(await requestReminderPermission())) {
+                  notify(
+                    'Benachrichtigungen nicht erlaubt',
+                    'Bitte erlaube Benachrichtigungen für Gutgetan in den Einstellungen des Handys und versuche es dann erneut.',
+                  );
+                  return;
+                }
+                setPause({ enabled: on });
+              }}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={Platform.OS !== 'ios' ? (pause.enabled ? colors.onPrimary : colors.card) : undefined}
+              ios_backgroundColor={colors.border}
+              accessibilityLabel="Pausen-Erinnerung"
+            />
+          ) : undefined
+        }
+      >
+        {!remindersSupported ? (
+          <Text style={styles.muted}>
+            Erinnerungen gibt es nur in der App auf iPhone oder Android – nicht in der Web-Version.
+          </Text>
+        ) : !pause.enabled ? (
+          <Text style={styles.muted}>
+            Eine leise Erinnerung an bewusste Ruhepausen – damit die Pause kommt, bevor die Energie aufgebraucht ist.
+          </Text>
+        ) : (
+          <>
+            <Text style={styles.label}>Erinnern alle</Text>
+            <Chips<number>
+              options={[
+                { value: 90, label: '1,5 Std.' },
+                { value: 120, label: '2 Std.' },
+                { value: 180, label: '3 Std.' },
+                { value: 240, label: '4 Std.' },
+              ]}
+              value={pause.every}
+              onChange={(every) => setPause({ every })}
+            />
+            <Text style={styles.label}>Ab</Text>
+            <Chips<number>
+              options={[8, 9, 10, 11, 12].map((h) => ({ value: h, label: `${h} Uhr` }))}
+              value={pause.from}
+              onChange={(from) => setPause({ from })}
+            />
+            <Text style={styles.label}>Bis</Text>
+            <Chips<number>
+              options={[15, 16, 17, 18, 19].map((h) => ({ value: h, label: `${h} Uhr` }))}
+              value={pause.to}
+              onChange={(to) => setPause({ to })}
+            />
+            <Text style={[styles.text, { fontWeight: '600' }]}>
+              {pauseSlots.length} {pauseSlots.length === 1 ? 'Erinnerung' : 'Erinnerungen'} täglich: {pauseSlots.map(formatTime).join(' · ')} Uhr
             </Text>
           </>
         )}

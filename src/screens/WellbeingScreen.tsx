@@ -7,7 +7,8 @@ import { HealthCard } from '../components/HealthCard';
 import { Card, Section } from '../components/ui';
 import { EnergyMeter, IconScale, LevelRow, YesNo, useScale } from '../components/Scales';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
-import { DayLog, Level, Logs, Plan, SYMPTOMS } from '../types';
+import { DayLog, Entry, Level, Logs, ObsModule, Plan, SYMPTOMS } from '../types';
+import { Observations } from '../components/Observations';
 import { PlansCard } from '../components/PlansCard';
 import { TreasureHint } from '../components/TreasureHint';
 import { treasures } from '../insights';
@@ -27,6 +28,9 @@ export function WellbeingScreen({
   logs,
   plans,
   setPlans,
+  modules,
+  setModules,
+  entries,
   footer,
 }: {
   day: Date;
@@ -40,6 +44,9 @@ export function WellbeingScreen({
   logs: Logs;
   plans: Plan[];
   setPlans: (fn: (p: Plan[]) => Plan[]) => void;
+  modules: ObsModule[];
+  setModules: (m: ObsModule[]) => void;
+  entries: Entry[];
   footer?: React.ReactNode;
 }) {
   const { colors, styles, fs } = useTheme();
@@ -174,6 +181,8 @@ export function WellbeingScreen({
         onRefresh={onHealthRefresh}
       />
 
+      <Observations modules={modules} setModules={setModules} log={log} updateLog={updateLog} logs={logs} day={day} entries={entries} />
+
       <Section title="Was war heute los?" />
       <Card title="Belastung heute" icon="trending-up" tint={colors.accent}>
         <Text style={[styles.muted, { marginBottom: 12 }]}>Wie viel hast du dir heute abverlangt?</Text>
@@ -259,6 +268,8 @@ export function WellbeingScreen({
         onConnect={onHealthConnect}
         onRefresh={onHealthRefresh}
       />
+
+      <Observations modules={modules} setModules={setModules} log={log} updateLog={updateLog} logs={logs} day={day} entries={entries} />
 
       <Section title="Was war heute los?" />
       <Card title="Belastung heute" icon="trending-up" tint={colors.accent}>

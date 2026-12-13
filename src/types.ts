@@ -105,7 +105,25 @@ export interface Profile {
   fontScale?: 1 | 1.15 | 1.3;
   /** Ruhiger Modus: keine Kalorienzahlen und -ziele anzeigen */
   quiet?: boolean;
+  /** gewählte Beobachtungs-Bausteine */
+  modules?: ObsModule[];
+  /** Erinnerung an bewusste Pausen */
+  pauseReminder?: DrinkReminder;
 }
+
+/** Wählbare Bausteine unter „Meine Beobachtungen“ */
+export type ObsModule = 'schlafzeiten' | 'pausen' | 'abendroutine' | 'koffein';
+
+export const ROUTINE_OPTIONS = [
+  'Tee',
+  'Warme Dusche / Bad',
+  'Muskelentspannung',
+  'Sanftes Dehnen / Yoga',
+  'Atemübung',
+  'Bildschirm früh aus',
+  'Lesen',
+  'Musik / Hörbuch',
+] as const;
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD
 
@@ -142,6 +160,14 @@ export interface DayLog {
   note?: string;
   /** Werte aus Apple Health / Health Connect (nur lesend übernommen) */
   health?: HealthDay;
+  /** Baustein Schlafzeiten: letzte Nacht ins Bett (Minuten ab Mitternacht, z. B. 23:15 = 1395) */
+  bedTime?: number;
+  /** Baustein Schlafzeiten: heute aufgestanden (Minuten ab Mitternacht) */
+  wakeTime?: number;
+  /** Baustein Pausen: bewusste Pausen an diesem Tag */
+  pauses?: number;
+  /** Baustein Abendroutine: was am Abend dieses Tages gemacht wurde */
+  routine?: string[];
 }
 
 export type Logs = Record<string, DayLog>;

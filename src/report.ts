@@ -1,5 +1,6 @@
 import { addDays, dateKey, LEVEL_LABEL, MOOD_LABEL, sum, waterTotal } from './calc';
 import { Diary, Logs } from './types';
+import { caffeineCutoff, hhmm, lateCaffeine } from './sleep';
 
 /** Wochenbericht als Text – z. B. zum Teilen mit Coach, Ärztin oder Arzt. */
 export function buildReport(diary: Diary, logs: Logs, days = 7): string {
@@ -21,6 +22,9 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
     }
     if (log.mood) parts.push(`Befinden ${MOOD_LABEL[log.mood]}`);
     if (log.sleep) parts.push(`Schlaf ${log.sleep}/5`);
+    if (log.bedTime !== undefined || log.wakeTime !== undefined)
+      parts.push(`Bett ${log.bedTime !== undefined ? hhmm(log.bedTime) : '?'}–${log.wakeTime !== undefined ? hhmm(log.wakeTime) : '?'}`);
+    if (log.pauses) parts.push(`Pausen ${log.pauses}`);
     const strain = [
       log.strainPhysical !== undefined ? `körperl. ${LEVEL_LABEL[log.strainPhysical]}` : '',
       log.strainCognitive !== undefined ? `geistig ${LEVEL_LABEL[log.strainCognitive]}` : '',
@@ -45,6 +49,9 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
 
     const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()];
     lines.push(`${wd} ${d.getDate()}.${d.getMonth() + 1}.: ${parts.length ? parts.join(' · ') : 'keine Angaben'}`);
+    if (log.routine?.length) lines.push(`   Abend: ${log.routine.join(', ')}`);
+    const late = lateCaffeine(entries, caffeineCutoff(logs, d), d);
+    if (late.length) lines.push(`   Koffein spät: ${late.map((c) => `${c.name} ${hhmm(c.time)}`).join(', ')}`);
     if (log.good?.trim()) lines.push(`   Gutgetan: ${log.good.trim()}`);
     if (log.note?.trim()) lines.push(`   Notiz: ${log.note.trim()}`);
   }

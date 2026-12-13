@@ -1,0 +1,349 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import React, { useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { addDays, dateKey } from '../calc';
+import { caffeineCutoff, durationText, hhmm, lateCaffeine, timeInBed } from '../sleep';
+import { useTheme } from '../theme';
+import { DayLog, Entry, Logs, ObsModule, ROUTINE_OPTIONS } from '../types';
+import { Card, Section } from './ui';
+
+type MciName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+
+export const MODULES: { key: ObsModule; title: string; icon: MciName; text: string }[] = [
+  {
+    key: 'schlafzeiten',
+    title: 'Schlafzeiten',
+    icon: 'weather-night',
+    text: 'Wann bist du ins Bett gegangen, wann aufgestanden? Ein regelmäßiger Rhythmus kann Schlaf und Energie stabilisieren.',
+  },
+  {
+    key: 'pausen',
+    title: 'Bewusste Pausen',
+    icon: 'sofa-single-outline',
+    text: 'Ein Tipp pro Pause. Auf Wunsch mit sanfter Erinnerung (im Menü unter Erinnerungen).',
+  },
+  {
+    key: 'abendroutine',
+    title: 'Abendroutine',
+    icon: 'spa-outline',
+    text: 'Tee, warme Dusche, Muskelentspannung … Was machst du abends – und schläfst du danach anders?',
+  },
+  {
+    key: 'koffein',
+    title: 'Koffein-Hinweis',
+    icon: 'coffee-outline',
+    text: 'Ohne zusätzliche Eingabe: Die App erkennt Kaffee, schwarzen Tee oder Cola am späten Nachmittag und Abend in deinem Tagebuch.',
+  },
+];
+
+/** „Meine Beobachtungen“ auf der Befinden-Seite: nur die gewählten Bausteine. */
+export function Observations({
+  modules,
+  setModules,
+  log,
+  updateLog,
+  logs,
+  day,
+  entries,
+}: {
+  modules: ObsModule[];
+  setModules: (m: ObsModule[]) => void;
+  log: DayLog;
+  updateLog: (patch: Partial<DayLog>) => void;
+  logs: Logs;
+  day: Date;
+  entries: Entry[];
+}) {
+  const { colors, styles, fs } = useTheme();
+  const [choose, setChoose] = useState(false);
+  const has = (m: ObsModule) => modules.includes(m);
+
+  return (
+    <>
+      <Section title="Meine Beobachtungen" />
+      {!modules.length ? (
+        <Pressable
+          onPress={() => setChoose(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Beobachtungen wählen: Schlaf und Pausen"
+          style={({ pressed }) => [styles.card, styles.row, { gap: 12, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+            <MaterialCommunityIcons name="weather-night" size={22} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.text, { fontWeight: '700' }]}>Schlaf & Pausen beobachten</Text>
+            <Text style={[styles.muted, { lineHeight: fs(18) }]}>
+              Wähle aus, was du in nächster Zeit im Blick behalten möchtest – am besten nur 1 bis 3 Dinge.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+        </Pressable>
+      ) : (
+        <>
+          {has('schlafzeiten') && <SleepTimes log={log} updateLog={updateLog} logs={logs} day={day} />}
+          {has('pausen') && <Pauses log={log} updateLog={updateLog} />}
+          {has('abendroutine') && <Routine log={log} updateLog={updateLog} />}
+          {has('koffein') && <Caffeine logs={logs} day={day} entries={entries} />}
+          <Pressable
+            onPress={() => setChoose(true)}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={({ pressed }) => [styles.row, { gap: 6, justifyContent: 'center', paddingVertical: 6, marginBottom: 6, opacity: pressed ? 0.6 : 1 }]}
+          >
+            <Ionicons name="options-outline" size={16} color={colors.primary} />
+            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: fs(14) }}>Beobachtungen anpassen</Text>
+          </Pressable>
+        </>
+      )}
+
+      <Modal visible={choose} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setChoose(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12 }]}>
+            <Text style={styles.h1}>Beobachtungen</Text>
+            <Pressable onPress={() => setChoose(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Fertig">
+              <Text style={{ color: colors.primary, fontWeight: '700', fontSize: fs(16) }}>Fertig</Text>
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+            <Text style={[styles.muted, { lineHeight: fs(19), marginBottom: 12 }]}>
+              Weniger ist mehr: Jeder Eintrag kostet etwas Energie. Wähle, was dich gerade wirklich interessiert – z. B.
+              gemeinsam im Coaching für die nächsten Wochen. Du kannst es jederzeit wieder ändern.
+            </Text>
+            {MODULES.map((m) => {
+              const on = has(m.key);
+              return (
+                <View key={m.key} style={[styles.card, styles.row, { gap: 12, alignItems: 'flex-start' }]}>
+                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <MaterialCommunityIcons name={m.icon} size={22} color={colors.primary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.text, { fontWeight: '700' }]}>{m.title}</Text>
+                    <Text style={[styles.muted, { lineHeight: fs(18), marginTop: 2 }]}>{m.text}</Text>
+                  </View>
+                  <Switch
+                    value={on}
+                    onValueChange={(v) => setModules(v ? [...modules, m.key] : modules.filter((x) => x !== m.key))}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor={Platform.OS !== 'ios' ? (on ? colors.onPrimary : colors.card) : undefined}
+                    ios_backgroundColor={colors.border}
+                    accessibilityLabel={m.title}
+                  />
+                </View>
+              );
+            })}
+            {modules.length > 3 && (
+              <Text style={[styles.muted, { lineHeight: fs(19) }]}>
+                Du hast {modules.length} Bausteine gewählt. Wenn es sich nach Pflicht anfühlt, lass ruhig etwas weg.
+              </Text>
+            )}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+    </>
+  );
+}
+
+// ── Schlafzeiten ─────────────────────────────────────────
+
+function TimeStepper({
+  label,
+  icon,
+  value,
+  fallback,
+  onChange,
+}: {
+  label: string;
+  icon: MciName;
+  value?: number;
+  fallback: number;
+  onChange: (v: number | undefined) => void;
+}) {
+  const { colors, styles, fs } = useTheme();
+  const step = (d: number) => onChange((((value ?? fallback) + d) % 1440 + 1440) % 1440);
+  const btn = (d: number, name: 'remove' | 'add', a11y: string) => (
+    <Pressable
+      onPress={() => step(d)}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.primarySoft,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <Ionicons name={name} size={20} color={colors.primary} />
+    </Pressable>
+  );
+  return (
+    <View style={[styles.row, { gap: 10, paddingVertical: 8 }]}>
+      <MaterialCommunityIcons name={icon} size={22} color={colors.muted} />
+      <Text style={[styles.text, { flex: 1 }]}>{label}</Text>
+      {value === undefined ? (
+        <Pressable
+          onPress={() => onChange(fallback)}
+          accessibilityRole="button"
+          accessibilityLabel={`${label} eintragen`}
+          style={({ pressed }) => [styles.chip, { marginBottom: 0, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <Text style={styles.chipText}>ca. {hhmm(fallback)} Uhr</Text>
+        </Pressable>
+      ) : (
+        <>
+          {btn(-15, 'remove', `${label} 15 Minuten früher`)}
+          <Pressable onLongPress={() => onChange(undefined)} accessibilityLabel={`${label}: ${hhmm(value)} Uhr. Lange drücken zum Löschen`}>
+            <Text style={{ fontSize: fs(20), fontWeight: '700', color: colors.text, minWidth: 62, textAlign: 'center' }}>{hhmm(value)}</Text>
+          </Pressable>
+          {btn(15, 'add', `${label} 15 Minuten später`)}
+        </>
+      )}
+    </View>
+  );
+}
+
+function SleepTimes({ log, updateLog, logs, day }: { log: DayLog; updateLog: (p: Partial<DayLog>) => void; logs: Logs; day: Date }) {
+  const { styles, colors, fs } = useTheme();
+  // Vorschlag: Werte vom Vortag, sonst übliche Zeiten
+  const prev = logs[dateKey(addDays(day, -1))] ?? {};
+  const inBed = timeInBed(log.bedTime, log.wakeTime);
+  return (
+    <Card title="Schlafzeiten" icon="moon" tint={colors.accent}>
+      <Text style={[styles.muted, { marginBottom: 4 }]}>Letzte Nacht · in 15-Minuten-Schritten, ungefähr reicht</Text>
+      <TimeStepper
+        label="Ins Bett"
+        icon="bed-outline"
+        value={log.bedTime}
+        fallback={prev.bedTime ?? 22 * 60 + 30}
+        onChange={(bedTime) => updateLog({ bedTime })}
+      />
+      <View style={{ height: 1, backgroundColor: colors.border }} />
+      <TimeStepper
+        label="Aufgestanden"
+        icon="weather-sunset-up"
+        value={log.wakeTime}
+        fallback={prev.wakeTime ?? 7 * 60}
+        onChange={(wakeTime) => updateLog({ wakeTime })}
+      />
+      {inBed !== undefined && (
+        <Text style={[styles.muted, { marginTop: 6, lineHeight: fs(18) }]}>
+          Etwa {durationText(inBed)} im Bett – das ist nicht dasselbe wie geschlafen. Lange drücken auf eine Uhrzeit löscht sie.
+        </Text>
+      )}
+    </Card>
+  );
+}
+
+// ── Pausen ───────────────────────────────────────────────
+
+function Pauses({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog>) => void }) {
+  const { styles, colors, fs } = useTheme();
+  const n = log.pauses ?? 0;
+  return (
+    <Card title="Bewusste Pausen" icon="pause-circle" tint={colors.accent}>
+      <View style={[styles.row, { gap: 12 }]}>
+        <Pressable
+          onPress={() => updateLog({ pauses: n + 1 })}
+          accessibilityRole="button"
+          accessibilityLabel={`Pause eintragen. Bisher ${n}`}
+          style={({ pressed }) => [
+            styles.row,
+            { gap: 8, flex: 1, justifyContent: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
+          ]}
+        >
+          <MaterialCommunityIcons name="sofa-single-outline" size={22} color={colors.onPrimary} />
+          <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: fs(16) }}>Pause gemacht</Text>
+        </Pressable>
+        <View style={{ alignItems: 'center', minWidth: 56 }}>
+          <Text style={{ fontSize: fs(26), fontWeight: '800', color: colors.text }}>{n}</Text>
+          <Text style={styles.muted}>heute</Text>
+        </View>
+      </View>
+      {n > 0 && (
+        <View style={[styles.row, { flexWrap: 'wrap', gap: 6, marginTop: 12 }]}>
+          {Array.from({ length: Math.min(n, 12) }).map((_, i) => (
+            <MaterialCommunityIcons key={i} name="circle" size={10} color={colors.accent} />
+          ))}
+          <Pressable onPress={() => updateLog({ pauses: Math.max(0, n - 1) || undefined })} hitSlop={8} accessibilityRole="button" style={{ marginLeft: 'auto' }}>
+            <Text style={[styles.muted, { textDecorationLine: 'underline' }]}>− 1 korrigieren</Text>
+          </Pressable>
+        </View>
+      )}
+      <Text style={[styles.muted, { marginTop: 10, lineHeight: fs(18) }]}>
+        Gemeint ist echte Ruhe: hinlegen, Augen zu, wenig Reize – am besten, bevor die Energie aufgebraucht ist.
+      </Text>
+    </Card>
+  );
+}
+
+// ── Abendroutine ─────────────────────────────────────────
+
+function Routine({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog>) => void }) {
+  const { styles, colors, fs } = useTheme();
+  const sel = log.routine ?? [];
+  return (
+    <Card title="Abendroutine" icon="leaf" tint={colors.accent}>
+      <Text style={[styles.muted, { marginBottom: 10 }]}>Was hast du heute Abend gemacht? Alles freiwillig.</Text>
+      <View style={styles.chips}>
+        {ROUTINE_OPTIONS.map((r) => {
+          const active = sel.includes(r);
+          return (
+            <Pressable
+              key={r}
+              onPress={() => updateLog({ routine: active ? sel.filter((x) => x !== r) : [...sel, r] })}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              style={[styles.chip, active && styles.chipActive]}
+            >
+              <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{r}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={[styles.muted, { marginTop: -2, lineHeight: fs(18) }]}>
+        Bei Belastungsintoleranz nur sehr sanfte Bewegung – wenn Dehnen oder Yoga dich anstrengt, lieber weglassen.
+      </Text>
+    </Card>
+  );
+}
+
+// ── Koffein ──────────────────────────────────────────────
+
+function Caffeine({ logs, day, entries }: { logs: Logs; day: Date; entries: Entry[] }) {
+  const { styles, colors, fs } = useTheme();
+  const cutoff = caffeineCutoff(logs, day);
+  const late = lateCaffeine(entries, cutoff, day);
+  const isToday = dateKey(day) === dateKey(new Date());
+  return (
+    <Card title="Koffein" icon="cafe-outline" tint={colors.gold}>
+      {late.length ? (
+        <>
+          <Text style={[styles.text, { fontWeight: '600' }]}>
+            {late.length === 1
+              ? `${late[0].name} um ${hhmm(late[0].time)} Uhr`
+              : `${late.length} koffeinhaltige Getränke ab ${hhmm(late[0].time)} Uhr`}
+          </Text>
+          <Text style={[styles.muted, { marginTop: 6, lineHeight: fs(19) }]}>
+            Koffein wirkt oft viele Stunden nach. Magst du beobachten, ob du in der Nacht danach anders schläfst? Am
+            nächsten Tag kannst du bei „Wie erholsam war der Schlaf?“ festhalten, wie es war.
+          </Text>
+        </>
+      ) : (
+        <Text style={[styles.muted, { lineHeight: fs(19) }]}>
+          {isToday ? 'Heute' : 'An diesem Tag'} kein Koffein nach {hhmm(cutoff)} Uhr eingetragen. Die Grenze liegt etwa 6 Stunden vor deiner üblichen
+          Schlafenszeit.
+        </Text>
+      )}
+      <Text style={[styles.muted, { marginTop: 8, fontSize: fs(12) }]}>
+        Erkannt werden Kaffee, schwarzer und grüner Tee, Mate, Cola und Energydrinks – zur Uhrzeit, zu der du sie
+        eingetragen hast.
+      </Text>
+    </Card>
+  );
+}

@@ -27,6 +27,14 @@ if (remindersSupported) {
 
 export const DEFAULT_REMINDER: DrinkReminder = { enabled: false, from: 9, to: 20, every: 120 };
 export const DEFAULT_EVENING: EveningReminder = { enabled: false, hour: 20 };
+export const DEFAULT_PAUSE: DrinkReminder = { enabled: false, from: 10, to: 17, every: 180 };
+
+const PAUSE_CHANNEL = 'pausen';
+const PAUSE_MESSAGES = [
+  'Zeit für eine kurze Pause – hinlegen, Augen zu, durchatmen.',
+  'Pause machen, bevor du sie brauchst. Magst du dir ein paar Minuten Ruhe gönnen?',
+  'Kurz innehalten: Wie geht es deinem Körper gerade?',
+];
 
 const CHANNEL = 'trinken';
 const EVENING_CHANNEL = 'abend';
@@ -65,7 +73,11 @@ export async function requestReminderPermission(): Promise<boolean> {
 }
 
 /** Plant alle Erinnerungen neu (oder löscht sie, wenn ausgeschaltet). */
-export async function applyReminders(r: DrinkReminder | undefined, evening?: EveningReminder): Promise<void> {
+export async function applyReminders(
+  r: DrinkReminder | undefined,
+  evening?: EveningReminder,
+  pause?: DrinkReminder,
+): Promise<void> {
   if (!N) return;
   try {
     await N.cancelAllScheduledNotificationsAsync();
@@ -85,6 +97,26 @@ export async function applyReminders(r: DrinkReminder | undefined, evening?: Eve
             hour: Math.floor(slots[i] / 60),
             minute: slots[i] % 60,
             channelId: CHANNEL,
+          },
+        });
+      }
+    }
+    if (pause?.enabled) {
+      if (Platform.OS === 'android') {
+        await N.setNotificationChannelAsync(PAUSE_CHANNEL, {
+          name: 'Pausen-Erinnerung',
+          importance: N.AndroidImportance.DEFAULT,
+        });
+      }
+      const slots = reminderSlots(pause);
+      for (let i = 0; i < slots.length; i++) {
+        await N.scheduleNotificationAsync({
+          content: { title: 'Gutgetan', body: PAUSE_MESSAGES[i % PAUSE_MESSAGES.length], data: { screen: 'befinden' } },
+          trigger: {
+            type: N.SchedulableTriggerInputTypes.DAILY,
+            hour: Math.floor(slots[i] / 60),
+            minute: slots[i] % 60,
+            channelId: PAUSE_CHANNEL,
           },
         });
       }

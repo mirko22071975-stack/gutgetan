@@ -75,9 +75,13 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   );
 
   // Trink-Erinnerungen bei jeder Änderung der Einstellung neu planen
-  const reminderKey = JSON.stringify([data.profile.drinkReminder ?? null, data.profile.eveningReminder ?? null]);
+  const reminderKey = JSON.stringify([
+    data.profile.drinkReminder ?? null,
+    data.profile.eveningReminder ?? null,
+    data.profile.pauseReminder ?? null,
+  ]);
   useEffect(() => {
-    if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder);
+    if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder, data.profile.pauseReminder);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.loaded, reminderKey]);
 
@@ -200,6 +204,9 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               logs={data.logs}
               plans={data.profile.plans ?? []}
               setPlans={(fn) => data.setProfile((p) => ({ ...p, plans: fn(p.plans ?? []) }))}
+              modules={data.profile.modules ?? []}
+              setModules={(modules) => data.setProfile((p) => ({ ...p, modules }))}
+              entries={data.diary[key] ?? []}
             />
           )}
           {tab === 'verlauf' && (

@@ -10,6 +10,7 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Schnelleintrag** nur mit kcal (für Gerichte ohne genaue Angaben)
 - **Schnell eintragen per Text oder Sprache**: z. B. „2 Scheiben Dinkelbrot mit Butter und Käse, ein Kaffee mit Milch“ – wird direkt auf dem Gerät erkannt (ohne KI, ohne Internet), mit Vorschau zum Prüfen. Diktieren über das Mikrofon der Handy-Tastatur. Erkennung in `src/quickParse.ts`, weitere Begriffe in `SYNONYMS`
 - **Zuletzt gegessen & Favoriten**: mit einem Tipp erneut eintragen, Stern merkt einen Eintrag als Favorit
+- **Meine Beobachtungen** (Befinden): wählbare Bausteine Schlafzeiten, bewusste Pausen (mit optionaler Pausen-Erinnerung), Abendroutine und Koffein-Hinweis (erkennt späten Kaffee/Tee/Cola automatisch aus dem Tagebuch, `src/sleep.ts`). Verlauf zeigt 7 Tage und vorsichtige Beobachtungen, der Wochenbericht enthält die Angaben
 - **Menü ☰ auf Start**: Darstellung, Schriftgröße (normal/groß/sehr groß), Ruhiger Modus (blendet Kalorienzahlen und -ziele aus), Gesundheitsdaten, Erinnerungen
 - **Meine Daten**: Wochenbericht teilen, Sicherung als JSON-Datei erstellen und wieder einlesen (`src/backup.ts`) – z. B. für ein neues Handy
 - **Datenschutzerklärung** in der App (`src/content/privacy.ts`) – vor Veröffentlichung im Store rechtlich prüfen lassen

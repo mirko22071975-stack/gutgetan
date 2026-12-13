@@ -8,6 +8,7 @@ import { notify } from '../dialog';
 import { addDays, dateKey, sum, waterTotal } from '../calc';
 import { Diary, Logs, Plan } from '../types';
 import { WeeklyReview } from '../components/WeeklyReview';
+import { SleepHistory } from '../components/SleepHistory';
 import { weekStart, weekSummary } from '../insights';
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -166,6 +167,8 @@ export function HistoryScreen({
           das nächste Pacing-Gespräch sein.
         </Text>
       </Card>
+
+      <SleepHistory logs={logs} diary={diary} />
 
       {hasHealth && (
         <Card title="Schritte & Ruhepuls – 14 Tage" icon="heart">
