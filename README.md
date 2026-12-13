@@ -1,6 +1,6 @@
-# Kalorien – Ernährungstagebuch (Expo, iOS & Android)
+# Löffelweise – Essen, Trinken & Energie (Expo, iOS & Android)
 
-Einfache, werbefreie Kalorien-App. Alle Daten bleiben lokal auf dem Gerät.
+Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lokal auf dem Gerät.
 
 ## Funktionen
 - **Tagebuch**: Frühstück, Mittag, Nachmittag, Abend und Snacks erfassen, zwischen Tagen blättern
@@ -57,3 +57,6 @@ src/storage.ts               Lokale Speicherung (AsyncStorage)
 
 ## Hinweis
 Die App dient der Selbstbeobachtung und ersetzt keine ärztliche oder ernährungstherapeutische Beratung.
+
+## App-Symbol
+Das Symbol wird mit `design/icon-generator.js` erzeugt (Playwright, rendert SVG → PNG in `assets/`). Vorschau: `design/icon-vorschau.png`.
