@@ -19,12 +19,14 @@ export function HistoryScreen({
   goal,
   waterGoal,
   plans,
+  footer,
 }: {
   diary: Diary;
   logs: Logs;
   goal: number;
   waterGoal: number;
   plans: Plan[];
+  footer?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
   const [reviewWeek, setReviewWeek] = useState<'diese' | 'letzte'>('diese');
@@ -288,6 +290,7 @@ export function HistoryScreen({
       <Text style={[styles.muted, { textAlign: 'center' }]}>
         Schwankungen von Tag zu Tag sind normal – aussagekräftiger ist der Wochenschnitt.
       </Text>
+      {footer}
     </ScrollView>
   );
 }

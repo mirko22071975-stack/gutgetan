@@ -39,6 +39,7 @@ export function TodayScreen({
   onOpenBefinden,
   welcomeBack,
   onDismissWelcomeBack,
+  footer,
 }: {
   day: Date;
   setDay: (d: Date) => void;
@@ -56,6 +57,7 @@ export function TodayScreen({
   onOpenBefinden: () => void;
   welcomeBack: number;
   onDismissWelcomeBack: () => void;
+  footer?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
   const isToday = dateKey(day) === dateKey(new Date());
@@ -198,6 +200,7 @@ export function TodayScreen({
         {entries.length > 0 && (
           <Text style={[styles.muted, { textAlign: 'center' }]}>Tipp: Eintrag lange drücken, um ihn zu löschen.</Text>
         )}
+        {footer}
       </ScrollView>
 
       <AddFoodModal

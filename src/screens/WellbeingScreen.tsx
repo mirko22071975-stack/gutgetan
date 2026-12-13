@@ -32,6 +32,7 @@ export function WellbeingScreen({
   logs,
   plans,
   setPlans,
+  footer,
 }: {
   day: Date;
   setDay: (d: Date) => void;
@@ -44,6 +45,7 @@ export function WellbeingScreen({
   logs: Logs;
   plans: Plan[];
   setPlans: (fn: (p: Plan[]) => Plan[]) => void;
+  footer?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
   const symptoms = log.symptoms ?? [];
@@ -229,6 +231,7 @@ export function WellbeingScreen({
           <TreasureScreen logs={logs} onClose={() => setShowTreasure(false)} />
         </SafeAreaView>
       </Modal>
+      {footer}
     </ScrollView>
   );
 }

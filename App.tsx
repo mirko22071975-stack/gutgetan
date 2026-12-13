@@ -46,7 +46,7 @@ function Root() {
 
 function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   const { colors, dark } = useTheme();
-  const [tab, setTab] = useState<Tab>('heute');
+  const [tab, setTab] = useState<Tab>('profil');
   const [day, setDay] = useState(() => new Date());
   const goal = dailyGoal(data.profile);
   const waterGoal = data.profile.waterGoal ?? DEFAULT_WATER_GOAL;
@@ -121,6 +121,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
         <View style={{ flex: 1 }}>
           {tab === 'heute' && (
             <TodayScreen
+              footer={<NextButton tab={tab} setTab={setTab} />}
               day={day}
               setDay={setDay}
               log={log}
@@ -141,6 +142,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           )}
           {tab === 'befinden' && (
             <WellbeingScreen
+              footer={<NextButton tab={tab} setTab={setTab} />}
               day={day}
               setDay={setDay}
               log={log}
@@ -155,10 +157,12 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
             />
           )}
           {tab === 'verlauf' && (
-            <HistoryScreen diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} />
+            <HistoryScreen
+              footer={<NextButton tab={tab} setTab={setTab} />} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} />
           )}
           {tab === 'profil' && (
             <ProfileScreen
+              footer={<NextButton tab={tab} setTab={setTab} />}
               profile={data.profile}
               setProfile={data.setProfile}
               setDiary={data.setDiary}
@@ -206,5 +210,30 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
       </View>
       )}
     </SafeAreaView>
+  );
+}
+
+/** „Weiter“-Knopf am Seitenende: führt in der Reihenfolge der Tab-Leiste zur nächsten Seite. */
+function NextButton({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  const { colors, styles } = useTheme();
+  const i = TABS.findIndex((t) => t.key === tab);
+  const last = i === TABS.length - 1;
+  const target = last ? TABS[0] : TABS[i + 1];
+  return (
+    <Pressable
+      onPress={() => setTab(target.key)}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.btn,
+        last ? styles.btnSecondary : styles.btnPrimary,
+        { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 16, opacity: pressed ? 0.8 : 1 },
+      ]}
+    >
+      {last && <Ionicons name="arrow-back" size={20} color={colors.primary} />}
+      <Text style={[styles.btnText, { color: last ? colors.primary : colors.onPrimary }]}>
+        {last ? `Zurück zum ${target.label}` : `Weiter zum ${target.label}`}
+      </Text>
+      {!last && <Ionicons name="arrow-forward" size={20} color={colors.onPrimary} />}
+    </Pressable>
   );
 }

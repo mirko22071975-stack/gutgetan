@@ -31,12 +31,14 @@ export function ProfileScreen({
   setDiary,
   onHealthConnect,
   onHealthClear,
+  footer,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
   setDiary: (fn: (d: Diary) => Diary) => void;
   onHealthConnect: () => void;
   onHealthClear: () => void;
+  footer?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
   const [age, setAge] = useState(profile.age?.toString() ?? '');
@@ -414,6 +416,7 @@ export function ProfileScreen({
       <Text style={[styles.muted, { textAlign: 'center', marginTop: 12 }]}>
         Alle Daten bleiben nur auf diesem Gerät gespeichert.
       </Text>
+      {footer}
     </ScrollView>
   );
 }
