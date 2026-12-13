@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
@@ -117,6 +117,16 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     else notify('Verbindung fehlgeschlagen', `Der Zugriff auf ${health.sourceName} konnte nicht angefragt werden.`);
   }, [data.setProfile]);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const profileProps = {
+    profile: data.profile,
+    setProfile: data.setProfile,
+    setDiary: data.setDiary,
+    onHealthConnect: connectHealth,
+    onHealthClear: () =>
+      setLogs((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, health: undefined }]))),
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style={dark ? 'light' : 'dark'} />
@@ -190,17 +200,21 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
                   onDismissWelcomeBack={() => setWelcomeBack(0)}
                 />
               }
-              profile={data.profile}
-              setProfile={data.setProfile}
-              setDiary={data.setDiary}
-              onHealthConnect={connectHealth}
-              onHealthClear={() =>
-                setLogs((l) =>
-                  Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, health: undefined }])),
-                )
-              }
+              onOpenMenu={() => setMenuOpen(true)}
+              {...profileProps}
             />
           )}
+          <Modal visible={menuOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setMenuOpen(false)}>
+            <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12 }}>
+                <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>Menü</Text>
+                <Pressable onPress={() => setMenuOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Menü schließen">
+                  <Ionicons name="close" size={28} color={colors.text} />
+                </Pressable>
+              </View>
+              <ProfileScreen part="menu" {...profileProps} />
+            </SafeAreaView>
+          </Modal>
         </View>
       )}
       {data.loaded && data.profile.welcomeSeen && (

@@ -5,7 +5,7 @@ import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
-import { dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
+import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete, notify } from '../dialog';
 import { health, healthUnavailableReason } from '../health';
 import {
@@ -33,6 +33,8 @@ export function ProfileScreen({
   onHealthClear,
   footer,
   top,
+  part = 'start',
+  onOpenMenu,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
@@ -41,7 +43,11 @@ export function ProfileScreen({
   onHealthClear: () => void;
   footer?: React.ReactNode;
   top?: React.ReactNode;
+  /** 'start': Startseite mit Zielen · 'menu': Einstellungen und Infos im Menü */
+  part?: 'start' | 'menu';
+  onOpenMenu?: () => void;
 }) {
+  const isMenu = part === 'menu';
   const { colors, styles } = useTheme();
   const [age, setAge] = useState(profile.age?.toString() ?? '');
   const [height, setHeight] = useState(profile.heightCm?.toString() ?? '');
@@ -71,11 +77,51 @@ export function ProfileScreen({
   const b = bmr(profile);
   const t = tdee(profile);
   const s = suggestedGoal(profile);
+  const bmi =
+    profile.heightCm && profile.weightKg && profile.heightCm > 100 && profile.weightKg > 25
+      ? profile.weightKg / (profile.heightCm / 100) ** 2
+      : undefined;
+  // Einteilung der WHO für Erwachsene
+  const bmiInfo =
+    bmi === undefined || (profile.age ?? 30) < 18
+      ? undefined
+      : bmi < 18.5
+        ? { label: 'unter 18,5 (WHO: Untergewicht)' }
+        : bmi < 25
+          ? { label: '18,5–24,9 (WHO: Normalgewicht)' }
+          : bmi < 30
+            ? { label: '25–29,9 (WHO: Übergewicht)' }
+            : { label: 'ab 30 (WHO: Adipositas)' };
   const activityHint = ACTIVITY.find((a) => a.value === profile.activity)?.hint;
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-      <Text style={[styles.h1, { marginBottom: 2 }]}>Start</Text>
+      {!isMenu && (
+        <>
+      <View style={[styles.row, { justifyContent: 'space-between' }]}>
+        <Text style={[styles.h1, { marginBottom: 2 }]}>Start</Text>
+        {onOpenMenu && (
+          <Pressable
+            onPress={onOpenMenu}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Menü: Darstellung, Erinnerungen und mehr"
+            style={({ pressed }) => ({
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor: colors.border,
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Ionicons name="menu" size={24} color={colors.text} />
+          </Pressable>
+        )}
+      </View>
       <Text style={[styles.muted, { marginBottom: 4 }]}>{dayTitle(new Date()).subtitle}</Text>
 
       {top && (
@@ -84,30 +130,142 @@ export function ProfileScreen({
           {top}
         </>
       )}
+      <Section title="Ziele" />
+      <Card title="Angaben" icon="person">
+        <Text style={styles.label}>Geschlecht (für die Formel)</Text>
+        <Chips<Sex>
+          options={[
+            { value: 'w', label: 'weiblich' },
+            { value: 'm', label: 'männlich' },
+            { value: 'd', label: 'divers / k. A.' },
+          ]}
+          value={profile.sex}
+          onChange={(sex) => update({ sex })}
+        />
+        <View style={[styles.row, { gap: 8 }]}>
+          <Field label="Alter" keyboardType="number-pad" value={age} onChangeText={(v) => { setAge(v); update({ age: num(v) }); }} />
+          <Field label="Größe (cm)" keyboardType="number-pad" value={height} onChangeText={(v) => { setHeight(v); update({ heightCm: num(v) }); }} />
+          <Field label="Gewicht (kg)" keyboardType="decimal-pad" value={weight} onChangeText={(v) => { setWeight(v); update({ weightKg: num(v) }); }} />
+        </View>
+        {bmi !== undefined && (
+          <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.accentSoft, marginBottom: 12 }}>
+            <View style={[styles.row, { alignItems: 'baseline', gap: 8 }]}>
+              <Text style={[styles.muted, { fontWeight: '700' }]}>BMI</Text>
+              <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>{de(bmi, 1)}</Text>
+              {bmiInfo && <Text style={[styles.text, { flex: 1 }]}>{bmiInfo.label}</Text>}
+            </View>
+            {/* Skala 15–40 mit den WHO-Grenzen 18,5 · 25 · 30 – bewusst ohne Ampelfarben */}
+            <View style={{ marginTop: 10, height: 8, borderRadius: 4, flexDirection: 'row', overflow: 'hidden', gap: 2 }}>
+              {[
+                [15, 18.5],
+                [18.5, 25],
+                [25, 30],
+                [30, 40],
+              ].map(([a, b2], i) => (
+                <View key={i} style={{ flex: b2 - a, backgroundColor: colors.accent, opacity: 0.25 + i * 0.12 }} />
+              ))}
+            </View>
+            <View style={{ height: 14 }}>
+              <View
+                style={{
+                  position: 'absolute',
+                  left: `${Math.max(0, Math.min(100, ((bmi - 15) / 25) * 100))}%`,
+                  marginLeft: -6,
+                  top: -11,
+                  width: 12,
+                  height: 12,
+                  borderRadius: 6,
+                  backgroundColor: colors.text,
+                  borderWidth: 2,
+                  borderColor: colors.card,
+                }}
+              />
+            </View>
+            <Text style={[styles.muted, { lineHeight: 18 }]}>
+              {(profile.age ?? 30) < 18
+                ? 'Für Kinder und Jugendliche gilt der BMI so nicht – dort werden Alters-Perzentilen verwendet.'
+                : 'Der BMI ist nur ein grober Richtwert: Er unterscheidet nicht zwischen Muskeln und Fett und sagt nichts über die Gesundheit eines einzelnen Menschen. Bei älteren Menschen und chronischen Erkrankungen bitte fachlich einordnen.'}
+            </Text>
+          </View>
+        )}
+        <Text style={styles.label}>Aktivität im Alltag</Text>
+        <Chips<Activity>
+          options={ACTIVITY.map((a) => ({ value: a.value, label: a.label }))}
+          value={profile.activity}
+          onChange={(activity) => update({ activity })}
+        />
+        {activityHint && <Text style={[styles.muted, { marginTop: -4, marginBottom: 12 }]}>{activityHint}</Text>}
+        <Text style={styles.label}>Ziel</Text>
+        <Chips<GoalMode>
+          options={[
+            { value: 'halten', label: 'Gewicht halten' },
+            { value: 'reduzieren', label: 'Sanft reduzieren' },
+            { value: 'aufbauen', label: 'Sanft aufbauen' },
+          ]}
+          value={profile.goalMode}
+          onChange={(goalMode) => update({ goalMode })}
+        />
+      </Card>
 
+      <Card title="Dein Tagesziel" icon="flag" accent="gold">
+        <Text style={styles.h2}>{dailyGoal(profile)} kcal</Text>
+        {b !== undefined && t !== undefined ? (
+          <Text style={[styles.muted, { marginTop: 6 }]}>
+            Grundumsatz ca. {Math.round(b)} kcal · Gesamtumsatz ca. {Math.round(t)} kcal
+            {'\n'}Vorschlag: {s} kcal{profile.manualGoal ? ' (manuelles Ziel aktiv)' : ''}
+          </Text>
+        ) : (
+          <Text style={[styles.muted, { marginTop: 6 }]}>
+            Trage Alter, Größe, Gewicht und Geschlecht ein, um einen Vorschlag zu erhalten. Bis dahin gilt 2000 kcal.
+          </Text>
+        )}
+        <Text style={[styles.muted, { marginTop: 8 }]}>
+          Berechnung nach Mifflin-St Jeor – eine Schätzung, kein Messwert. Der Vorschlag liegt nie unter dem Grundumsatz.
+        </Text>
+      </Card>
+
+      <Card title="Eigenes Ziel (optional)" icon="create">
+        <Text style={[styles.muted, { marginBottom: 10 }]}>
+          Z. B. wenn du mit Ärztin, Arzt oder Ernährungsberatung einen Wert vereinbart hast.
+        </Text>
+        <Field
+          label="kcal pro Tag"
+          keyboardType="number-pad"
+          value={manual}
+          placeholder={s ? String(s) : '2000'}
+          onChangeText={(v) => {
+            setManual(v);
+            const n = num(v);
+            update({ manualGoal: n && n > 0 ? Math.round(n) : undefined });
+          }}
+        />
+      </Card>
+
+      <Card title="Trinkziel" icon="water">
+        <Text style={[styles.muted, { marginBottom: 10 }]}>
+          Als Orientierung gelten für Erwachsene etwa 1,5 Liter Getränke pro Tag; bei Hitze, Fieber oder Bewegung mehr.
+          Bei Herz- oder Nierenerkrankungen – oder wenn ärztlich mehr Flüssigkeit empfohlen wurde (z. B. bei
+          Kreislaufproblemen) – den Wert bitte ärztlich abstimmen.
+        </Text>
+        <Field
+          label="ml pro Tag"
+          keyboardType="number-pad"
+          value={water}
+          placeholder={String(DEFAULT_WATER_GOAL)}
+          onChangeText={(v) => {
+            setWater(v);
+            const n = num(v);
+            update({ waterGoal: n && n > 0 ? Math.round(n) : undefined });
+          }}
+        />
+      </Card>
+          {footer}
+        </>
+      )}
+
+      {isMenu && (
+        <>
       <Section title="Allgemein" />
-
-      <Pressable
-        onPress={() => setShowAbout(true)}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.card, styles.row, { gap: 12, opacity: pressed ? 0.7 : 1 }]}
-      >
-        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="information-circle-outline" size={22} color={colors.primary} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.text, { fontWeight: '700' }]}>Über Gutgetan</Text>
-          <Text style={styles.muted}>Was die App kann und wer dahintersteht</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-      </Pressable>
-
-      <Modal visible={showAbout} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAbout(false)}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
-          <WelcomeScreen onDone={() => setShowAbout(false)} doneLabel="Schließen" />
-        </SafeAreaView>
-      </Modal>
-
       <Card title="Darstellung" icon="contrast">
         <Chips<'system' | 'light' | 'dark'>
           options={[
@@ -122,6 +280,7 @@ export function ProfileScreen({
           Der dunkle Modus ist angenehmer bei Lichtempfindlichkeit und abends.
         </Text>
       </Card>
+
 
       <Card
         title="Gesundheitsdaten"
@@ -194,95 +353,7 @@ export function ProfileScreen({
         )}
       </Card>
 
-      <Section title="Ziele" />
-      <Card title="Angaben" icon="person">
-        <Text style={styles.label}>Geschlecht (für die Formel)</Text>
-        <Chips<Sex>
-          options={[
-            { value: 'w', label: 'weiblich' },
-            { value: 'm', label: 'männlich' },
-            { value: 'd', label: 'divers / k. A.' },
-          ]}
-          value={profile.sex}
-          onChange={(sex) => update({ sex })}
-        />
-        <View style={[styles.row, { gap: 8 }]}>
-          <Field label="Alter" keyboardType="number-pad" value={age} onChangeText={(v) => { setAge(v); update({ age: num(v) }); }} />
-          <Field label="Größe (cm)" keyboardType="number-pad" value={height} onChangeText={(v) => { setHeight(v); update({ heightCm: num(v) }); }} />
-          <Field label="Gewicht (kg)" keyboardType="decimal-pad" value={weight} onChangeText={(v) => { setWeight(v); update({ weightKg: num(v) }); }} />
-        </View>
-        <Text style={styles.label}>Aktivität im Alltag</Text>
-        <Chips<Activity>
-          options={ACTIVITY.map((a) => ({ value: a.value, label: a.label }))}
-          value={profile.activity}
-          onChange={(activity) => update({ activity })}
-        />
-        {activityHint && <Text style={[styles.muted, { marginTop: -4, marginBottom: 12 }]}>{activityHint}</Text>}
-        <Text style={styles.label}>Ziel</Text>
-        <Chips<GoalMode>
-          options={[
-            { value: 'halten', label: 'Gewicht halten' },
-            { value: 'reduzieren', label: 'Sanft reduzieren' },
-            { value: 'aufbauen', label: 'Sanft aufbauen' },
-          ]}
-          value={profile.goalMode}
-          onChange={(goalMode) => update({ goalMode })}
-        />
-      </Card>
-
-      <Card title="Dein Tagesziel" icon="flag" accent="gold">
-        <Text style={styles.h2}>{dailyGoal(profile)} kcal</Text>
-        {b !== undefined && t !== undefined ? (
-          <Text style={[styles.muted, { marginTop: 6 }]}>
-            Grundumsatz ca. {Math.round(b)} kcal · Gesamtumsatz ca. {Math.round(t)} kcal
-            {'\n'}Vorschlag: {s} kcal{profile.manualGoal ? ' (manuelles Ziel aktiv)' : ''}
-          </Text>
-        ) : (
-          <Text style={[styles.muted, { marginTop: 6 }]}>
-            Trage Alter, Größe, Gewicht und Geschlecht ein, um einen Vorschlag zu erhalten. Bis dahin gilt 2000 kcal.
-          </Text>
-        )}
-        <Text style={[styles.muted, { marginTop: 8 }]}>
-          Berechnung nach Mifflin-St Jeor – eine Schätzung, kein Messwert. Der Vorschlag liegt nie unter dem Grundumsatz.
-        </Text>
-      </Card>
-
-      <Card title="Eigenes Ziel (optional)" icon="create">
-        <Text style={[styles.muted, { marginBottom: 10 }]}>
-          Z. B. wenn du mit Ärztin, Arzt oder Ernährungsberatung einen Wert vereinbart hast.
-        </Text>
-        <Field
-          label="kcal pro Tag"
-          keyboardType="number-pad"
-          value={manual}
-          placeholder={s ? String(s) : '2000'}
-          onChangeText={(v) => {
-            setManual(v);
-            const n = num(v);
-            update({ manualGoal: n && n > 0 ? Math.round(n) : undefined });
-          }}
-        />
-      </Card>
-
-      <Card title="Trinkziel" icon="water">
-        <Text style={[styles.muted, { marginBottom: 10 }]}>
-          Als Orientierung gelten für Erwachsene etwa 1,5 Liter Getränke pro Tag; bei Hitze, Fieber oder Bewegung mehr.
-          Bei Herz- oder Nierenerkrankungen – oder wenn ärztlich mehr Flüssigkeit empfohlen wurde (z. B. bei
-          Kreislaufproblemen) – den Wert bitte ärztlich abstimmen.
-        </Text>
-        <Field
-          label="ml pro Tag"
-          keyboardType="number-pad"
-          value={water}
-          placeholder={String(DEFAULT_WATER_GOAL)}
-          onChangeText={(v) => {
-            setWater(v);
-            const n = num(v);
-            update({ waterGoal: n && n > 0 ? Math.round(n) : undefined });
-          }}
-        />
-      </Card>
-
+      <Section title="Erinnerungen" />
       <Card
         title="Trink-Erinnerung"
         icon="notifications"
@@ -403,6 +474,27 @@ export function ProfileScreen({
       </Card>
 
       <Section title="Info" />
+      <Pressable
+        onPress={() => setShowAbout(true)}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.card, styles.row, { gap: 12, opacity: pressed ? 0.7 : 1 }]}
+      >
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="information-circle-outline" size={22} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.text, { fontWeight: '700' }]}>Über Gutgetan</Text>
+          <Text style={styles.muted}>Was die App kann und wer dahintersteht</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+      </Pressable>
+
+      <Modal visible={showAbout} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAbout(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <WelcomeScreen onDone={() => setShowAbout(false)} doneLabel="Schließen" />
+        </SafeAreaView>
+      </Modal>
+
       <Card title="Gut zu wissen" icon="information-circle">
         <Text style={[styles.muted, { lineHeight: 19 }]}>
           Die App hilft beim Beobachten und Reflektieren – sie ersetzt keine ärztliche oder ernährungstherapeutische
@@ -411,6 +503,7 @@ export function ProfileScreen({
           Energiebedarf; starke Kaloriendefizite können zusätzlich belasten.
         </Text>
       </Card>
+
 
       <Button
         title="Alle Mahlzeiten-Einträge löschen"
@@ -426,7 +519,8 @@ export function ProfileScreen({
       <Text style={[styles.muted, { textAlign: 'center', marginTop: 12 }]}>
         Alle Daten bleiben nur auf diesem Gerät gespeichert.
       </Text>
-      {footer}
+        </>
+      )}
     </ScrollView>
   );
 }
