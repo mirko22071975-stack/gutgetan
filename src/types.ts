@@ -43,6 +43,8 @@ export interface Entry {
   fat: number;
   /** bei Getränken: Menge in ml, zählt zur Trinkmenge */
   drinkMl?: number;
+  /** Anzeige der Menge, z. B. „2 Scheiben“ */
+  amountLabel?: string;
   createdAt: number;
 }
 

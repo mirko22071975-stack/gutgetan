@@ -12,7 +12,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BASE_FOODS, isDrink, isFood, suggestionRank } from '../data/foods';
+import { BASE_FOODS, DEFAULT_COUNT, isDrink, isFood, suggestionRank } from '../data/foods';
+import { portionText } from '../portion';
 import { de, num, uid } from '../calc';
 import { confirmDelete as askDelete, notify } from '../dialog';
 import { Entry, Food, FoodKind, Meal, MEALS } from '../types';
@@ -45,6 +46,15 @@ export function AddFoodModal({
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Food | null>(null);
   const [grams, setGrams] = useState('100');
+  const [count, setCount] = useState(1);
+  const stepBtn = {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    backgroundColor: colors.primarySoft,
+  };
   const [tab, setTab] = useState<Tab>('speise');
   const [asDrink, setAsDrink] = useState(false);
   const [cKind, setCKind] = useState<FoodKind>('speise');
@@ -104,10 +114,12 @@ export function AddFoodModal({
     setSelected(f);
     setAsDrink(drink);
     setGrams(String(f.portion ?? 100));
+    setCount(DEFAULT_COUNT[f.id] ?? 1);
     setMode('amount');
   };
 
-  const g = num(grams) ?? 0;
+  const byCount = !!(selected?.portion && selected.portionLabel);
+  const g = byCount ? count * selected!.portion! : num(grams) ?? 0;
   const factor = g / 100;
 
   const confirmAmount = () => {
@@ -122,6 +134,7 @@ export function AddFoodModal({
       carbs: +(selected.carbs * factor).toFixed(1),
       fat: +(selected.fat * factor).toFixed(1),
       drinkMl: asDrink ? g : undefined,
+      amountLabel: byCount ? portionText(selected.portionLabel!, count) : undefined,
       createdAt: Date.now(),
     });
     onClose();
@@ -316,21 +329,49 @@ export function AddFoodModal({
                 {de(selected.kcal, 0)} kcal pro 100 {asDrink ? 'ml' : 'g'}
                 {selected.barcode ? '\nQuelle: Open Food Facts bzw. eigene Angabe – bei Abweichung bitte mit der Packung vergleichen.' : ''}
               </Text>
-              <Field label={asDrink ? 'Menge in ml' : 'Menge in g'} keyboardType="decimal-pad" value={grams} onChangeText={setGrams} autoFocus selectTextOnFocus />
-              <View style={[styles.chips]}>
-                {selected.portion && (
-                  <Pressable style={styles.chip} onPress={() => setGrams(String(selected.portion))}>
-                    <Text style={styles.chipText}>
-                      {selected.portionLabel ?? 'Portion'} ({selected.portion} {asDrink ? 'ml' : 'g'})
+              {byCount ? (
+                <View style={{ alignItems: 'center', marginBottom: 16 }}>
+                  <View style={[styles.row, { gap: 24 }]}>
+                    <Pressable
+                      onPress={() => setCount((c) => Math.max(1, c - 1))}
+                      disabled={count <= 1}
+                      accessibilityRole="button"
+                      accessibilityLabel="Weniger"
+                      style={({ pressed }) => [stepBtn, { opacity: count <= 1 ? 0.35 : pressed ? 0.6 : 1 }]}
+                    >
+                      <Ionicons name="remove" size={30} color={colors.primary} />
+                    </Pressable>
+                    <Text style={[styles.h1, { fontSize: 44, minWidth: 64, textAlign: 'center' }]} accessibilityLiveRegion="polite">
+                      {count}
                     </Text>
-                  </Pressable>
-                )}
-                {(asDrink ? [150, 200, 250, 330, 500] : [50, 100, 150, 200]).map((v) => (
-                  <Pressable key={v} style={styles.chip} onPress={() => setGrams(String(v))}>
-                    <Text style={styles.chipText}>{v} {asDrink ? 'ml' : 'g'}</Text>
-                  </Pressable>
-                ))}
-              </View>
+                    <Pressable
+                      onPress={() => setCount((c) => Math.min(99, c + 1))}
+                      accessibilityRole="button"
+                      accessibilityLabel="Mehr"
+                      style={({ pressed }) => [stepBtn, { opacity: pressed ? 0.6 : 1 }]}
+                    >
+                      <Ionicons name="add" size={30} color={colors.primary} />
+                    </Pressable>
+                  </View>
+                  <Text style={[styles.text, { fontWeight: '600', marginTop: 8 }]}>
+                    {portionText(selected.portionLabel!, count)}
+                  </Text>
+                  <Text style={styles.muted}>
+                    = {de(g, 0)} {asDrink ? 'ml' : 'g'}
+                  </Text>
+                </View>
+              ) : (
+                <>
+                  <Field label={asDrink ? 'Menge in ml' : 'Menge in g'} keyboardType="decimal-pad" value={grams} onChangeText={setGrams} autoFocus selectTextOnFocus />
+                  <View style={[styles.chips]}>
+                    {(asDrink ? [150, 200, 250, 330, 500] : [50, 100, 150, 200]).map((v) => (
+                      <Pressable key={v} style={styles.chip} onPress={() => setGrams(String(v))}>
+                        <Text style={styles.chipText}>{v} {asDrink ? 'ml' : 'g'}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </>
+              )}
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={styles.h1}>{Math.round(selected.kcal * factor)} kcal</Text>
                 <Text style={styles.muted}>
