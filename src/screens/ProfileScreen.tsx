@@ -1,9 +1,11 @@
 import { useTheme } from '../theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Image, Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
+import { APP } from '../content/about';
+import appJson from '../../app.json';
 import { PrivacyScreen } from './PrivacyScreen';
 import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
@@ -169,7 +171,18 @@ export function ProfileScreen({
       {!isMenu && (
         <>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <Text style={[styles.h1, { marginBottom: 2 }]}>Start</Text>
+        <View style={[styles.row, { gap: 12, flex: 1 }]}>
+          <Image
+            source={require('../../assets/icon.png')}
+            style={{ width: 48, height: 48, borderRadius: 12 }}
+            accessibilityIgnoresInvertColors
+            accessible={false}
+          />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.h1, { marginBottom: 0 }]} accessibilityRole="header">{APP.name}</Text>
+            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: fs(14) }}>{APP.tagline}</Text>
+          </View>
+        </View>
         {onOpenMenu && (
           <Pressable
             onPress={onOpenMenu}
@@ -192,7 +205,7 @@ export function ProfileScreen({
           </Pressable>
         )}
       </View>
-      <Text style={[styles.muted, { marginBottom: 4 }]}>{dayTitle(new Date()).subtitle}</Text>
+      <Text style={[styles.muted, { marginTop: 10, marginBottom: 4 }]}>{dayTitle(new Date()).subtitle}</Text>
 
       {top && (
         <>
@@ -645,9 +658,19 @@ export function ProfileScreen({
         </SafeAreaView>
       </Modal>
 
-      <Text style={[styles.muted, { textAlign: 'center', marginTop: 12 }]}>
-        Alle Daten bleiben nur auf diesem Gerät gespeichert.
-      </Text>
+      <View style={{ alignItems: 'center', marginTop: 24, gap: 6 }}>
+        <Image
+          source={require('../../assets/icon.png')}
+          style={{ width: 56, height: 56, borderRadius: 14 }}
+          accessibilityIgnoresInvertColors
+          accessible={false}
+        />
+        <Text style={[styles.text, { fontWeight: '700' }]}>
+          {APP.name} · {APP.tagline}
+        </Text>
+        <Text style={styles.muted}>Version {appJson.expo.version}</Text>
+        <Text style={[styles.muted, { textAlign: 'center' }]}>Alle Daten bleiben nur auf diesem Gerät gespeichert.</Text>
+      </View>
         </>
       )}
     </ScrollView>
