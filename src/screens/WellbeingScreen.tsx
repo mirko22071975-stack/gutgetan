@@ -42,7 +42,7 @@ export function WellbeingScreen({
   setPlans: (fn: (p: Plan[]) => Plan[]) => void;
   footer?: React.ReactNode;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const scale = useScale();
   const symptoms = log.symptoms ?? [];
   const [showTreasure, setShowTreasure] = useState(false);
@@ -129,7 +129,7 @@ export function WellbeingScreen({
             accessibilityState={{ expanded: showAll }}
             style={({ pressed }) => [styles.row, { gap: 8, justifyContent: 'center', paddingVertical: 12, opacity: pressed ? 0.6 : 1 }]}
           >
-            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: 15 }}>
+            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: fs(15) }}>
               {showAll ? 'Weitere Angaben ausblenden' : 'Weitere Angaben (optional)'}
             </Text>
             <Ionicons name={showAll ? 'chevron-up' : 'chevron-down'} size={18} color={colors.primary} />

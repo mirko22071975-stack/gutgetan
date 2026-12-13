@@ -31,7 +31,7 @@ export function WaterCard({
   const total = ml + fromDrinks;
   const share = goal > 0 ? Math.min(1, total / goal) : 0;
   const reached = goal > 0 && total >= goal;
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
 
   // Bewegungen reduzieren, wenn das am Handy so eingestellt ist
   const [calm, setCalm] = useState(false);
@@ -165,7 +165,7 @@ export function WaterCard({
                 />
               </Animated.View>
               <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 13, fontWeight: '800', color: share > 0.45 ? '#FFFFFF' : colors.water }}>
+                <Text style={{ fontSize: fs(13), fontWeight: '800', color: share > 0.45 ? '#FFFFFF' : colors.water }}>
                   {Math.round(share * 100)} %
                 </Text>
               </View>
@@ -195,7 +195,7 @@ export function WaterCard({
               })}
             >
               <MaterialCommunityIcons name={s.icon} size={s.size} color={colors.water} />
-              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.water }}>{s.ml} ml</Text>
+              <Text style={{ fontSize: fs(15), fontWeight: '700', color: colors.water }}>{s.ml} ml</Text>
             </Pressable>
           ))}
           <Pressable
@@ -205,7 +205,7 @@ export function WaterCard({
             accessibilityLabel="250 Milliliter abziehen"
             style={{ paddingVertical: 4, paddingHorizontal: 2, opacity: ml === 0 ? 0.4 : 1 }}
           >
-            <Text style={{ fontSize: 13, color: colors.muted }}>− 250 ml korrigieren</Text>
+            <Text style={{ fontSize: fs(13), color: colors.muted }}>− 250 ml korrigieren</Text>
           </Pressable>
         </View>
       </View>

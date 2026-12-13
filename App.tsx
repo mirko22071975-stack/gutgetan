@@ -10,7 +10,9 @@ import { TodayTop } from './src/components/TodayTop';
 import { TodayScreen } from './src/screens/TodayScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { WellbeingScreen } from './src/screens/WellbeingScreen';
+import { BackupData } from './src/backup';
 import { notify } from './src/dialog';
+import { buildReport } from './src/report';
 import { health } from './src/health';
 import { useHealthSync } from './src/health/useHealthSync';
 import { daysBetween } from './src/insights';
@@ -39,14 +41,18 @@ export default function App() {
 function Root() {
   const data = useAppData();
   return (
-    <ThemeProvider mode={data.profile.themeMode ?? 'system'}>
+    <ThemeProvider
+      mode={data.profile.themeMode ?? 'system'}
+      fontScale={data.profile.fontScale ?? 1}
+      quiet={!!data.profile.quiet}
+    >
       <Main data={data} />
     </ThemeProvider>
   );
 }
 
 function Main({ data }: { data: ReturnType<typeof useAppData> }) {
-  const { colors, dark } = useTheme();
+  const { colors, dark, fs } = useTheme();
   const [tab, setTab] = useState<Tab>('profil');
   const [day, setDay] = useState(() => new Date());
   const goal = dailyGoal(data.profile);
@@ -125,6 +131,21 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     onHealthConnect: connectHealth,
     onHealthClear: () =>
       setLogs((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, health: undefined }]))),
+    getBackup: (): BackupData => ({
+      diary: data.diary,
+      profile: data.profile,
+      customFoods: data.customFoods,
+      logs: data.logs,
+      favorites: data.favorites,
+    }),
+    onRestore: (d: BackupData) => {
+      data.setDiary(() => d.diary);
+      data.setProfile(() => ({ ...d.profile, welcomeSeen: true }));
+      data.setCustomFoods(() => d.customFoods);
+      data.setLogs(() => d.logs);
+      data.setFavorites(() => d.favorites);
+    },
+    getReport: () => buildReport(data.diary, data.logs, 7),
   };
 
   return (
@@ -207,7 +228,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           <Modal visible={menuOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setMenuOpen(false)}>
             <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12 }}>
-                <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>Menü</Text>
+                <Text style={{ fontSize: fs(24), fontWeight: '800', color: colors.text }}>Menü</Text>
                 <Pressable onPress={() => setMenuOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Menü schließen">
                   <Ionicons name="close" size={28} color={colors.text} />
                 </Pressable>
@@ -242,7 +263,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               >
                 <Ionicons name={active ? t.iconActive : t.icon} size={22} color={active ? colors.primary : colors.muted} />
               </View>
-              <Text style={{ fontSize: 11.5, letterSpacing: 0.2, color: active ? colors.primary : colors.muted, fontWeight: active ? '700' : '500' }}>
+              <Text style={{ fontSize: fs(11.5), letterSpacing: 0.2, color: active ? colors.primary : colors.muted, fontWeight: active ? '700' : '500' }}>
                 {t.label}
               </Text>
             </Pressable>
@@ -256,7 +277,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
 
 /** „Weiter“-Knopf am Seitenende: führt in der Reihenfolge der Tab-Leiste zur nächsten Seite. */
 function NextButton({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const i = TABS.findIndex((t) => t.key === tab);
   const last = i === TABS.length - 1;
   const target = last ? TABS[0] : TABS[i + 1];

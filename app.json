@@ -70,7 +70,8 @@
           "color": "#24476A",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "baseUrl": "/kalorien-app-"

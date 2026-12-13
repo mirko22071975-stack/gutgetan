@@ -10,7 +10,7 @@ const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'A
 
 /** Alle „Was hat mir gutgetan?“-Einträge als Ressourcen-Sammlung. */
 export function TreasureScreen({ logs, onClose }: { logs: Logs; onClose: () => void }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const list = treasures(logs);
   let lastMonth = '';
   return (
@@ -43,10 +43,10 @@ export function TreasureScreen({ logs, onClose }: { logs: Logs; onClose: () => v
               {header ? <Text style={styles.section}>{header}</Text> : null}
               <View style={[styles.card, { flexDirection: 'row', gap: 12, padding: 14, marginBottom: 8 }]}>
                 <View style={{ alignItems: 'center', width: 36 }}>
-                  <Text style={[styles.muted, { fontSize: 12 }]}>{WD[t.date.getDay()]}</Text>
-                  <Text style={[styles.text, { fontWeight: '700', fontSize: 18 }]}>{t.date.getDate()}.</Text>
+                  <Text style={[styles.muted, { fontSize: fs(12) }]}>{WD[t.date.getDay()]}</Text>
+                  <Text style={[styles.text, { fontWeight: '700', fontSize: fs(18) }]}>{t.date.getDate()}.</Text>
                 </View>
-                <Text style={[styles.text, { flex: 1, lineHeight: 21 }]}>{t.text}</Text>
+                <Text style={[styles.text, { flex: 1, lineHeight: fs(21) }]}>{t.text}</Text>
                 <Ionicons name="leaf" size={16} color={colors.gold} />
               </View>
             </View>

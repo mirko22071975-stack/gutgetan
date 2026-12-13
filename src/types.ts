@@ -101,6 +101,10 @@ export interface Profile {
   lastOpen?: string;
   /** Wochenrückblick dieser Woche schon geschlossen (Montag als YYYY-MM-DD) */
   weekReviewSeen?: string;
+  /** Schriftgröße: 1 normal, 1.15 groß, 1.3 sehr groß */
+  fontScale?: 1 | 1.15 | 1.3;
+  /** Ruhiger Modus: keine Kalorienzahlen und -ziele anzeigen */
+  quiet?: boolean;
 }
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD

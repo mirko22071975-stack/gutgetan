@@ -5,7 +5,7 @@ import { addDays, dateKey, dayTitle } from '../calc';
 import { useTheme } from '../theme';
 
 export function DayHeader({ day, setDay }: { day: Date; setDay: (d: Date) => void }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const isToday = dateKey(day) === dateKey(new Date());
   const { title, subtitle } = dayTitle(day);
   return (
@@ -20,9 +20,9 @@ export function DayHeader({ day, setDay }: { day: Date; setDay: (d: Date) => voi
         style={{ alignItems: 'center', flex: 1 }}
       >
         <Text style={styles.h1}>{title}</Text>
-        <Text style={[styles.muted, { fontSize: 14, marginTop: 2 }]}>{subtitle}</Text>
+        <Text style={[styles.muted, { fontSize: fs(14), marginTop: 2 }]}>{subtitle}</Text>
         {!isToday && (
-          <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600', marginTop: 4 }}>Zurück zu heute</Text>
+          <Text style={{ color: colors.primary, fontSize: fs(13), fontWeight: '600', marginTop: 4 }}>Zurück zu heute</Text>
         )}
       </Pressable>
       <Pressable

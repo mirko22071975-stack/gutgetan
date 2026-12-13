@@ -13,7 +13,7 @@ export function formatSleep(min?: number) {
 }
 
 function Tile({ icon, label, value, sub }: { icon: any; label: string; value: string; sub?: string }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   return (
     <View
       style={{
@@ -26,10 +26,10 @@ function Tile({ icon, label, value, sub }: { icon: any; label: string; value: st
     >
       <View style={[styles.row, { gap: 6, marginBottom: 4 }]}>
         <Ionicons name={icon} size={16} color={colors.primary} />
-        <Text style={[styles.muted, { fontSize: 13 }]}>{label}</Text>
+        <Text style={[styles.muted, { fontSize: fs(13) }]}>{label}</Text>
       </View>
-      <Text style={[styles.text, { fontSize: 20, fontWeight: '700' }]}>{value}</Text>
-      {sub ? <Text style={[styles.muted, { fontSize: 12 }]}>{sub}</Text> : null}
+      <Text style={[styles.text, { fontSize: fs(20), fontWeight: '700' }]}>{value}</Text>
+      {sub ? <Text style={[styles.muted, { fontSize: fs(12) }]}>{sub}</Text> : null}
     </View>
   );
 }
@@ -47,7 +47,7 @@ export function HealthCard({
   onConnect: () => void;
   onRefresh: () => void;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
 
   if (!health) {
     return (

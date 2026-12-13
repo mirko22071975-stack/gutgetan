@@ -87,7 +87,7 @@ export function TodayScreen({
   setFavorites: (fn: (f: QuickItem[]) => QuickItem[]) => void;
   footer?: React.ReactNode;
 }) {
-  const { colors, styles, dark } = useTheme();
+  const { colors, styles, dark, fs, quiet } = useTheme();
   const isToday = dateKey(day) === dateKey(new Date());
   const nowMeal = mealForNow();
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
@@ -140,6 +140,7 @@ export function TodayScreen({
         />
 
         <Section title="Überblick" />
+        {!quiet && (
         <Card title="Kalorien" icon="pie-chart">
           <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 10 }]}>
             <View>
@@ -164,6 +165,7 @@ export function TodayScreen({
             <Macro label="Fett" grams={total.fat} pct={share(total.fat * 9)} color={colors.fat} />
           </View>
         </Card>
+        )}
 
         <WaterCard ml={log.water ?? 0} fromDrinks={drinkMl(entries)} goal={waterGoal} onChange={(water) => updateLog({ water })} />
 
@@ -190,7 +192,7 @@ export function TodayScreen({
                 <Pressable
                   onPress={list.length ? () => toggleOpen(m.key) : () => setModalMeal(m.key)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${m.label}, ${kcal} kcal, ${preview}${list.length ? (isOpen ? '. Einträge ausblenden' : '. Einträge anzeigen') : ''}`}
+                  accessibilityLabel={`${m.label}${quiet ? '' : `, ${kcal} kcal`}, ${preview}${list.length ? (isOpen ? '. Einträge ausblenden' : '. Einträge anzeigen') : ''}`}
                   accessibilityState={list.length ? { expanded: isOpen } : undefined}
                   style={({ pressed }) => [styles.row, { flex: 1, gap: 12, opacity: pressed ? 0.7 : 1 }]}
                 >
@@ -202,17 +204,17 @@ export function TodayScreen({
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <View style={[styles.row, { justifyContent: 'space-between', gap: 8 }]}>
                       <View style={[styles.row, { gap: 6, flexShrink: 1 }]}>
-                        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }} numberOfLines={1}>
+                        <Text style={{ fontSize: fs(17), fontWeight: '700', color: colors.text }} numberOfLines={1}>
                           {m.label}
                         </Text>
                         {isNow && (
                           <View style={{ backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
-                            <Text style={{ fontSize: 10, fontWeight: '800', color: colors.onPrimary, letterSpacing: 0.5 }}>JETZT</Text>
+                            <Text style={{ fontSize: fs(10), fontWeight: '800', color: colors.onPrimary, letterSpacing: 0.5 }}>JETZT</Text>
                           </View>
                         )}
                       </View>
                       <View style={[styles.row, { gap: 4 }]}>
-                        <Text style={{ fontSize: 15, color: kcal ? colors.text : colors.muted }}>{kcal} kcal</Text>
+                        {!quiet && <Text style={{ fontSize: fs(15), color: kcal ? colors.text : colors.muted }}>{kcal} kcal</Text>}
                         {list.length > 0 && (
                           <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
                         )}
@@ -221,9 +223,9 @@ export function TodayScreen({
                     <Text style={[styles.muted, { marginTop: 1 }]} numberOfLines={1}>
                       {preview}
                     </Text>
-                    <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 7, overflow: 'hidden' }}>
+                    {!quiet && <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 7, overflow: 'hidden' }}>
                       <View style={{ height: 4, borderRadius: 2, width: `${Math.min(100, goal > 0 ? (kcal / goal) * 100 : 0)}%`, backgroundColor: c }} />
-                    </View>
+                    </View>}
                   </View>
                 </Pressable>
                 <Pressable
@@ -262,7 +264,7 @@ export function TodayScreen({
                     >
                       <View style={[styles.row, { justifyContent: 'space-between', gap: 10 }]}>
                         <Text style={[styles.text, { flex: 1 }]}>{e.name}</Text>
-                        <Text style={styles.text}>{e.kcal} kcal</Text>
+                        {!quiet && <Text style={styles.text}>{e.kcal} kcal</Text>}
                         <Pressable
                           onPress={() => toggleFavorite(toQuick(e))}
                           hitSlop={10}
@@ -312,7 +314,7 @@ export function TodayScreen({
 }
 
 function Macro({ label, grams, pct, color }: { label: string; grams: number; pct: number; color: string }) {
-  const { styles } = useTheme();
+  const { styles, fs } = useTheme();
   return (
     <View style={{ alignItems: 'center', flex: 1 }}>
       <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color, marginBottom: 4 }} />

@@ -8,7 +8,7 @@ type MciName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 /** Gedämpfte Skala von „schwer“ (1) bis „gut“ (5). */
 export function useScale() {
-  const { dark } = useTheme();
+  const { dark, fs } = useTheme();
   return dark
     ? ['#E58C8A', '#E3A27F', '#E8C062', '#A9CF8E', '#86CDB0']
     : ['#C2514E', '#C0673F', '#B8860B', '#5E9A3A', '#2E8B6A'];
@@ -31,7 +31,7 @@ export function IconScale({
   labels: readonly string[];
   label: string;
 }) {
-  const { colors } = useTheme();
+  const { colors, fs } = useTheme();
   const scale = useScale();
   return (
     <View style={{ flexDirection: 'row', gap: 6, marginBottom: 6 }} accessibilityRole="radiogroup" accessibilityLabel={label}>
@@ -60,7 +60,7 @@ export function IconScale({
             <MaterialCommunityIcons name={icon} size={28} color={active ? c : colors.muted} />
             <Text
               numberOfLines={2}
-              style={{ marginTop: 4, fontSize: 11, lineHeight: 13, textAlign: 'center', fontWeight: active ? '700' : '500', color: active ? colors.text : colors.muted }}
+              style={{ marginTop: 4, fontSize: fs(11), lineHeight: fs(13), textAlign: 'center', fontWeight: active ? '700' : '500', color: active ? colors.text : colors.muted }}
             >
               {labels[i]}
             </Text>
@@ -94,7 +94,7 @@ export function EnergyMeter({
   compact?: boolean;
 }) {
   const H = compact ? 48 : 74;
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const scale = useScale();
   const colorFor = (e: number) => scale[Math.min(4, Math.floor(e / 2.2))];
   const c = value !== undefined ? colorFor(value) : colors.muted;
@@ -104,7 +104,7 @@ export function EnergyMeter({
         <Text style={{ fontSize: compact ? 26 : 34, fontWeight: '800', color: value !== undefined ? c : colors.border }}>
           {value ?? '–'}
         </Text>
-        <Text style={[styles.muted, { fontSize: 15 }]}>/ 10</Text>
+        <Text style={[styles.muted, { fontSize: fs(15) }]}>/ 10</Text>
         <Text style={[styles.text, { marginLeft: 6, fontWeight: '600', color: value !== undefined ? colors.text : colors.muted }]}>
           {value !== undefined ? ENERGY_WORD(value) : 'Tippe auf einen Balken'}
         </Text>
@@ -135,7 +135,7 @@ export function EnergyMeter({
       </View>
       <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
         {Array.from({ length: 11 }, (_, i) => (
-          <Text key={i} style={{ flex: 1, textAlign: 'center', fontSize: 11, color: value === i ? colors.text : colors.muted, fontWeight: value === i ? '800' : '500' }}>
+          <Text key={i} style={{ flex: 1, textAlign: 'center', fontSize: fs(11), color: value === i ? colors.text : colors.muted, fontWeight: value === i ? '800' : '500' }}>
             {i}
           </Text>
         ))}
@@ -160,7 +160,7 @@ export function LevelRow<T extends number>({
   onChange: (v: T | undefined) => void;
   labels: readonly string[];
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const scale = useScale();
   const tone = [scale[4], scale[2], scale[0]];
   return (
@@ -193,7 +193,7 @@ export function LevelRow<T extends number>({
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={{ fontSize: 14, fontWeight: active ? '800' : '600', color: active ? colors.text : colors.muted }}>{l}</Text>
+              <Text style={{ fontSize: fs(14), fontWeight: active ? '800' : '600', color: active ? colors.text : colors.muted }}>{l}</Text>
             </Pressable>
           );
         })}
@@ -214,7 +214,7 @@ export function YesNo({
   yes: string;
   no: string;
 }) {
-  const { colors } = useTheme();
+  const { colors, fs } = useTheme();
   const scale = useScale();
   const btn = (v: boolean, text: string, icon: React.ComponentProps<typeof Ionicons>['name'], c: string) => {
     const active = value === v;
@@ -238,7 +238,7 @@ export function YesNo({
         })}
       >
         <Ionicons name={icon} size={20} color={active ? c : colors.muted} />
-        <Text style={{ fontSize: 15, fontWeight: active ? '800' : '600', color: active ? colors.text : colors.muted }}>{text}</Text>
+        <Text style={{ fontSize: fs(15), fontWeight: active ? '800' : '600', color: active ? colors.text : colors.muted }}>{text}</Text>
       </Pressable>
     );
   };

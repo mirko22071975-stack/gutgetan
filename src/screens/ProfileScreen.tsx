@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
+import { PrivacyScreen } from './PrivacyScreen';
+import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete, notify } from '../dialog';
@@ -35,6 +37,9 @@ export function ProfileScreen({
   top,
   part = 'start',
   onOpenMenu,
+  getBackup,
+  onRestore,
+  getReport,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
@@ -46,15 +51,80 @@ export function ProfileScreen({
   /** 'start': Startseite mit Zielen · 'menu': Einstellungen und Infos im Menü */
   part?: 'start' | 'menu';
   onOpenMenu?: () => void;
+  getBackup?: () => BackupData;
+  onRestore?: (d: BackupData) => void;
+  getReport?: () => string;
 }) {
   const isMenu = part === 'menu';
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs, quiet } = useTheme();
   const [age, setAge] = useState(profile.age?.toString() ?? '');
   const [height, setHeight] = useState(profile.heightCm?.toString() ?? '');
   const [weight, setWeight] = useState(profile.weightKg?.toString() ?? '');
   const [manual, setManual] = useState(profile.manualGoal?.toString() ?? '');
   const [water, setWater] = useState(profile.waterGoal?.toString() ?? '');
   const [showAbout, setShowAbout] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+
+  const shareReport = async () => {
+    if (!getReport) return;
+    try {
+      const r = await shareText(getReport(), 'gutgetan-wochenbericht.txt');
+      if (r === 'copied') notify('Kopiert', 'Der Wochenbericht ist in der Zwischenablage – du kannst ihn z. B. in eine Mail einfügen.');
+      if (r === 'downloaded') notify('Gespeichert', 'Der Wochenbericht wurde als Textdatei heruntergeladen.');
+    } catch {
+      notify('Teilen nicht möglich', 'Der Bericht konnte nicht geteilt werden.');
+    }
+  };
+
+  const makeBackup = async () => {
+    if (!getBackup) return;
+    try {
+      const ok = await exportBackup(buildBackup(getBackup()));
+      if (!ok) notify('Teilen nicht möglich', 'Auf diesem Gerät kann die Sicherungsdatei nicht geteilt werden.');
+    } catch {
+      notify('Sicherung fehlgeschlagen', 'Die Sicherungsdatei konnte nicht erstellt werden.');
+    }
+  };
+
+  const restoreBackup = async () => {
+    if (!onRestore) return;
+    try {
+      const text = await pickBackupText();
+      if (text === null) return;
+      const { data, exportedAt } = parseBackup(text);
+      const days = Object.keys(data.logs).length + Object.keys(data.diary).length;
+      const when = exportedAt ? new Date(exportedAt).toLocaleDateString('de-DE') : 'unbekannt';
+      confirmDelete(
+        'Sicherung einlesen?',
+        `Sicherung vom ${when}. Alle aktuellen Einträge und Einstellungen auf diesem Gerät werden dadurch ersetzt.`,
+        () => {
+          onRestore(data);
+          notify('Fertig', days ? 'Deine Daten wurden wiederhergestellt.' : 'Die Sicherung wurde eingelesen (sie enthielt keine Tageseinträge).');
+        },
+        'Ersetzen',
+      );
+    } catch (e) {
+      notify('Einlesen nicht möglich', e instanceof Error ? e.message : 'Die Datei konnte nicht gelesen werden.');
+    }
+  };
+
+  const menuRow = (icon: React.ComponentProps<typeof Ionicons>['name'], title: string, sub: string, onPress: () => void) => (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={({ pressed }) => [styles.card, styles.row, { gap: 12, opacity: pressed ? 0.7 : 1 }]}
+    >
+      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={22} color={colors.primary} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.text, { fontWeight: '700' }]}>{title}</Text>
+        <Text style={styles.muted}>{sub}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+    </Pressable>
+  );
   const reminder: DrinkReminder = { ...DEFAULT_REMINDER, ...profile.drinkReminder };
   const slots = reminderSlots(reminder);
   const evening: EveningReminder = { ...DEFAULT_EVENING, ...profile.eveningReminder };
@@ -151,7 +221,7 @@ export function ProfileScreen({
           <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.accentSoft, marginBottom: 12 }}>
             <View style={[styles.row, { alignItems: 'baseline', gap: 8 }]}>
               <Text style={[styles.muted, { fontWeight: '700' }]}>BMI</Text>
-              <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>{de(bmi, 1)}</Text>
+              <Text style={{ fontSize: fs(24), fontWeight: '800', color: colors.text }}>{de(bmi, 1)}</Text>
               {bmiInfo && <Text style={[styles.text, { flex: 1 }]}>{bmiInfo.label}</Text>}
             </View>
             {/* Skala 15–40 mit den WHO-Grenzen 18,5 · 25 · 30 – bewusst ohne Ampelfarben */}
@@ -181,7 +251,7 @@ export function ProfileScreen({
                 }}
               />
             </View>
-            <Text style={[styles.muted, { lineHeight: 18 }]}>
+            <Text style={[styles.muted, { lineHeight: fs(18) }]}>
               {(profile.age ?? 30) < 18
                 ? 'Für Kinder und Jugendliche gilt der BMI so nicht – dort werden Alters-Perzentilen verwendet.'
                 : 'Der BMI ist nur ein grober Richtwert: Er unterscheidet nicht zwischen Muskeln und Fett und sagt nichts über die Gesundheit eines einzelnen Menschen. Bei älteren Menschen und chronischen Erkrankungen bitte fachlich einordnen.'}
@@ -195,6 +265,8 @@ export function ProfileScreen({
           onChange={(activity) => update({ activity })}
         />
         {activityHint && <Text style={[styles.muted, { marginTop: -4, marginBottom: 12 }]}>{activityHint}</Text>}
+        {!quiet && (
+          <>
         <Text style={styles.label}>Ziel</Text>
         <Chips<GoalMode>
           options={[
@@ -205,8 +277,12 @@ export function ProfileScreen({
           value={profile.goalMode}
           onChange={(goalMode) => update({ goalMode })}
         />
+          </>
+        )}
       </Card>
 
+      {!quiet && (
+        <>
       <Card title="Dein Tagesziel" icon="flag" accent="gold">
         <Text style={styles.h2}>{dailyGoal(profile)} kcal</Text>
         {b !== undefined && t !== undefined ? (
@@ -240,6 +316,8 @@ export function ProfileScreen({
           }}
         />
       </Card>
+        </>
+      )}
 
       <Card title="Trinkziel" icon="water">
         <Text style={[styles.muted, { marginBottom: 10 }]}>
@@ -281,6 +359,42 @@ export function ProfileScreen({
         </Text>
       </Card>
 
+      <Card title="Schriftgröße" icon="text">
+        <Chips<1 | 1.15 | 1.3>
+          options={[
+            { value: 1, label: 'Normal' },
+            { value: 1.15, label: 'Groß' },
+            { value: 1.3, label: 'Sehr groß' },
+          ]}
+          value={profile.fontScale ?? 1}
+          onChange={(fontScale) => update({ fontScale })}
+        />
+        <Text style={[styles.muted, { marginTop: -4 }]}>
+          Größere Schrift kann bei Brain Fog und müden Augen entlasten. Zusätzlich gilt die Textgröße deines Handys.
+        </Text>
+      </Card>
+
+      <Card
+        title="Ruhiger Modus"
+        icon="leaf"
+        right={
+          <Switch
+            value={!!profile.quiet}
+            onValueChange={(quiet) => update({ quiet })}
+            trackColor={{ false: colors.border, true: colors.primary }}
+            thumbColor={Platform.OS !== 'ios' ? (profile.quiet ? colors.onPrimary : colors.card) : undefined}
+            ios_backgroundColor={colors.border}
+            accessibilityLabel="Ruhiger Modus"
+          />
+        }
+      >
+        <Text style={styles.muted}>
+          {profile.quiet
+            ? 'Kalorienzahlen und Kalorienziele sind ausgeblendet. Mahlzeiten, Trinken, Befinden und Pacing bleiben wie gewohnt.'
+            : 'Blendet Kalorienzahlen und Kalorienziele aus – für alle, die vor allem Befinden, Energie und Pacing festhalten möchten oder sich von Zahlen unter Druck gesetzt fühlen.'}
+        </Text>
+      </Card>
+
 
       <Card
         title="Gesundheitsdaten"
@@ -318,7 +432,7 @@ export function ProfileScreen({
           <Text style={styles.muted}>{healthUnavailableReason}</Text>
         ) : (
           <>
-            <Text style={[styles.muted, { marginTop: 10, lineHeight: 19 }]}>
+            <Text style={[styles.muted, { marginTop: 10, lineHeight: fs(19) }]}>
               Freiwillig und nur lesend: Schritte, Puls, Ruhepuls und Schlafdauer der letzten 14 Tage. Die Daten bleiben
               auf diesem Gerät. Welche Werte erlaubt sind, entscheidest du bei der Abfrage des Handys.
             </Text>
@@ -333,7 +447,7 @@ export function ProfileScreen({
               }}
             >
               <Ionicons name="information-circle-outline" size={18} color={colors.primary} style={{ marginTop: 1 }} />
-              <Text style={[styles.muted, { flex: 1, lineHeight: 19 }]}>
+              <Text style={[styles.muted, { flex: 1, lineHeight: fs(19) }]}>
                 Ausschalten stoppt das Lesen in Gutgetan. Die Freigabe im Handy entziehst du zusätzlich hier:{'\n'}
                 {Platform.OS === 'ios'
                   ? 'Einstellungen › Apps › Health › Datenzugriff & Geräte › Gutgetan (je nach iOS-Version leicht anders benannt).'
@@ -473,6 +587,26 @@ export function ProfileScreen({
         )}
       </Card>
 
+      <Section title="Meine Daten" />
+      {getReport && menuRow('share-outline', 'Wochenbericht teilen', 'Die letzten 7 Tage als Text – z. B. für das Arztgespräch', shareReport)}
+      {getBackup && menuRow('download-outline', 'Sicherung erstellen', 'Alle Daten als Datei speichern oder auf ein neues Handy übertragen', makeBackup)}
+      {onRestore && menuRow('push-outline', 'Sicherung einlesen', 'Daten aus einer Gutgetan-Sicherungsdatei wiederherstellen', restoreBackup)}
+      <Text style={[styles.muted, { marginBottom: 12, lineHeight: fs(19) }]}>
+        Die Sicherungsdatei enthält Gesundheitsdaten. Bewahre sie gut auf und gib sie nur an Menschen oder Dienste
+        weiter, denen du vertraust.
+      </Text>
+      <Button
+        title="Alle Mahlzeiten-Einträge löschen"
+        variant="secondary"
+        onPress={() =>
+          confirmDelete(
+            'Wirklich alles löschen?',
+            'Alle erfassten Mahlzeiten werden entfernt. Das lässt sich nicht rückgängig machen.',
+            () => setDiary(() => ({})),
+          )
+        }
+      />
+
       <Section title="Info" />
       <Pressable
         onPress={() => setShowAbout(true)}
@@ -496,7 +630,7 @@ export function ProfileScreen({
       </Modal>
 
       <Card title="Gut zu wissen" icon="information-circle">
-        <Text style={[styles.muted, { lineHeight: 19 }]}>
+        <Text style={[styles.muted, { lineHeight: fs(19) }]}>
           Die App hilft beim Beobachten und Reflektieren – sie ersetzt keine ärztliche oder ernährungstherapeutische
           Beratung. Bei chronischen Erkrankungen (z. B. Long COVID, ME/CFS), in Schwangerschaft und Stillzeit, bei
           Essstörungen oder Untergewicht bitte Zielwerte fachlich abstimmen. Bei Fatigue und PEM schwankt der
@@ -504,18 +638,13 @@ export function ProfileScreen({
         </Text>
       </Card>
 
+      {menuRow('shield-checkmark-outline', 'Datenschutzerklärung', 'Welche Daten die App verarbeitet – und welche nicht', () => setShowPrivacy(true))}
+      <Modal visible={showPrivacy} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowPrivacy(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <PrivacyScreen onClose={() => setShowPrivacy(false)} />
+        </SafeAreaView>
+      </Modal>
 
-      <Button
-        title="Alle Mahlzeiten-Einträge löschen"
-        variant="secondary"
-        onPress={() =>
-          confirmDelete(
-            'Wirklich alles löschen?',
-            'Alle erfassten Mahlzeiten werden entfernt. Das lässt sich nicht rückgängig machen.',
-            () => setDiary(() => ({})),
-          )
-        }
-      />
       <Text style={[styles.muted, { textAlign: 'center', marginTop: 12 }]}>
         Alle Daten bleiben nur auf diesem Gerät gespeichert.
       </Text>

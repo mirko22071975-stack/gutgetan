@@ -34,7 +34,7 @@ export function PlansCard({
   log: DayLog;
   updateLog: (patch: Partial<DayLog>) => void;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const [text, setText] = useState('');
   const done = log.plansDone ?? [];
   const start = weekStart(day);
@@ -133,7 +133,7 @@ export function PlansCard({
           <View style={[styles.chips, { marginBottom: 0 }]}>
             {SUGGESTIONS.filter((s) => !plans.some((p) => p.text === s)).map((s) => (
               <Pressable key={s} onPress={() => add(s)} style={[styles.chip, { paddingVertical: 6 }]}>
-                <Text style={[styles.chipText, { fontSize: 13 }]}>+ {s}</Text>
+                <Text style={[styles.chipText, { fontSize: fs(13) }]}>+ {s}</Text>
               </Pressable>
             ))}
           </View>

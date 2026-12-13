@@ -20,7 +20,7 @@ export function BarcodeScanner({
   onFound: (f: Food) => void;
   onNotFound: (code: string) => void;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +65,7 @@ export function BarcodeScanner({
         <View style={[styles.row, { justifyContent: 'space-between', padding: 16 }]}>
           <Text style={[styles.h2, { color: '#fff' }]}>Barcode scannen</Text>
           <Pressable onPress={onClose} hitSlop={12}>
-            <Text style={{ color: '#fff', fontSize: 16 }}>Schließen</Text>
+            <Text style={{ color: '#fff', fontSize: fs(16) }}>Schließen</Text>
           </Pressable>
         </View>
 

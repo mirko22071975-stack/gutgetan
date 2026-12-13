@@ -50,7 +50,7 @@ export function AddFoodModal({
   favorites?: QuickItem[];
   onToggleFavorite?: (q: QuickItem) => void;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs, quiet } = useTheme();
   const [mode, setMode] = useState<Mode>('search');
   const [meal, setMeal] = useState<Meal>(initialMeal);
   const [query, setQuery] = useState('');
@@ -143,7 +143,7 @@ export function AddFoodModal({
             </Text>
             <Text style={styles.muted}>
               {q.amountLabel ? `${q.amountLabel} · ` : ''}
-              {q.grams} {q.drinkMl != null ? 'ml' : 'g'} · {q.kcal} kcal
+              {q.grams} {q.drinkMl != null ? 'ml' : 'g'}{quiet ? '' : ` · ${q.kcal} kcal`}
             </Text>
           </View>
           <View
@@ -340,14 +340,14 @@ export function AddFoodModal({
           <View style={[styles.row, { padding: 16, justifyContent: 'space-between' }]}>
             {mode !== 'search' ? (
               <Pressable onPress={() => setMode('search')} hitSlop={12}>
-                <Text style={{ color: colors.primary, fontSize: 16 }}>‹ Zurück</Text>
+                <Text style={{ color: colors.primary, fontSize: fs(16) }}>‹ Zurück</Text>
               </Pressable>
             ) : (
               <View style={{ width: 60 }} />
             )}
             <Text style={styles.h2}>{title}</Text>
             <Pressable onPress={onClose} hitSlop={12}>
-              <Text style={{ color: colors.primary, fontSize: 16 }}>Schließen</Text>
+              <Text style={{ color: colors.primary, fontSize: fs(16) }}>Schließen</Text>
             </Pressable>
           </View>
 
@@ -382,7 +382,7 @@ export function AddFoodModal({
                           size={18}
                           color={active ? colors.onPrimary : colors.text}
                         />
-                        <Text style={{ fontSize: 16, fontWeight: '700', color: active ? colors.onPrimary : colors.text }}>
+                        <Text style={{ fontSize: fs(16), fontWeight: '700', color: active ? colors.onPrimary : colors.text }}>
                           {t === 'speise' ? 'Speisen' : 'Getränke'}
                         </Text>
                       </View>
@@ -466,12 +466,12 @@ export function AddFoodModal({
                         {item.name}
                         {item.custom ? '  ★' : ''}
                       </Text>
-                      <Text style={styles.muted}>{de(item.kcal, 0)} kcal</Text>
+                      {!quiet && <Text style={styles.muted}>{de(item.kcal, 0)} kcal</Text>}
                     </View>
                     <Text style={styles.muted}>
                       {item.portion
-                        ? `${item.portionLabel ?? 'Portion'} = ${item.portion} ${tab === 'getraenk' ? 'ml' : 'g'} ≈ ${Math.round((item.kcal * item.portion) / 100)} kcal`
-                        : `E ${de(item.protein)} g · KH ${de(item.carbs)} g · F ${de(item.fat)} g`}
+                        ? `${item.portionLabel ?? 'Portion'} = ${item.portion} ${tab === 'getraenk' ? 'ml' : 'g'}${quiet ? '' : ` ≈ ${Math.round((item.kcal * item.portion) / 100)} kcal`}`
+                        : quiet ? '' : `E ${de(item.protein)} g · KH ${de(item.carbs)} g · F ${de(item.fat)} g`}
                     </Text>
                   </Pressable>
                 )}
@@ -518,7 +518,7 @@ export function AddFoodModal({
                       <Text style={[styles.text, off && { textDecorationLine: 'line-through' }]}>{it.entry.name}</Text>
                       <Text style={styles.muted}>
                         {it.entry.amountLabel ? `${it.entry.amountLabel} · ` : ''}
-                        {it.entry.grams} {it.drink ? 'ml' : 'g'} · {it.entry.kcal} kcal
+                        {it.entry.grams} {it.drink ? 'ml' : 'g'}{quiet ? '' : ` · ${it.entry.kcal} kcal`}
                       </Text>
                     </View>
                     <Pressable
@@ -546,7 +546,7 @@ export function AddFoodModal({
               {parsedItems.length > 0 && (
                 <View style={{ marginTop: 18 }}>
                   <Text style={[styles.muted, { marginBottom: 8 }]}>
-                    Zusammen ca. {parsedItems.reduce((a, it) => a + it.entry.kcal, 0)} kcal · Mengen sind Richtwerte und lassen sich
+                    {quiet ? '' : `Zusammen ca. ${parsedItems.reduce((a, it) => a + it.entry.kcal, 0)} kcal · `}Mengen sind Richtwerte und lassen sich
                     im Tagebuch jederzeit löschen.
                   </Text>
                   <Button
@@ -563,7 +563,7 @@ export function AddFoodModal({
               <Text style={[styles.h2, { marginBottom: 4 }]}>{selected.name}</Text>
               <Text style={[styles.muted, { marginBottom: 16 }]}>
                 {selected.brand ? `${selected.brand} · ` : ''}
-                {de(selected.kcal, 0)} kcal pro 100 {asDrink ? 'ml' : 'g'}
+                {quiet ? '' : `${de(selected.kcal, 0)} kcal pro 100 ${asDrink ? 'ml' : 'g'}`}
                 {selected.barcode ? '\nQuelle: Open Food Facts bzw. eigene Angabe – bei Abweichung bitte mit der Packung vergleichen.' : ''}
               </Text>
               {byCount ? (
@@ -578,7 +578,7 @@ export function AddFoodModal({
                     >
                       <Ionicons name="remove" size={30} color={colors.primary} />
                     </Pressable>
-                    <Text style={[styles.h1, { fontSize: 44, minWidth: 64, textAlign: 'center' }]} accessibilityLiveRegion="polite">
+                    <Text style={[styles.h1, { fontSize: fs(44), minWidth: 64, textAlign: 'center' }]} accessibilityLiveRegion="polite">
                       {count}
                     </Text>
                     <Pressable
@@ -611,7 +611,7 @@ export function AddFoodModal({
               )}
               {base && (
                 <View style={{ marginBottom: 8 }}>
-                  <Text style={[styles.h2, { fontSize: 16, marginBottom: 2 }]}>{base.title}</Text>
+                  <Text style={[styles.h2, { fontSize: fs(16), marginBottom: 2 }]}>{base.title}</Text>
                   <Text style={[styles.muted, { marginBottom: 10 }]}>
                     {base.hint}
                   </Text>
@@ -633,7 +633,7 @@ export function AddFoodModal({
                               accessibilityState={{ selected: active }}
                               style={[styles.chip, { paddingVertical: 6 }, active && styles.chipActive]}
                             >
-                              <Text style={[styles.chipText, { fontSize: 13 }, active && { color: colors.onPrimary }]}>
+                              <Text style={[styles.chipText, { fontSize: fs(13) }, active && { color: colors.onPrimary }]}>
                                 {t.label}
                               </Text>
                             </Pressable>
@@ -644,7 +644,7 @@ export function AddFoodModal({
                   ))}
                 </View>
               )}
-              <View style={[styles.card, { alignItems: 'center' }]}>
+              {!quiet && <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={styles.h1}>{Math.round(total.kcal)} kcal</Text>
                 <Text style={styles.muted}>
                   E {de(total.protein)} g · KH {de(total.carbs)} g · F {de(total.fat)} g
@@ -654,7 +654,7 @@ export function AddFoodModal({
                     davon {selected.name} {Math.round(selected.kcal * factor)} kcal · {base?.groups === TOPPING_BASES.muesli.groups ? 'Zutaten' : 'Belag'} {Math.round(top.kcal)} kcal
                   </Text>
                 )}
-              </View>
+              </View>}
               <Button title="Hinzufügen" onPress={confirmAmount} disabled={g <= 0} />
             </ScrollView>
           )}

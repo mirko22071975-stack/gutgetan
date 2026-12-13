@@ -28,7 +28,7 @@ export function HistoryScreen({
   plans: Plan[];
   footer?: React.ReactNode;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors, styles, fs, quiet } = useTheme();
   const [reviewWeek, setReviewWeek] = useState<'diese' | 'letzte'>('diese');
   const days = useMemo(() => {
     const today = new Date();
@@ -157,7 +157,7 @@ export function HistoryScreen({
               <View style={{ height: 16, justifyContent: 'center' }}>
                 {x.pem && <Ionicons name="flash" size={12} color={colors.over} />}
               </View>
-              <Text style={[styles.muted, { fontSize: 10 }]}>{x.d.getDate()}.</Text>
+              <Text style={[styles.muted, { fontSize: fs(10) }]}>{x.d.getDate()}.</Text>
             </View>
           ))}
         </View>
@@ -187,8 +187,8 @@ export function HistoryScreen({
           <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
             {pacing.map((x) => (
               <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
-                <Text style={[styles.muted, { fontSize: 10 }]}>{x.d.getDate()}.</Text>
-                <Text style={{ fontSize: 10, color: colors.over, fontWeight: '600' }}>{x.restingHr ?? ''}</Text>
+                <Text style={[styles.muted, { fontSize: fs(10) }]}>{x.d.getDate()}.</Text>
+                <Text style={{ fontSize: fs(10), color: colors.over, fontWeight: '600' }}>{x.restingHr ?? ''}</Text>
               </View>
             ))}
           </View>
@@ -221,13 +221,14 @@ export function HistoryScreen({
               <View style={{ height: 60, width: '70%', justifyContent: 'flex-end', backgroundColor: colors.waterSoft, borderRadius: 6, overflow: 'hidden' }}>
                 <View style={{ height: `${Math.min(1, x.water / waterGoal) * 100}%`, backgroundColor: colors.water }} />
               </View>
-              <Text style={[styles.muted, { fontSize: 11, marginTop: 4 }]}>{WD[x.d.getDay()]}</Text>
-              <Text style={[styles.muted, { fontSize: 10 }]}>{x.water ? (x.water / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–'}</Text>
+              <Text style={[styles.muted, { fontSize: fs(11), marginTop: 4 }]}>{WD[x.d.getDay()]}</Text>
+              <Text style={[styles.muted, { fontSize: fs(10) }]}>{x.water ? (x.water / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–'}</Text>
             </View>
           ))}
         </View>
       </Card>
 
+      {!quiet && (<>
       <Card title="Kalorien – 7 Tage" icon="pie-chart">
         <Text style={[styles.muted, { marginBottom: 16 }]}>
           {logged.length
@@ -263,7 +264,7 @@ export function HistoryScreen({
           {days.map((x) => (
             <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
               <Text style={styles.muted}>{WD[x.d.getDay()]}</Text>
-              <Text style={[styles.muted, { fontSize: 11 }]}>{x.logged ? x.kcal : '–'}</Text>
+              <Text style={[styles.muted, { fontSize: fs(11) }]}>{x.logged ? x.kcal : '–'}</Text>
             </View>
           ))}
         </View>
@@ -287,6 +288,7 @@ export function HistoryScreen({
           );
         })}
       </Card>
+      </>)}
       <Text style={[styles.muted, { textAlign: 'center' }]}>
         Schwankungen von Tag zu Tag sind normal – aussagekräftiger ist der Wochenschnitt.
       </Text>

@@ -59,8 +59,28 @@ const dark: Palette = {
   goldSoft: '#33301F',
 };
 
-function makeStyles(colors: Palette) {
-  return StyleSheet.create({
+/** Schriftgröße: 1 = normal, größer für bessere Lesbarkeit (z. B. bei Brain Fog) */
+export type FontScale = 1 | 1.15 | 1.3;
+
+function scaleText<T extends Record<string, object>>(raw: T, k: number): T {
+  if (k === 1) return raw;
+  const out: Record<string, object> = {};
+  for (const [name, st] of Object.entries(raw)) {
+    const c: Record<string, unknown> = { ...st };
+    for (const key of ['fontSize', 'lineHeight'] as const) {
+      if (typeof c[key] === 'number') c[key] = Math.round((c[key] as number) * k);
+    }
+    out[name] = c;
+  }
+  return out as T;
+}
+
+function makeStyles(colors: Palette, k: number = 1) {
+  return StyleSheet.create(scaleText(rawStyles(colors), k));
+}
+
+function rawStyles(colors: Palette) {
+  return ({
   card: {
     backgroundColor: colors.card,
     borderRadius: 16,
@@ -122,20 +142,43 @@ function makeStyles(colors: Palette) {
     marginBottom: 8,
     marginHorizontal: 4,
   },
-});
+} as const);
 }
 
-type Theme = { colors: Palette; styles: ReturnType<typeof makeStyles>; dark: boolean };
+type Theme = {
+  colors: Palette;
+  styles: ReturnType<typeof makeStyles>;
+  dark: boolean;
+  /** Schriftgröße für eigene Angaben: fs(15) */
+  fs: (n: number) => number;
+  /** Ruhiger Modus: Kalorien-Zahlen ausblenden */
+  quiet: boolean;
+};
 
-const lightTheme: Theme = { colors: light, styles: makeStyles(light), dark: false };
-const darkTheme: Theme = { colors: dark, styles: makeStyles(dark), dark: true };
+const make = (colors: Palette, dark: boolean, k: number, quiet: boolean): Theme => ({
+  colors,
+  styles: makeStyles(colors, k),
+  dark,
+  fs: (n: number) => Math.round(n * k),
+  quiet,
+});
 
-const ThemeContext = createContext<Theme>(lightTheme);
+const ThemeContext = createContext<Theme>(make(light, false, 1, false));
 
-export function ThemeProvider({ mode, children }: { mode: ThemeMode; children: React.ReactNode }) {
+export function ThemeProvider({
+  mode,
+  fontScale = 1,
+  quiet = false,
+  children,
+}: {
+  mode: ThemeMode;
+  fontScale?: FontScale;
+  quiet?: boolean;
+  children: React.ReactNode;
+}) {
   const system = useColorScheme();
   const isDark = mode === 'dark' || (mode === 'system' && system === 'dark');
-  const value = useMemo(() => (isDark ? darkTheme : lightTheme), [isDark]);
+  const value = useMemo(() => make(isDark ? dark : light, isDark, fontScale, quiet), [isDark, fontScale, quiet]);
 
   // Web: Seitenhintergrund und Browser-Leisten (z. B. Safari) an das Farbschema anpassen,
   // damit oben und unten keine hellen Ränder bleiben.
