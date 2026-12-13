@@ -802,5 +802,7 @@ const d: Record<string, string> = {
   "Kartoffel": "potato",
   "Keks": "biscuit",
   "Ei (M)": "egg (M)",
+  "{0} eintragen": "Add {0}",
+  "{0} weglassen": "Leave out {0}",
 };
 export default d;

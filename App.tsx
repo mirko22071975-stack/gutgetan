@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Modal, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
@@ -74,6 +74,29 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   const { colors, dark, fs } = useTheme();
   const [tab, setTab] = useState<Tab>('profil');
   const [day, setDay] = useState(() => new Date());
+
+  // Tageswechsel erkennen (App bleibt über Nacht offen oder kommt aus dem Hintergrund):
+  // Wer „heute“ angesehen hat, landet automatisch beim neuen Tag. Die Minuten-Uhr
+  // aktualisiert außerdem die „Jetzt“-Markierung der Mahlzeiten.
+  const [, setClock] = useState(0);
+  const lastTodayRef = useRef(dateKey(new Date()));
+  useEffect(() => {
+    const check = () => {
+      setClock((c) => c + 1);
+      const now = dateKey(new Date());
+      if (now !== lastTodayRef.current) {
+        const prev = lastTodayRef.current;
+        lastTodayRef.current = now;
+        setDay((d) => (dateKey(d) === prev ? new Date() : d));
+      }
+    };
+    const timer = setInterval(check, 60_000);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && check());
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, []);
   const goal = dailyGoal(data.profile);
   const waterGoal = data.profile.waterGoal ?? DEFAULT_WATER_GOAL;
   const key = dateKey(day);

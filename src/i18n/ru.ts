@@ -814,5 +814,7 @@ const d: Record<string, string> = {
   "Datum: Oktober": "октября",
   "Datum: November": "ноября",
   "Datum: Dezember": "декабря",
+  "{0} eintragen": "Добавить: {0}",
+  "{0} weglassen": "Пропустить: {0}",
 };
 export default d;

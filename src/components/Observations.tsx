@@ -190,7 +190,7 @@ function TimeStepper({
         <Pressable
           onPress={() => onChange(fallback)}
           accessibilityRole="button"
-          accessibilityLabel={`${label} eintragen`}
+          accessibilityLabel={t("{0} eintragen", label)}
           style={({ pressed }) => [styles.chip, { marginBottom: 0, opacity: pressed ? 0.7 : 1 }]}
         >
           <Text style={styles.chipText}>{t("ca. {0} Uhr", hhmm(fallback))}</Text>

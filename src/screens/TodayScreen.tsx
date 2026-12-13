@@ -30,8 +30,9 @@ const MEAL_COLOR_DARK: Record<Meal, string> = {
 };
 
 /** Welche Mahlzeit gerade „dran“ ist – nur als sanfte Orientierung. */
-function mealForNow(d = new Date()): Meal {
+function mealForNow(d = new Date()): Meal | null {
   const h = d.getHours() + d.getMinutes() / 60;
+  if (h < 7) return null; // nachts nichts hervorheben
   if (h < 10.5) return 'fruehstueck';
   if (h < 14.5) return 'mittag';
   if (h < 17.5) return 'nachmittag';

@@ -135,7 +135,7 @@ export function AddFoodModal({
         <Pressable
           onPress={() => addQuick(q)}
           accessibilityRole="button"
-          accessibilityLabel={`${q.name} eintragen`}
+          accessibilityLabel={t("{0} eintragen", q.name)}
           style={({ pressed }) => [styles.row, { flex: 1, gap: 10, opacity: pressed ? 0.6 : 1 }]}
         >
           <View style={{ flex: 1 }}>
@@ -531,7 +531,7 @@ export function AddFoodModal({
                       onPress={() => setSkip((l) => (off ? l.filter((x) => x !== i) : [...l, i]))}
                       hitSlop={10}
                       accessibilityRole="button"
-                      accessibilityLabel={off ? t("{0} doch eintragen", it.entry.name) : `${it.entry.name} weglassen`}
+                      accessibilityLabel={off ? t("{0} doch eintragen", it.entry.name) : t("{0} weglassen", it.entry.name)}
                     >
                       <Ionicons name={off ? 'add-circle-outline' : 'close-circle-outline'} size={24} color={colors.muted} />
                     </Pressable>
