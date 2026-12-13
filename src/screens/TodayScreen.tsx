@@ -12,7 +12,8 @@ import { WeeklyReview } from '../components/WeeklyReview';
 import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
-import { DayLog, Diary, Entry, Food, Logs, Meal, MEALS, Profile } from '../types';
+import { DayLog, Diary, Entry, Food, Logs, Meal, MEALS, Profile, QuickItem } from '../types';
+import { quickKey, recentItems, toQuick } from '../quick';
 
 const MEAL_ICON: Record<Meal, React.ComponentProps<typeof Ionicons>['name']> = {
   fruehstueck: 'cafe',
@@ -39,6 +40,8 @@ export function TodayScreen({
   onOpenBefinden,
   welcomeBack,
   onDismissWelcomeBack,
+  favorites,
+  setFavorites,
   footer,
 }: {
   day: Date;
@@ -57,6 +60,8 @@ export function TodayScreen({
   onOpenBefinden: () => void;
   welcomeBack: number;
   onDismissWelcomeBack: () => void;
+  favorites: QuickItem[];
+  setFavorites: (fn: (f: QuickItem[]) => QuickItem[]) => void;
   footer?: React.ReactNode;
 }) {
   const { colors, styles } = useTheme();
@@ -71,6 +76,12 @@ export function TodayScreen({
   const total = sum(entries);
   const remaining = goal - total.kcal;
 
+  const recent = recentItems(diary);
+  const favKeys = new Set(favorites.map(quickKey));
+  const toggleFavorite = (q: QuickItem) =>
+    setFavorites((list) =>
+      list.some((f) => quickKey(f) === quickKey(q)) ? list.filter((f) => quickKey(f) !== quickKey(q)) : [q, ...list],
+    );
   const addEntry = (e: Entry) => setDiary((d) => ({ ...d, [key]: [...(d[key] ?? []), e] }));
   const removeEntry = (id: string) =>
     setDiary((d) => {
@@ -179,9 +190,21 @@ export function TodayScreen({
                     opacity: pressed ? 0.6 : 1,
                   })}
                 >
-                  <View style={[styles.row, { justifyContent: 'space-between' }]}>
+                  <View style={[styles.row, { justifyContent: 'space-between', gap: 10 }]}>
                     <Text style={[styles.text, { flex: 1 }]}>{e.name}</Text>
                     <Text style={styles.text}>{e.kcal} kcal</Text>
+                    <Pressable
+                      onPress={() => toggleFavorite(toQuick(e))}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={favKeys.has(quickKey(toQuick(e))) ? 'Aus Favoriten entfernen' : 'Als Favorit merken'}
+                    >
+                      <Ionicons
+                        name={favKeys.has(quickKey(toQuick(e))) ? 'star' : 'star-outline'}
+                        size={18}
+                        color={favKeys.has(quickKey(toQuick(e))) ? colors.gold : colors.muted}
+                      />
+                    </Pressable>
                   </View>
                   {e.grams > 0 && (
                     <Text style={styles.muted}>
@@ -211,6 +234,9 @@ export function TodayScreen({
         onAdd={addEntry}
         onSaveFood={(f) => setCustomFoods((list) => [f, ...list])}
         onDeleteFood={(id) => setCustomFoods((list) => list.filter((f) => f.id !== id))}
+        recent={recent}
+        favorites={favorites}
+        onToggleFavorite={toggleFavorite}
       />
     </View>
   );

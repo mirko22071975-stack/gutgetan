@@ -1,12 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
-import { Diary, Food, Logs, Profile } from './types';
+import { Diary, Food, Logs, Profile, QuickItem } from './types';
 
 const KEYS = {
   diary: 'kalorien.diary.v1',
   profile: 'kalorien.profile.v1',
   foods: 'kalorien.customFoods.v1',
   logs: 'kalorien.daylogs.v1',
+  favorites: 'kalorien.favorites.v1',
 };
 
 const DEFAULT_PROFILE: Profile = { activity: 1.375, goalMode: 'halten' };
@@ -43,8 +44,9 @@ export function useAppData() {
   const [profile, setProfile, l2] = usePersisted<Profile>(KEYS.profile, DEFAULT_PROFILE);
   const [customFoods, setCustomFoods, l3] = usePersisted<Food[]>(KEYS.foods, []);
   const [logs, setLogs, l4] = usePersisted<Logs>(KEYS.logs, {});
+  const [favorites, setFavorites, l5] = usePersisted<QuickItem[]>(KEYS.favorites, []);
   return {
-    diary, setDiary, profile, setProfile, customFoods, setCustomFoods, logs, setLogs,
-    loaded: l1 && l2 && l3 && l4,
+    diary, setDiary, profile, setProfile, customFoods, setCustomFoods, logs, setLogs, favorites, setFavorites,
+    loaded: l1 && l2 && l3 && l4 && l5,
   };
 }

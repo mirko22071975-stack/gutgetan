@@ -138,6 +138,8 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               onOpenBefinden={() => setTab('befinden')}
               welcomeBack={welcomeBack}
               onDismissWelcomeBack={() => setWelcomeBack(0)}
+              favorites={data.favorites}
+              setFavorites={data.setFavorites}
             />
           )}
           {tab === 'befinden' && (

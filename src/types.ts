@@ -141,3 +141,7 @@ export interface DayLog {
 }
 
 export type Logs = Record<string, DayLog>;
+
+/** Vorlage zum schnellen Wieder-Eintragen (Favoriten, zuletzt gegessen). */
+export type QuickItem = Omit<Entry, 'id' | 'meal' | 'createdAt'>;
+

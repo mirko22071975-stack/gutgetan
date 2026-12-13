@@ -18,7 +18,8 @@ import { portionText } from '../portion';
 import { TOPPING_BASES, toppingFood } from '../data/toppings';
 import { de, num, uid } from '../calc';
 import { confirmDelete as askDelete, notify } from '../dialog';
-import { Entry, Food, FoodKind, Meal, MEALS } from '../types';
+import { Entry, Food, FoodKind, Meal, MEALS, QuickItem } from '../types';
+import { quickKey } from '../quick';
 import { BarcodeScanner } from './BarcodeScanner';
 import { Button, Chips, Field } from './ui';
 
@@ -33,6 +34,9 @@ export function AddFoodModal({
   onAdd,
   onSaveFood,
   onDeleteFood,
+  recent = [],
+  favorites = [],
+  onToggleFavorite,
 }: {
   visible: boolean;
   initialMeal: Meal;
@@ -41,6 +45,9 @@ export function AddFoodModal({
   onAdd: (e: Entry) => void;
   onSaveFood: (f: Food) => void;
   onDeleteFood: (id: string) => void;
+  recent?: QuickItem[];
+  favorites?: QuickItem[];
+  onToggleFavorite?: (q: QuickItem) => void;
 }) {
   const { colors, styles } = useTheme();
   const [mode, setMode] = useState<Mode>('search');
@@ -58,6 +65,7 @@ export function AddFoodModal({
     justifyContent: 'center' as const,
     backgroundColor: colors.primarySoft,
   };
+
   const [tab, setTab] = useState<Tab>('speise');
   const [asDrink, setAsDrink] = useState(false);
   const [cKind, setCKind] = useState<FoodKind>('speise');
@@ -80,6 +88,91 @@ export function AddFoodModal({
       setSelected(null);
     }
   }, [visible, initialMeal]);
+
+  const favKeys = new Set(favorites.map(quickKey));
+  const fitsQuick = (q: QuickItem) => (tab === 'getraenk' ? q.drinkMl != null : q.drinkMl == null);
+  const favList = favorites.filter(fitsQuick);
+  const recentList = recent.filter((q) => fitsQuick(q) && !favKeys.has(quickKey(q))).slice(0, 5);
+
+  /** Ein Tipp: Vorlage direkt in die gewählte Mahlzeit eintragen. */
+  const addQuick = (q: QuickItem) => {
+    onAdd({ ...q, id: uid(), meal, createdAt: Date.now() });
+    onClose();
+  };
+
+  const quickRow = (q: QuickItem) => {
+    const fav = favKeys.has(quickKey(q));
+    return (
+      <View
+        key={quickKey(q)}
+        style={[styles.row, { gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }]}
+      >
+        {onToggleFavorite && (
+          <Pressable
+            onPress={() => onToggleFavorite(q)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={fav ? `${q.name} aus Favoriten entfernen` : `${q.name} als Favorit merken`}
+          >
+            <Ionicons name={fav ? 'star' : 'star-outline'} size={22} color={fav ? colors.gold : colors.muted} />
+          </Pressable>
+        )}
+        <Pressable
+          onPress={() => addQuick(q)}
+          accessibilityRole="button"
+          accessibilityLabel={`${q.name} eintragen`}
+          style={({ pressed }) => [styles.row, { flex: 1, gap: 10, opacity: pressed ? 0.6 : 1 }]}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={styles.text} numberOfLines={2}>
+              {q.name}
+            </Text>
+            <Text style={styles.muted}>
+              {q.amountLabel ? `${q.amountLabel} · ` : ''}
+              {q.grams} {q.drinkMl != null ? 'ml' : 'g'} · {q.kcal} kcal
+            </Text>
+          </View>
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.primary,
+            }}
+          >
+            <Ionicons name="add" size={22} color={colors.onPrimary} />
+          </View>
+        </Pressable>
+      </View>
+    );
+  };
+
+  const quickHeader =
+    !query.trim() && (favList.length > 0 || recentList.length > 0) ? (
+      <View style={{ marginBottom: 4 }}>
+        {favList.length > 0 && (
+          <>
+            <Text style={[styles.label, { marginTop: 8, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+              Favoriten
+            </Text>
+            {favList.map(quickRow)}
+          </>
+        )}
+        {recentList.length > 0 && (
+          <>
+            <Text style={[styles.label, { marginTop: 14, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+              Zuletzt gegessen
+            </Text>
+            {recentList.map(quickRow)}
+          </>
+        )}
+        <Text style={[styles.muted, { marginTop: 8 }]}>
+          Ein Tipp trägt es direkt ein. Mit dem Stern merkst du es dir als Favorit.
+        </Text>
+      </View>
+    ) : undefined;
 
   const sections = useMemo(() => {
     const fits = tab === 'speise' ? isFood : isDrink;
@@ -306,6 +399,7 @@ export function AddFoodModal({
                 keyExtractor={(f) => f.id}
                 stickySectionHeadersEnabled={false}
                 keyboardShouldPersistTaps="handled"
+                ListHeaderComponent={quickHeader}
                 renderSectionHeader={({ section }) => (
                   <Text style={[styles.label, { marginTop: 14, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
                     {section.title}
