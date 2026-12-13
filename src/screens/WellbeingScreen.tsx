@@ -45,6 +45,21 @@ export function WellbeingScreen({
       </Text>
 
       <Section title="Wie geht es mir?" />
+      <Card title="Befinden & Schlaf" icon="partly-sunny">
+        <Text style={styles.label}>Wie geht es dir heute?</Text>
+        <Chips<number>
+          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: MOOD_LABEL[v] }))}
+          value={log.mood}
+          onChange={(v) => updateLog({ mood: toggle(log.mood, v) })}
+        />
+        <Text style={styles.label}>Wie erholsam war der Schlaf?</Text>
+        <Chips<number>
+          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: ['', 'gar nicht', 'wenig', 'mittel', 'gut', 'sehr gut'][v] }))}
+          value={log.sleep}
+          onChange={(v) => updateLog({ sleep: toggle(log.sleep, v) })}
+        />
+      </Card>
+
       <Card title="Energie heute" icon="flash" accent="gold">
         <Text style={[styles.muted, { marginBottom: 10 }]}>0 = keine Energie · 10 = volle Energie</Text>
         <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
@@ -74,21 +89,6 @@ export function WellbeingScreen({
             );
           })}
         </View>
-      </Card>
-
-      <Card title="Befinden & Schlaf" icon="partly-sunny">
-        <Text style={styles.label}>Wie geht es dir heute?</Text>
-        <Chips<number>
-          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: MOOD_LABEL[v] }))}
-          value={log.mood}
-          onChange={(v) => updateLog({ mood: toggle(log.mood, v) })}
-        />
-        <Text style={styles.label}>Wie erholsam war der Schlaf?</Text>
-        <Chips<number>
-          options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: ['', 'gar nicht', 'wenig', 'mittel', 'gut', 'sehr gut'][v] }))}
-          value={log.sleep}
-          onChange={(v) => updateLog({ sleep: toggle(log.sleep, v) })}
-        />
       </Card>
 
       <HealthCard
