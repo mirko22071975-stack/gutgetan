@@ -63,6 +63,19 @@ export function formatDay(d: Date): string {
   return `${wd}, ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
 }
 
+const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+/** Überschrift und Datumszeile für die Tagesansicht, z. B. „Heute“ / „Sonntag, 13. Dezember 2026“. */
+export function dayTitle(d: Date): { title: string; subtitle: string } {
+  const k = dateKey(d);
+  const full = `${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const wd = WEEKDAYS[d.getDay()];
+  if (k === dateKey(new Date())) return { title: 'Heute', subtitle: `${wd}, ${full}` };
+  if (k === dateKey(addDays(new Date(), -1))) return { title: 'Gestern', subtitle: `${wd}, ${full}` };
+  return { title: wd, subtitle: full };
+}
+
 /** Parst deutsche Zahleneingaben ("12,5"). */
 export function num(s: string): number | undefined {
   const v = parseFloat(s.replace(',', '.'));

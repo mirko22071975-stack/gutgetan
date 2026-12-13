@@ -71,7 +71,7 @@ export function TodayScreen({
         <DayHeader day={day} setDay={setDay} />
 
         <Section title="Überblick" />
-        <Card title="Kalorien heute" icon="pie-chart">
+        <Card title="Kalorien" icon="pie-chart">
           <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 10 }]}>
             <View>
               <Text style={styles.muted}>Gegessen</Text>
