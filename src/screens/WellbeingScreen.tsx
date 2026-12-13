@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme';
 import React from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -130,13 +131,29 @@ export function WellbeingScreen({
 
       <Card title="Beschwerden heute" icon="medkit">
         <View style={styles.chips}>
+          <Pressable
+            onPress={() => updateLog({ noSymptoms: log.noSymptoms ? undefined : true, symptoms: [] })}
+            accessibilityRole="button"
+            accessibilityState={{ selected: !!log.noSymptoms }}
+            style={[styles.chip, styles.row, { gap: 5 }, log.noSymptoms && styles.chipActive]}
+          >
+            <Ionicons
+              name="checkmark-circle"
+              size={16}
+              color={log.noSymptoms ? colors.onPrimary : colors.primary}
+            />
+            <Text style={[styles.chipText, log.noSymptoms && { color: colors.onPrimary }]}>Keine Beschwerden</Text>
+          </Pressable>
           {SYMPTOMS.map((sym) => {
             const active = symptoms.includes(sym);
             return (
               <Pressable
                 key={sym}
                 onPress={() =>
-                  updateLog({ symptoms: active ? symptoms.filter((x) => x !== sym) : [...symptoms, sym] })
+                  updateLog({
+                    symptoms: active ? symptoms.filter((x) => x !== sym) : [...symptoms, sym],
+                    noSymptoms: undefined,
+                  })
                 }
                 accessibilityState={{ selected: active }}
                 style={[styles.chip, active && styles.chipActive]}

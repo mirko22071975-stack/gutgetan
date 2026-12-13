@@ -34,7 +34,7 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
     if (log.symptoms?.length) {
       parts.push(`Beschwerden: ${log.symptoms.join(', ')}`);
       log.symptoms.forEach((s) => (symptomCount[s] = (symptomCount[s] ?? 0) + 1));
-    }
+    } else if (log.noSymptoms) parts.push('Beschwerden: keine');
     const water = waterTotal(log, entries);
     if (water) parts.push(`Trinken ${(water / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l`);
     if (entries.length) parts.push(`${Math.round(sum(entries).kcal)} kcal`);

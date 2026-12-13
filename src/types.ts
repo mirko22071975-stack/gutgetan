@@ -108,6 +108,8 @@ export interface DayLog {
   strainEmotional?: Level;
   pem?: boolean; // Verschlechterung nach Belastung
   symptoms?: string[];
+  /** ausdrücklich „keine Beschwerden“ angegeben */
+  noSymptoms?: boolean;
   good?: string; // Was hat heute gutgetan?
   note?: string;
   /** Werte aus Apple Health / Health Connect (nur lesend übernommen) */
