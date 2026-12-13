@@ -21,7 +21,13 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "io.github.mirko22071975stack.gutgetan"
+      "package": "io.github.mirko22071975stack.gutgetan",
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_SLEEP"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -38,6 +44,23 @@
           "cameraPermission": "Die Kamera wird verwendet, um Barcodes von Lebensmitteln zu scannen. Es werden keine Bilder gespeichert.",
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Gutgetan liest Schritte, Puls, Ruhepuls und Schlafdauer, um sie neben deinem Energie- und Befindens-Tagebuch anzuzeigen. Die Daten bleiben auf deinem Gerät.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ]
     ],

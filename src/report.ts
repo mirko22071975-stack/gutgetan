@@ -38,6 +38,10 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
     const water = waterTotal(log, entries);
     if (water) parts.push(`Trinken ${(water / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l`);
     if (entries.length) parts.push(`${Math.round(sum(entries).kcal)} kcal`);
+    const h = log.health;
+    if (h?.steps) parts.push(`${h.steps.toLocaleString('de-DE')} Schritte`);
+    if (h?.restingHr) parts.push(`Ruhepuls ${h.restingHr}/min`);
+    if (h?.sleepMin) parts.push(`Schlafdauer ${Math.floor(h.sleepMin / 60)}:${String(h.sleepMin % 60).padStart(2, '0')} h`);
 
     const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()];
     lines.push(`${wd} ${d.getDate()}.${d.getMonth() + 1}.: ${parts.length ? parts.join(' · ') : 'keine Angaben'}`);

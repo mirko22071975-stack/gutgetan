@@ -1,3 +1,4 @@
+import type { HealthDay } from './health/types';
 export type Meal = 'fruehstueck' | 'mittag' | 'nachmittag' | 'abend' | 'snack';
 
 export const MEALS: { key: Meal; label: string }[] = [
@@ -64,6 +65,8 @@ export interface Profile {
   themeMode?: 'system' | 'light' | 'dark';
   /** Willkommensseite schon gesehen */
   welcomeSeen?: boolean;
+  /** Gesundheitsdaten vom Handy einlesen */
+  healthEnabled?: boolean;
 }
 
 export type Diary = Record<string, Entry[]>; // Schlüssel: YYYY-MM-DD
@@ -95,6 +98,8 @@ export interface DayLog {
   symptoms?: string[];
   good?: string; // Was hat heute gutgetan?
   note?: string;
+  /** Werte aus Apple Health / Health Connect (nur lesend übernommen) */
+  health?: HealthDay;
 }
 
 export type Logs = Record<string, DayLog>;

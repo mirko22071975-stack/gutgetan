@@ -44,6 +44,8 @@ export function HistoryScreen({
         strain: strainVals.length ? strainVals.reduce((a, b) => a + b, 0) : undefined, // 0–6
         pem: !!l.pem,
         water: waterTotal(l, diary[dateKey(d)]),
+        steps: l.health?.steps,
+        restingHr: l.health?.restingHr,
       };
     });
   }, [logs, diary]);
@@ -55,6 +57,9 @@ export function HistoryScreen({
       notify('Teilen nicht möglich', 'Der Bericht konnte nicht geteilt werden.');
     }
   };
+
+  const hasHealth = pacing.some((x) => x.steps || x.restingHr);
+  const maxSteps = Math.max(1, ...pacing.map((x) => x.steps ?? 0));
 
   const logged = days.filter((x) => x.logged);
   const avg = logged.length ? Math.round(logged.reduce((a, x) => a + x.kcal, 0) / logged.length) : 0;
@@ -132,6 +137,49 @@ export function HistoryScreen({
           das nächste Pacing-Gespräch sein.
         </Text>
       </Card>
+
+      {hasHealth && (
+        <Card>
+          <Text style={styles.h2}>Schritte & Ruhepuls – 14 Tage</Text>
+          <Text style={[styles.muted, { marginBottom: 12 }]}>Aus der Gesundheits-App des Handys</Text>
+          <View style={{ height: 80, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
+            {pacing.map((x) => (
+              <View key={x.d.toISOString()} style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
+                <View
+                  style={{
+                    width: '80%',
+                    height: x.steps ? Math.max(3, (x.steps / maxSteps) * 80) : 0,
+                    borderRadius: 4,
+                    backgroundColor: colors.primary,
+                  }}
+                />
+              </View>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
+            {pacing.map((x) => (
+              <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
+                <Text style={[styles.muted, { fontSize: 10 }]}>{x.d.getDate()}.</Text>
+                <Text style={{ fontSize: 10, color: colors.over, fontWeight: '600' }}>{x.restingHr ?? ''}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={[styles.row, { flexWrap: 'wrap', gap: 12, marginTop: 10 }]}>
+            <View style={[styles.row, { gap: 5 }]}>
+              <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: colors.primary }} />
+              <Text style={styles.muted}>Schritte (max. {maxSteps.toLocaleString('de-DE')})</Text>
+            </View>
+            <View style={[styles.row, { gap: 5 }]}>
+              <Ionicons name="heart" size={11} color={colors.over} />
+              <Text style={styles.muted}>Ruhepuls /min</Text>
+            </View>
+          </View>
+          <Text style={[styles.muted, { marginTop: 10 }]}>
+            Vergleiche mit Energie und PEM oben: Zeigen sich Crashs nach schrittreichen Tagen oder bei erhöhtem Ruhepuls?
+            Die Werte sind Orientierung – keine Diagnose.
+          </Text>
+        </Card>
+      )}
 
       <Card>
         <Text style={styles.h2}>Trinken – 7 Tage</Text>

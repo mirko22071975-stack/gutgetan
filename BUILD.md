@@ -35,6 +35,11 @@ npx eas-cli@latest build --platform ios --profile production
 Danach können weitere iPhone-Builds auch über GitHub Actions gestartet werden (Plattform `ios`).
 Zum Testen auf dem iPhone ohne Developer-Konto: **Expo Go** mit `npx expo start` (siehe README).
 
+## Gesundheitsdaten testen
+
+- **Android:** Die Preview-APK installieren. Health Connect muss auf dem Handy vorhanden sein (ab Android 14 eingebaut, sonst aus dem Play Store). Danach in der App unter Profil › Gesundheitsdaten verbinden.
+- **iPhone:** Braucht das kostenpflichtige Apple-Entwicklerkonto, weil HealthKit eine besondere Berechtigung (Entitlement) erfordert. In Expo Go geht es nicht.
+
 ## Profile
 
 | Profil        | Zweck                                                        |

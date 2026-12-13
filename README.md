@@ -18,6 +18,19 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
 - **Profil**: Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
 
+## Gesundheitsdaten (Apple Health / Health Connect)
+
+Optional liest die App **nur lesend** Schritte, Puls (Ø, min, max), Ruhepuls und Schlafdauer der letzten 14 Tage:
+
+- **iPhone:** Apple Health über `@kingstinct/react-native-healthkit`
+- **Android:** Health Connect über `react-native-health-connect` (Android 8+, Health-Connect-App nötig)
+
+Die Werte erscheinen im Befinden, im Verlauf („Schritte & Ruhepuls“) und im Wochenbericht. Verbinden und Trennen geht unter Profil › Gesundheitsdaten.
+
+**Wichtig:** Das funktioniert nur in einer selbst gebauten App (EAS-Build, siehe `BUILD.md`), **nicht** in Expo Go und nicht in der Web-Version. Dort zeigt die App einen Hinweis.
+
+Vor einer Veröffentlichung nötig: eine Datenschutzerklärung (Apple und Google verlangen sie für Gesundheitsdaten). Für den Play Store muss außerdem die Health-Connect-Datenerklärung ausgefüllt werden.
+
 ## Im Browser testen (ohne Installation)
 https://mirko22071975-stack.github.io/kalorien-app-/
 Am iPhone in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Die Web-Version wird bei jeder Änderung automatisch neu veröffentlicht.

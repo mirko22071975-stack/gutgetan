@@ -7,6 +7,7 @@ import { WelcomeScreen } from './WelcomeScreen';
 import { Button, Card, Chips, Field } from '../components/ui';
 import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete } from '../dialog';
+import { health, healthUnavailableReason } from '../health';
 import { Activity, Diary, GoalMode, Profile, Sex } from '../types';
 
 const ACTIVITY: { value: Activity; label: string; hint: string }[] = [
@@ -20,10 +21,14 @@ export function ProfileScreen({
   profile,
   setProfile,
   setDiary,
+  onHealthConnect,
+  onHealthClear,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
   setDiary: (fn: (d: Diary) => Diary) => void;
+  onHealthConnect: () => void;
+  onHealthClear: () => void;
 }) {
   const { colors, styles } = useTheme();
   const [age, setAge] = useState(profile.age?.toString() ?? '');
@@ -88,6 +93,47 @@ export function ProfileScreen({
         <Text style={[styles.muted, { marginTop: -4 }]}>
           Der dunkle Modus ist angenehmer bei Lichtempfindlichkeit und abends.
         </Text>
+      </Card>
+
+      <Card>
+        <Text style={[styles.h2, { marginBottom: 6 }]}>Gesundheitsdaten</Text>
+        {!health ? (
+          <Text style={styles.muted}>{healthUnavailableReason}</Text>
+        ) : profile.healthEnabled ? (
+          <>
+            <Text style={[styles.muted, { marginBottom: 12 }]}>
+              Verbunden mit {health.sourceName}. Gelesen werden Schritte, Puls, Ruhepuls und Schlafdauer der letzten 14
+              Tage – nichts wird zurückgeschrieben. Welche Werte erlaubt sind, legst du in {health.sourceName} fest.
+            </Text>
+            {health.openSettings && (
+              <View style={{ marginBottom: 8 }}>
+                <Button title={`${health.sourceName} öffnen`} variant="secondary" onPress={() => health!.openSettings!()} />
+              </View>
+            )}
+            <Button
+              title="Verbindung trennen"
+              variant="secondary"
+              onPress={() =>
+                confirmDelete(
+                  'Verbindung trennen?',
+                  'Gutgetan liest dann keine Gesundheitsdaten mehr. Die bereits übernommenen Werte werden aus der App gelöscht.',
+                  () => {
+                    setProfile((p) => ({ ...p, healthEnabled: false }));
+                    onHealthClear();
+                  },
+                )
+              }
+            />
+          </>
+        ) : (
+          <>
+            <Text style={[styles.muted, { marginBottom: 12 }]}>
+              Optional: Schritte, Puls, Ruhepuls und Schlafdauer aus {health.sourceName} im Befinden und Verlauf anzeigen.
+              Nur lesend, die Daten bleiben auf diesem Gerät.
+            </Text>
+            <Button title={`Mit ${health.sourceName} verbinden`} onPress={onHealthConnect} />
+          </>
+        )}
       </Card>
 
       <Card>

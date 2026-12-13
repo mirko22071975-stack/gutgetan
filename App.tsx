@@ -9,6 +9,9 @@ import { ProfileScreen } from './src/screens/ProfileScreen';
 import { TodayScreen } from './src/screens/TodayScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { WellbeingScreen } from './src/screens/WellbeingScreen';
+import { notify } from './src/dialog';
+import { health } from './src/health';
+import { useHealthSync } from './src/health/useHealthSync';
 import { useAppData } from './src/storage';
 import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
@@ -54,6 +57,24 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     [key, setLogs],
   );
 
+  const healthEnabled = !!data.profile.healthEnabled && !!health;
+  const { busy: healthBusy, syncDays } = useHealthSync(healthEnabled, data.loaded, data.logs, setLogs);
+  const connectHealth = useCallback(async () => {
+    if (!health) return;
+    if (!(await health.isAvailable())) {
+      notify(
+        'Nicht verfügbar',
+        health.sourceName === 'Health Connect'
+          ? 'Health Connect ist auf diesem Gerät nicht installiert oder muss aktualisiert werden.'
+          : 'Apple Health ist auf diesem Gerät nicht verfügbar.',
+      );
+      return;
+    }
+    const ok = await health.requestAccess();
+    if (ok) data.setProfile((p) => ({ ...p, healthEnabled: true }));
+    else notify('Verbindung fehlgeschlagen', `Der Zugriff auf ${health.sourceName} konnte nicht angefragt werden.`);
+  }, [data.setProfile]);
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style={dark ? 'light' : 'dark'} />
@@ -79,12 +100,33 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               setCustomFoods={data.setCustomFoods}
             />
           )}
-          {tab === 'befinden' && <WellbeingScreen day={day} setDay={setDay} log={log} updateLog={updateLog} />}
+          {tab === 'befinden' && (
+            <WellbeingScreen
+              day={day}
+              setDay={setDay}
+              log={log}
+              updateLog={updateLog}
+              healthEnabled={healthEnabled}
+              healthBusy={healthBusy}
+              onHealthConnect={connectHealth}
+              onHealthRefresh={() => syncDays([day])}
+            />
+          )}
           {tab === 'verlauf' && (
             <HistoryScreen diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} />
           )}
           {tab === 'profil' && (
-            <ProfileScreen profile={data.profile} setProfile={data.setProfile} setDiary={data.setDiary} />
+            <ProfileScreen
+              profile={data.profile}
+              setProfile={data.setProfile}
+              setDiary={data.setDiary}
+              onHealthConnect={connectHealth}
+              onHealthClear={() =>
+                setLogs((l) =>
+                  Object.fromEntries(Object.entries(l).map(([k, v]) => [k, { ...v, health: undefined }])),
+                )
+              }
+            />
           )}
         </View>
       )}

@@ -2,6 +2,7 @@ import { useTheme } from '../theme';
 import React from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { DayHeader } from '../components/DayHeader';
+import { HealthCard } from '../components/HealthCard';
 import { Card, Chips } from '../components/ui';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
 import { DayLog, Level, SYMPTOMS } from '../types';
@@ -18,11 +19,19 @@ export function WellbeingScreen({
   setDay,
   log,
   updateLog,
+  healthEnabled,
+  healthBusy,
+  onHealthConnect,
+  onHealthRefresh,
 }: {
   day: Date;
   setDay: (d: Date) => void;
   log: DayLog;
   updateLog: (patch: Partial<DayLog>) => void;
+  healthEnabled: boolean;
+  healthBusy: boolean;
+  onHealthConnect: () => void;
+  onHealthRefresh: () => void;
 }) {
   const { colors, styles } = useTheme();
   const symptoms = log.symptoms ?? [];
@@ -81,6 +90,14 @@ export function WellbeingScreen({
           onChange={(v) => updateLog({ sleep: toggle(log.sleep, v) })}
         />
       </Card>
+
+      <HealthCard
+        data={log.health}
+        enabled={healthEnabled}
+        busy={healthBusy}
+        onConnect={onHealthConnect}
+        onRefresh={onHealthRefresh}
+      />
 
       <Card>
         <Text style={styles.h2}>Belastung heute</Text>
