@@ -5,7 +5,7 @@ import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
-import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
+import { dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete, notify } from '../dialog';
 import { health, healthUnavailableReason } from '../health';
 import {
@@ -75,7 +75,8 @@ export function ProfileScreen({
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-      <Text style={[styles.h1, { marginBottom: 4 }]}>Profil & Ziel</Text>
+      <Text style={[styles.h1, { marginBottom: 2 }]}>Start</Text>
+      <Text style={[styles.muted, { marginBottom: 4 }]}>{dayTitle(new Date()).subtitle}</Text>
 
       {top && (
         <>

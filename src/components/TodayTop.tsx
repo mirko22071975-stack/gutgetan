@@ -10,7 +10,7 @@ import { TreasureHint } from './TreasureHint';
 import { WeeklyReview } from './WeeklyReview';
 
 /** Willkommen zurück, Wochenrückblick, Kurz-Check-in und Schatzkisten-Hinweis –
- *  genutzt im Tagebuch und oben im Profil (Startseite). */
+ *  genutzt im Tagebuch und oben auf der Startseite. */
 export function TodayTop({
   day,
   log,

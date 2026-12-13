@@ -10,13 +10,13 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Schnelleintrag** nur mit kcal (für Gerichte ohne genaue Angaben)
 - **Kalorien und Makronährstoffe** (Eiweiß, Kohlenhydrate, Fett) mit Anteil an der Energie
 - **Barcode-Scanner**: Produkt über die Kamera oder per Nummer suchen (Daten: Open Food Facts). Gescannte Produkte werden gespeichert und beim nächsten Mal ohne Internet erkannt; unbekannte Produkte lassen sich mit den Packungswerten anlegen
-- **Trinkmenge**: Schnellbuttons (+150/250/330/500 ml), Tagesziel im Profil einstellbar
+- **Trinkmenge**: Schnellbuttons (+150/250/330/500 ml), Tagesziel unter Start einstellbar
 - **Befinden (Check-in)**: Energie 0–10, Befinden, Schlafqualität, Belastung (körperlich/geistig/emotional), PEM ja/nein, Beschwerden, „Was hat mir heute gutgetan?“ und Notiz
 - **Verlauf**: 14 Tage Energie & Belastung mit PEM-Markierung, Trinkmenge der Woche, Kalorien mit Zielmarke, Liste aller Tage
-- **Willkommensseite** beim ersten Start mit App-Vorstellung und „Wer dahintersteht“ (Texte in `src/content/about.ts`), danach im Profil unter „Über Gutgetan“
-- **Dunkelmodus**: folgt automatisch der Systemeinstellung, im Profil auch fest auf Hell oder Dunkel einstellbar
+- **Willkommensseite** beim ersten Start mit App-Vorstellung und „Wer dahintersteht“ (Texte in `src/content/about.ts`), danach unter Start unter „Über Gutgetan“
+- **Dunkelmodus**: folgt automatisch der Systemeinstellung, unter Start auch fest auf Hell oder Dunkel einstellbar
 - **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
-- **Profil**: Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
+- **Start (Profil & Ziele)**: Kurz-Check-in, Wochenrückblick und Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
 
 ## Dranbleiben – ohne Druck
 
@@ -31,7 +31,7 @@ Bewusst **ohne** Serien, Punkte oder Abzeichen, damit Crash-Tage keine Schuldgef
 
 ## Trink-Erinnerung
 
-Unter Profil › Trink-Erinnerung lassen sich sanfte Benachrichtigungen einschalten (Abstand 1–3 Stunden, Zeitfenster frei wählbar). Es sind **lokale** Benachrichtigungen: Das Handy plant sie selbst, es gibt keinen Server und keine Push-Dienste. Funktioniert auf iPhone und Android (auch in Expo Go), nicht in der Web-Version.
+Unter Start › Trink-Erinnerung lassen sich sanfte Benachrichtigungen einschalten (Abstand 1–3 Stunden, Zeitfenster frei wählbar). Es sind **lokale** Benachrichtigungen: Das Handy plant sie selbst, es gibt keinen Server und keine Push-Dienste. Funktioniert auf iPhone und Android (auch in Expo Go), nicht in der Web-Version.
 
 ## Gesundheitsdaten (Apple Health / Health Connect)
 
@@ -40,7 +40,7 @@ Optional liest die App **nur lesend** Schritte, Puls (Ø, min, max), Ruhepuls un
 - **iPhone:** Apple Health über `@kingstinct/react-native-healthkit`
 - **Android:** Health Connect über `react-native-health-connect` (Android 8+, Health-Connect-App nötig)
 
-Die Werte erscheinen im Befinden, im Verlauf („Schritte & Ruhepuls“) und im Wochenbericht. Verbinden und Trennen geht unter Profil › Gesundheitsdaten.
+Die Werte erscheinen im Befinden, im Verlauf („Schritte & Ruhepuls“) und im Wochenbericht. Verbinden und Trennen geht unter Start › Gesundheitsdaten.
 
 **Wichtig:** Das funktioniert nur in einer selbst gebauten App (EAS-Build, siehe `BUILD.md`), **nicht** in Expo Go und nicht in der Web-Version. Dort zeigt die App einen Hinweis.
 
@@ -73,7 +73,7 @@ npx eas-cli@latest build --platform android
 App.tsx                      Tab-Navigation
 src/screens/TodayScreen.tsx  Tagebuch
 src/screens/HistoryScreen.tsx Verlauf
-src/screens/ProfileScreen.tsx Profil & Ziel
+src/screens/ProfileScreen.tsx Startseite: Kurz-Check-in, Profil & Ziele
 src/components/AddFoodModal.tsx Suche, Menge, eigene Lebensmittel
 src/screens/WellbeingScreen.tsx Befinden-Check-in
 src/components/BarcodeScanner.tsx Kamera-Scanner
