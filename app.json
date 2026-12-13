@@ -1,32 +1,32 @@
 {
   "expo": {
-    "name": "Löffelweise",
-    "slug": "loeffelweise",
+    "name": "Gutgetan",
+    "slug": "gutgetan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "io.github.mirko22071975stack.loeffelweise",
+      "bundleIdentifier": "io.github.mirko22071975stack.gutgetan",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#2A7A57",
+        "backgroundColor": "#1B3550",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "io.github.mirko22071975stack.loeffelweise"
+      "package": "io.github.mirko22071975stack.gutgetan"
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Löffelweise",
-      "shortName": "Löffelweise",
+      "name": "Gutgetan",
+      "shortName": "Gutgetan",
       "lang": "de",
       "themeColor": "#2E7D5B",
       "backgroundColor": "#F5F7F4"

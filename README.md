@@ -1,4 +1,4 @@
-# Löffelweise – Essen, Trinken & Energie (Expo, iOS & Android)
+# Gutgetan – Dein Energiekompass (Expo, iOS & Android)
 
 Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lokal auf dem Gerät.
 

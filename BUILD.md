@@ -15,7 +15,7 @@ Der Build läuft in der Cloud von Expo. Du brauchst keinen Mac und kein Android 
 1. Im Repository → *Actions* → **App bauen (EAS)** → *Run workflow*.
 2. Plattform `android`, Profil `preview` → *Run workflow*.
 3. Der Build läuft dann bei Expo weiter (ca. 10–20 Minuten). Fortschritt und Download-Link:
-   https://expo.dev → Projekt **loeffelweise** → *Builds*.
+   https://expo.dev → Projekt **gutgetan** → *Builds*.
 4. Die APK auf dem Android-Handy öffnen und installieren (ggf. „Installation aus unbekannten Quellen“ erlauben).
 
 Den Download-Link bzw. QR-Code kannst du auch an Teilnehmende weitergeben.
