@@ -1,13 +1,22 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
-import { Card, ProgressBar } from '../components/ui';
+import { Card, ProgressBar, Section } from '../components/ui';
 import { dateKey, drinkMl, sum } from '../calc';
 import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
 import { DayLog, Diary, Entry, Food, Meal, MEALS } from '../types';
+
+const MEAL_ICON: Record<Meal, React.ComponentProps<typeof Ionicons>['name']> = {
+  fruehstueck: 'cafe',
+  mittag: 'restaurant',
+  nachmittag: 'time',
+  abend: 'moon',
+  snack: 'ice-cream',
+};
 
 export function TodayScreen({
   day,
@@ -61,7 +70,8 @@ export function TodayScreen({
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
         <DayHeader day={day} setDay={setDay} />
 
-        <Card>
+        <Section title="Überblick" />
+        <Card title="Kalorien heute" icon="pie-chart">
           <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 10 }]}>
             <View>
               <Text style={styles.muted}>Gegessen</Text>
@@ -88,15 +98,18 @@ export function TodayScreen({
 
         <WaterCard ml={log.water ?? 0} fromDrinks={drinkMl(entries)} goal={waterGoal} onChange={(water) => updateLog({ water })} />
 
+        <Section title="Mahlzeiten" />
         {MEALS.map((m) => {
           const list = entries.filter((e) => e.meal === m.key);
           const kcal = sum(list).kcal;
           return (
-            <Card key={m.key}>
-              <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                <Text style={styles.h2}>{m.label}</Text>
-                <Text style={styles.muted}>{Math.round(kcal)} kcal</Text>
-              </View>
+            <Card
+              key={m.key}
+              title={m.label}
+              icon={MEAL_ICON[m.key]}
+              right={<Text style={styles.muted}>{Math.round(kcal)} kcal</Text>}
+              style={{ marginBottom: 10 }}
+            >
               {list.map((e) => (
                 <Pressable
                   key={e.id}
@@ -115,7 +128,7 @@ export function TodayScreen({
                   {e.grams > 0 && <Text style={styles.muted}>{e.drinkMl ? `${e.grams} ml · Getränk` : `${e.grams} g`}</Text>}
                 </Pressable>
               ))}
-              <Pressable onPress={() => setModalMeal(m.key)} style={{ paddingTop: 10 }} hitSlop={6}>
+              <Pressable onPress={() => setModalMeal(m.key)} style={{ paddingTop: list.length ? 10 : 0 }} hitSlop={6}>
                 <Text style={{ color: colors.primary, fontWeight: '600', fontSize: 15 }}>+ Hinzufügen</Text>
               </Pressable>
             </Card>

@@ -1,10 +1,54 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Pressable, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 
-export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/**
+ * Karte. Mit `title` bekommt sie eine dezent getönte Kopfzeile mit Symbol.
+ * `accent="gold"` nur für die Gutgetan-Blöcke (Energie, Gutgetan, Tagesziel).
+ */
+export function Card({
+  children,
+  style,
+  title,
+  icon,
+  accent = 'navy',
+  right,
+}: {
+  children: React.ReactNode;
+  style?: ViewStyle;
+  title?: string;
+  icon?: IconName;
+  accent?: 'navy' | 'gold';
+  right?: React.ReactNode;
+}) {
+  const { styles, colors } = useTheme();
+  if (!title) return <View style={[styles.card, style]}>{children}</View>;
+  const gold = accent === 'gold';
+  return (
+    <View style={[styles.card, { padding: 0, overflow: 'hidden' }, style]}>
+      <View style={styles.cardHead}>
+        {icon && (
+          <View style={[styles.cardIcon, { backgroundColor: gold ? colors.goldSoft : colors.accentSoft }]}>
+            <Ionicons name={icon} size={16} color={gold ? colors.gold : colors.accent} />
+          </View>
+        )}
+        <Text style={styles.cardTitle} accessibilityRole="header">
+          {title}
+        </Text>
+        {right}
+      </View>
+      <View style={{ padding: 16 }}>{children}</View>
+    </View>
+  );
+}
+
+/** Zwischenüberschrift, die mehrere Karten zu einem Abschnitt bündelt. */
+export function Section({ title }: { title: string }) {
   const { styles } = useTheme();
-  return <View style={[styles.card, style]}>{children}</View>;
+  return <Text style={styles.section}>{title}</Text>;
 }
 
 export function Button({

@@ -23,6 +23,11 @@ const light = {
   energy: '#E0A526',
   energySoft: '#FBF3E0',
   energyText: '#8A6A1F',
+  headBg: '#F1F4F8',
+  accent: '#24476A',
+  accentSoft: '#E4EBF3',
+  gold: '#B8860B',
+  goldSoft: '#FBF1DC',
 };
 
 export type Palette = typeof light;
@@ -47,6 +52,11 @@ const dark: Palette = {
   energy: '#E9B843',
   energySoft: '#3A311E',
   energyText: '#F2D384',
+  headBg: '#1B2E43',
+  accent: '#8FB3D9',
+  accentSoft: '#22364C',
+  gold: '#E8C062',
+  goldSoft: '#33301F',
 };
 
 function makeStyles(colors: Palette) {
@@ -90,6 +100,28 @@ function makeStyles(colors: Palette) {
   track: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
   row: { flexDirection: 'row', alignItems: 'center' },
+  cardHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    backgroundColor: colors.headBg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  cardIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontSize: 17, fontWeight: '700', color: colors.text, flex: 1 },
+  section: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: colors.muted,
+    marginTop: 14,
+    marginBottom: 8,
+    marginHorizontal: 4,
+  },
 });
 }
 

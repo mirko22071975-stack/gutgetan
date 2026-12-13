@@ -2,7 +2,7 @@ import { useTheme } from '../theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo } from 'react';
 import { ScrollView, Share, Text, View } from 'react-native';
-import { Button, Card } from '../components/ui';
+import { Button, Card, Section } from '../components/ui';
 import { buildReport } from '../report';
 import { notify } from '../dialog';
 import { addDays, dateKey, sum, waterTotal } from '../calc';
@@ -78,10 +78,10 @@ export function HistoryScreen({
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-      <Text style={[styles.h1, { marginBottom: 12 }]}>Verlauf</Text>
-      <Card>
-        <Text style={styles.h2}>Energie & Belastung – 14 Tage</Text>
-        <View style={[styles.row, { flexWrap: 'wrap', gap: 12, marginTop: 4, marginBottom: 12 }]}>
+      <Text style={[styles.h1, { marginBottom: 4 }]}>Verlauf</Text>
+      <Section title="Pacing" />
+      <Card title="Energie & Belastung – 14 Tage" icon="flash" accent="gold">
+        <View style={[styles.row, { flexWrap: 'wrap', gap: 12, marginBottom: 12 }]}>
           <View style={[styles.row, { gap: 5 }]}>
             <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: colors.energy }} />
             <Text style={styles.muted}>Energie (0–10)</Text>
@@ -139,8 +139,7 @@ export function HistoryScreen({
       </Card>
 
       {hasHealth && (
-        <Card>
-          <Text style={styles.h2}>Schritte & Ruhepuls – 14 Tage</Text>
+        <Card title="Schritte & Ruhepuls – 14 Tage" icon="heart">
           <Text style={[styles.muted, { marginBottom: 12 }]}>Aus der Gesundheits-App des Handys</Text>
           <View style={{ height: 80, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
             {pacing.map((x) => (
@@ -181,9 +180,13 @@ export function HistoryScreen({
         </Card>
       )}
 
-      <Card>
-        <Text style={styles.h2}>Trinken – 7 Tage</Text>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+      <View style={{ marginBottom: 4 }}>
+        <Button title="Wochenbericht teilen" onPress={share} />
+      </View>
+
+      <Section title="Essen & Trinken" />
+      <Card title="Trinken – 7 Tage" icon="water">
+        <View style={{ flexDirection: 'row', gap: 8 }}>
           {pacing.slice(-7).map((x) => (
             <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
               <View style={{ height: 60, width: '70%', justifyContent: 'flex-end', backgroundColor: colors.waterSoft, borderRadius: 6, overflow: 'hidden' }}>
@@ -196,12 +199,7 @@ export function HistoryScreen({
         </View>
       </Card>
 
-      <View style={{ marginBottom: 12 }}>
-        <Button title="Wochenbericht teilen" onPress={share} />
-      </View>
-
-      <Card>
-        <Text style={styles.h2}>Kalorien – 7 Tage</Text>
+      <Card title="Kalorien – 7 Tage" icon="pie-chart">
         <Text style={[styles.muted, { marginBottom: 16 }]}>
           {logged.length
             ? `Ø ${avg} kcal an ${logged.length} erfassten ${logged.length === 1 ? 'Tag' : 'Tagen'} · Ziel ${goal} kcal`
@@ -242,8 +240,7 @@ export function HistoryScreen({
         </View>
       </Card>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 8 }]}>Alle erfassten Tage</Text>
+      <Card title="Alle erfassten Tage" icon="calendar">
         {recent.length === 0 && <Text style={styles.muted}>Noch nichts erfasst.</Text>}
         {recent.map(({ k, t }) => {
           const [y, m, d] = k.split('-');

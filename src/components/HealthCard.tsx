@@ -51,8 +51,7 @@ export function HealthCard({
 
   if (!health) {
     return (
-      <Card>
-        <Text style={styles.h2}>Gesundheitsdaten</Text>
+      <Card title="Gesundheitsdaten" icon="heart">
         <Text style={styles.muted}>{healthUnavailableReason}</Text>
       </Card>
     );
@@ -60,8 +59,7 @@ export function HealthCard({
 
   if (!enabled) {
     return (
-      <Card>
-        <Text style={styles.h2}>Gesundheitsdaten vom Handy</Text>
+      <Card title="Gesundheitsdaten vom Handy" icon="heart">
         <Text style={[styles.muted, { marginBottom: 12 }]}>
           Schritte, Puls, Ruhepuls und Schlafdauer aus {health.sourceName} hier anzeigen – nur lesend. Die Daten bleiben
           auf deinem Gerät.
@@ -74,17 +72,19 @@ export function HealthCard({
   const d = data ?? {};
   const empty = !d.steps && !d.hrAvg && !d.restingHr && !d.sleepMin;
   return (
-    <Card>
-      <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 10 }]}>
-        <Text style={styles.h2}>Aus {health.sourceName}</Text>
-        {busy ? (
+    <Card
+      title={`Aus ${health.sourceName}`}
+      icon="heart"
+      right={
+        busy ? (
           <ActivityIndicator color={colors.primary} />
         ) : (
           <Text onPress={onRefresh} accessibilityRole="button" style={{ color: colors.primary, fontWeight: '600' }}>
             Aktualisieren
           </Text>
-        )}
-      </View>
+        )
+      }
+    >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Tile icon="footsteps" label="Schritte" value={d.steps ? d.steps.toLocaleString('de-DE') : '–'} />
         <Tile icon="heart" label="Ruhepuls" value={d.restingHr ? `${d.restingHr} /min` : '–'} />

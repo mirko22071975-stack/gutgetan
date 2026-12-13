@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { DayHeader } from '../components/DayHeader';
 import { HealthCard } from '../components/HealthCard';
-import { Card, Chips } from '../components/ui';
+import { Card, Chips, Section } from '../components/ui';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
 import { DayLog, Level, SYMPTOMS } from '../types';
 
@@ -39,13 +39,13 @@ export function WellbeingScreen({
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
       <DayHeader day={day} setDay={setDay} />
-      <Text style={[styles.muted, { marginBottom: 12 }]}>
+      <Text style={[styles.muted, { marginBottom: 4 }]}>
         Ein kurzer Check-in, am besten abends. Alles ist freiwillig – auch ein einzelner Wert hilft beim Erkennen von
         Mustern.
       </Text>
 
-      <Card>
-        <Text style={styles.h2}>Energie heute</Text>
+      <Section title="Wie geht es mir?" />
+      <Card title="Energie heute" icon="flash" accent="gold">
         <Text style={[styles.muted, { marginBottom: 10 }]}>0 = keine Energie · 10 = volle Energie</Text>
         <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
           {Array.from({ length: 11 }, (_, i) => {
@@ -76,8 +76,8 @@ export function WellbeingScreen({
         </View>
       </Card>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 10 }]}>Befinden</Text>
+      <Card title="Befinden & Schlaf" icon="partly-sunny">
+        <Text style={styles.label}>Wie geht es dir heute?</Text>
         <Chips<number>
           options={[1, 2, 3, 4, 5].map((v) => ({ value: v, label: MOOD_LABEL[v] }))}
           value={log.mood}
@@ -99,8 +99,8 @@ export function WellbeingScreen({
         onRefresh={onHealthRefresh}
       />
 
-      <Card>
-        <Text style={styles.h2}>Belastung heute</Text>
+      <Section title="Was war heute los?" />
+      <Card title="Belastung heute" icon="trending-up">
         <Text style={[styles.muted, { marginBottom: 10 }]}>Wie viel hast du dir heute abverlangt?</Text>
         <Text style={styles.label}>Körperlich (Haushalt, Wege, Bewegung)</Text>
         <Chips<Level> options={LEVELS} value={log.strainPhysical} onChange={(v) => updateLog({ strainPhysical: toggle(log.strainPhysical, v) })} />
@@ -110,8 +110,8 @@ export function WellbeingScreen({
         <Chips<Level> options={LEVELS} value={log.strainEmotional} onChange={(v) => updateLog({ strainEmotional: toggle(log.strainEmotional, v) })} />
       </Card>
 
-      <Card>
-        <Text style={styles.h2}>Verschlechterung nach Belastung (PEM / „Crash“)?</Text>
+      <Card title="Verschlechterung nach Belastung?" icon="flash-off">
+        <Text style={[styles.text, { fontWeight: '600', marginBottom: 2 }]}>PEM / „Crash“</Text>
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           Deutliche Zunahme der Beschwerden, oft zeitverzögert nach körperlicher, geistiger oder emotionaler Anstrengung.
         </Text>
@@ -128,8 +128,7 @@ export function WellbeingScreen({
         />
       </Card>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 10 }]}>Beschwerden heute</Text>
+      <Card title="Beschwerden heute" icon="medkit">
         <View style={styles.chips}>
           {SYMPTOMS.map((sym) => {
             const active = symptoms.includes(sym);
@@ -149,8 +148,8 @@ export function WellbeingScreen({
         </View>
       </Card>
 
-      <Card>
-        <Text style={styles.h2}>Was hat mir heute gutgetan?</Text>
+      <Section title="Für mich" />
+      <Card title="Was hat mir heute gutgetan?" icon="leaf" accent="gold">
         <Text style={[styles.muted, { marginBottom: 8 }]}>Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.</Text>
         <TextInput
           value={log.good ?? ''}

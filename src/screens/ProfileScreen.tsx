@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
-import { Button, Card, Chips, Field } from '../components/ui';
+import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete } from '../dialog';
 import { health, healthUnavailableReason } from '../health';
@@ -56,7 +56,9 @@ export function ProfileScreen({
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-      <Text style={[styles.h1, { marginBottom: 12 }]}>Profil & Ziel</Text>
+      <Text style={[styles.h1, { marginBottom: 4 }]}>Profil & Ziel</Text>
+
+      <Section title="Allgemein" />
 
       <Pressable
         onPress={() => setShowAbout(true)}
@@ -79,8 +81,7 @@ export function ProfileScreen({
         </SafeAreaView>
       </Modal>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 10 }]}>Darstellung</Text>
+      <Card title="Darstellung" icon="contrast">
         <Chips<'system' | 'light' | 'dark'>
           options={[
             { value: 'system', label: 'Wie iPhone/Android' },
@@ -95,17 +96,11 @@ export function ProfileScreen({
         </Text>
       </Card>
 
-      <Card>
-        <View style={[styles.row, { justifyContent: 'space-between', gap: 12 }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.h2}>Gesundheitsdaten</Text>
-            {health && (
-              <Text style={styles.muted}>
-                {profile.healthEnabled ? `Verbunden mit ${health.sourceName}` : `Mit ${health.sourceName} verknüpfen`}
-              </Text>
-            )}
-          </View>
-          {health && (
+      <Card
+        title="Gesundheitsdaten"
+        icon="heart"
+        right={
+          health ? (
             <Switch
               value={!!profile.healthEnabled}
               onValueChange={(on) => {
@@ -125,10 +120,16 @@ export function ProfileScreen({
               ios_backgroundColor={colors.border}
               accessibilityLabel="Gesundheitsdaten verknüpfen"
             />
-          )}
-        </View>
+          ) : undefined
+        }
+      >
+        {health && (
+          <Text style={[styles.text, { fontWeight: '600' }]}>
+            {profile.healthEnabled ? `Verbunden mit ${health.sourceName}` : `Mit ${health.sourceName} verknüpfen`}
+          </Text>
+        )}
         {!health ? (
-          <Text style={[styles.muted, { marginTop: 8 }]}>{healthUnavailableReason}</Text>
+          <Text style={styles.muted}>{healthUnavailableReason}</Text>
         ) : (
           <>
             <Text style={[styles.muted, { marginTop: 10, lineHeight: 19 }]}>
@@ -166,8 +167,8 @@ export function ProfileScreen({
         )}
       </Card>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 12 }]}>Angaben</Text>
+      <Section title="Ziele" />
+      <Card title="Angaben" icon="person">
         <Text style={styles.label}>Geschlecht (für die Formel)</Text>
         <Chips<Sex>
           options={[
@@ -202,8 +203,8 @@ export function ProfileScreen({
         />
       </Card>
 
-      <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
-        <Text style={styles.h2}>Dein Tagesziel: {dailyGoal(profile)} kcal</Text>
+      <Card title="Dein Tagesziel" icon="flag" accent="gold">
+        <Text style={styles.h2}>{dailyGoal(profile)} kcal</Text>
         {b !== undefined && t !== undefined ? (
           <Text style={[styles.muted, { marginTop: 6 }]}>
             Grundumsatz ca. {Math.round(b)} kcal · Gesamtumsatz ca. {Math.round(t)} kcal
@@ -219,8 +220,7 @@ export function ProfileScreen({
         </Text>
       </Card>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 8 }]}>Eigenes Ziel (optional)</Text>
+      <Card title="Eigenes Ziel (optional)" icon="create">
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           Z. B. wenn du mit Ärztin, Arzt oder Ernährungsberatung einen Wert vereinbart hast.
         </Text>
@@ -237,8 +237,7 @@ export function ProfileScreen({
         />
       </Card>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 8 }]}>Trinkziel</Text>
+      <Card title="Trinkziel" icon="water">
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           Als Orientierung gelten für Erwachsene etwa 1,5 Liter Getränke pro Tag; bei Hitze, Fieber oder Bewegung mehr.
           Bei Herz- oder Nierenerkrankungen – oder wenn ärztlich mehr Flüssigkeit empfohlen wurde (z. B. bei
@@ -257,8 +256,8 @@ export function ProfileScreen({
         />
       </Card>
 
-      <Card>
-        <Text style={[styles.h2, { marginBottom: 6 }]}>Gut zu wissen</Text>
+      <Section title="Info" />
+      <Card title="Gut zu wissen" icon="information-circle">
         <Text style={[styles.muted, { lineHeight: 19 }]}>
           Die App hilft beim Beobachten und Reflektieren – sie ersetzt keine ärztliche oder ernährungstherapeutische
           Beratung. Bei chronischen Erkrankungen (z. B. Long COVID, ME/CFS), in Schwangerschaft und Stillzeit, bei

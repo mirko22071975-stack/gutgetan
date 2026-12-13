@@ -21,14 +21,16 @@ export function WaterCard({
   const total = ml + fromDrinks;
   const { colors, styles } = useTheme();
   return (
-    <Card>
-      <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 8 }]}>
-        <Text style={styles.h2}>Trinken</Text>
+    <Card
+      title="Trinken"
+      icon="water"
+      right={
         <Text style={styles.text}>
           <Text style={{ fontWeight: '700', color: colors.water }}>{(total / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} l</Text>
           <Text style={styles.muted}> / {(goal / 1000).toLocaleString('de-DE')} l</Text>
         </Text>
-      </View>
+      }
+    >
       <ProgressBar value={total} max={goal} color={colors.water} />
       <View style={[styles.row, { gap: 8, marginTop: 12, flexWrap: 'wrap' }]}>
         {STEPS.map((s) => (
