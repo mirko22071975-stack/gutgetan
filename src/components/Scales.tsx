@@ -71,11 +71,29 @@ export function IconScale({
   );
 }
 
-const ENERGY_WORD = (e: number) =>
+export const MOOD_ICONS: MciName[] = [
+  'emoticon-cry-outline',
+  'emoticon-sad-outline',
+  'emoticon-neutral-outline',
+  'emoticon-happy-outline',
+  'emoticon-excited-outline',
+];
+
+export const ENERGY_WORD = (e: number) =>
   e <= 1 ? 'kaum Energie' : e <= 3 ? 'wenig Energie' : e <= 6 ? 'mittlere Energie' : e <= 8 ? 'gute Energie' : 'viel Energie';
 
 /** Energie 0–10 als ansteigende Balken – Antippen wählt den Wert. */
-export function EnergyMeter({ value, onChange }: { value?: number; onChange: (v: number | undefined) => void }) {
+export function EnergyMeter({
+  value,
+  onChange,
+  compact,
+}: {
+  value?: number;
+  onChange: (v: number | undefined) => void;
+  /** kleinere Variante für den Kurz-Check-in */
+  compact?: boolean;
+}) {
+  const H = compact ? 48 : 74;
   const { colors, styles } = useTheme();
   const scale = useScale();
   const colorFor = (e: number) => scale[Math.min(4, Math.floor(e / 2.2))];
@@ -83,7 +101,7 @@ export function EnergyMeter({ value, onChange }: { value?: number; onChange: (v:
   return (
     <View>
       <View style={[styles.row, { alignItems: 'baseline', gap: 8, marginBottom: 10 }]}>
-        <Text style={{ fontSize: 34, fontWeight: '800', color: value !== undefined ? c : colors.border }}>
+        <Text style={{ fontSize: compact ? 26 : 34, fontWeight: '800', color: value !== undefined ? c : colors.border }}>
           {value ?? '–'}
         </Text>
         <Text style={[styles.muted, { fontSize: 15 }]}>/ 10</Text>
@@ -91,7 +109,7 @@ export function EnergyMeter({ value, onChange }: { value?: number; onChange: (v:
           {value !== undefined ? ENERGY_WORD(value) : 'Tippe auf einen Balken'}
         </Text>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 74 }} accessibilityRole="adjustable" accessibilityLabel="Energie von 0 bis 10">
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: H }} accessibilityRole="adjustable" accessibilityLabel="Energie von 0 bis 10">
         {Array.from({ length: 11 }, (_, i) => {
           const on = value !== undefined && i <= value;
           return (
@@ -104,7 +122,7 @@ export function EnergyMeter({ value, onChange }: { value?: number; onChange: (v:
               hitSlop={{ top: 20 }}
               style={({ pressed }) => ({
                 flex: 1,
-                height: 18 + i * 5.6,
+                height: (compact ? 12 : 18) + i * (compact ? 3.6 : 5.6),
                 borderRadius: 6,
                 backgroundColor: on ? c : colors.border,
                 opacity: pressed ? 0.7 : on ? 1 : 0.8,
