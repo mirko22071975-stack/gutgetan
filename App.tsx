@@ -181,7 +181,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   const [tabH, setTabH] = useState(64);
   const showTabs = data.loaded && !!data.profile.welcomeSeen;
   // Leiste leicht durchscheinend: Inhalt gleitet beim Scrollen sichtbar darunter durch.
-  const tabBg = dark ? 'rgba(22, 38, 56, 0.78)' : 'rgba(255, 255, 255, 0.78)';
+  const tabBg = dark ? 'rgba(22, 38, 56, 0.6)' : 'rgba(255, 255, 255, 0.6)';
   const profileProps = {
     profile: data.profile,
     setProfile: data.setProfile,
