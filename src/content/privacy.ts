@@ -5,15 +5,23 @@ import { tk } from '../i18n';
 
 export const PRIVACY_UPDATED = tk('Dezember 2026');
 
-export const PRIVACY: { title: string; text: string }[] = [
+/** analytics: nur zeigen, wenn die Nutzungszählung aktiv ist (true) bzw. nicht aktiv ist (false). */
+export const PRIVACY: { title: string; text: string; analytics?: boolean }[] = [
   {
     title: tk('Verantwortlich'),
     text: tk('Mirko Niederprüm\nKnüllstraße 22a\n37671 Höxter\nE-Mail: gesundmitmirko@gmx.de'),
   },
   {
     title: tk('Das Wichtigste in Kürze'),
+    analytics: false,
     text:
       tk('Gutgetan speichert alles, was du einträgst, nur auf deinem Gerät. Es gibt kein Konto, keinen eigenen Server, keine Werbung und keine Analyse- oder Tracking-Dienste. Niemand außer dir sieht deine Einträge – es sei denn, du teilst sie selbst.'),
+  },
+  {
+    title: tk('Das Wichtigste in Kürze'),
+    analytics: true,
+    text:
+      tk('Gutgetan speichert alles, was du einträgst, nur auf deinem Gerät. Es gibt kein Konto, keinen eigenen Server, keine Werbung und kein Tracking. Die Web-Version zählt lediglich anonym, wie oft sie geöffnet wird – ohne Cookies und ohne deine Einträge (siehe „Anonyme Nutzungszählung“). Niemand außer dir sieht deine Einträge – es sei denn, du teilst sie selbst.'),
   },
   {
     title: tk('Welche Daten die App verarbeitet'),
@@ -48,6 +56,12 @@ export const PRIVACY: { title: string; text: string }[] = [
     title: tk('Web-Version'),
     text:
       tk('Die Web-Version wird über GitHub Pages (GitHub, Inc., USA) bereitgestellt. Beim Aufruf verarbeitet GitHub technisch notwendige Zugriffsdaten wie die IP-Adresse. Deine Einträge bleiben im Speicher deines Browsers.'),
+  },
+  {
+    title: tk('Anonyme Nutzungszählung (Web-Version)'),
+    analytics: true,
+    text:
+      tk('Damit ich sehe, wie viele Menschen Gutgetan nutzen, zählt die Web-Version Aufrufe mit Pirsch Analytics. Anbieter ist die Emvi Software GmbH, Nickelstraße 1b, 33378 Rheda-Wiedenbrück; die Server stehen in Deutschland. Beim Öffnen der App werden übertragen: die aufgerufene Adresse, die Seite, von der du kommst, Browser, Betriebssystem, Bildschirmgröße, Sprache und das aus der IP-Adresse abgeleitete Land. Aus IP-Adresse, Browserkennung, Datum und einem geheimen Zufallswert bildet Pirsch eine nicht umkehrbare Kennung, um Mehrfachaufrufe am selben Tag zu erkennen; die IP-Adresse selbst wird nicht gespeichert. Es werden keine Cookies gesetzt und keine deiner Einträge, Gesundheitsdaten oder Eingaben übertragen. Rechtsgrundlage ist mein berechtigtes Interesse, das Angebot zu verbessern (Art. 6 Abs. 1 lit. f DSGVO); mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung. Du kannst jederzeit widersprechen: Menü ☰ › „Anonyme Nutzungszählung“ ausschalten. Die Browser-Einstellung „Do Not Track“ wird ebenfalls beachtet. Die installierte App auf iPhone und Android zählt nicht.'),
   },
   {
     title: tk('Löschen'),

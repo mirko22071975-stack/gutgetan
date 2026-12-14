@@ -8,6 +8,7 @@ import { APP } from '../content/about';
 import appJson from '../../app.json';
 import { PrivacyScreen } from './PrivacyScreen';
 import { FEEDBACK_EMAIL, sendFeedback } from '../feedback';
+import { ANALYTICS_AVAILABLE } from '../analytics';
 import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareReport as shareReportText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
@@ -717,6 +718,28 @@ export function ProfileScreen({
         </Text>
       </Card>
 
+      {ANALYTICS_AVAILABLE && (
+        <Card
+          title={t("Anonyme Nutzungszählung")}
+          icon="stats-chart"
+          right={
+            <Switch
+              value={!profile.analyticsOff}
+              onValueChange={(on) => update({ analyticsOff: on ? undefined : true })}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={Platform.OS !== 'ios' ? (!profile.analyticsOff ? colors.onPrimary : colors.card) : undefined}
+              ios_backgroundColor={colors.border}
+              accessibilityLabel={t("Anonyme Nutzungszählung")}
+            />
+          }
+        >
+          <Text style={styles.muted}>
+            {profile.analyticsOff
+              ? t("Ausgeschaltet – diese App wird nicht mitgezählt.")
+              : t("Zählt nur, wie oft die Web-Version geöffnet wird – ohne Cookies, ohne deine Einträge. So sehe ich, ob Gutgetan genutzt wird. Danke!")}
+          </Text>
+        </Card>
+      )}
       {menuRow('shield-checkmark-outline', t("Datenschutzerklärung"), t("Welche Daten die App verarbeitet – und welche nicht"), () => setShowPrivacy(true))}
       <Modal visible={showPrivacy} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowPrivacy(false)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>

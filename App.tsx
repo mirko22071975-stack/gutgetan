@@ -21,6 +21,7 @@ import { useAppData } from './src/storage';
 import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
 import { Lang, setLang, t, tk } from './src/i18n';
+import { applyAnalytics } from './src/analytics';
 
 type Tab = 'heute' | 'befinden' | 'verlauf' | 'profil';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -126,6 +127,11 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder, data.profile.pauseReminder);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.loaded, reminderKey]);
+
+  // Anonyme Nutzungszählung (nur Web, nur wenn nicht ausgeschaltet) – erst, wenn die Einstellungen geladen sind
+  useEffect(() => {
+    if (data.loaded) applyAnalytics(!data.profile.analyticsOff);
+  }, [data.loaded, data.profile.analyticsOff]);
 
   // Tipp auf eine Erinnerung öffnet den passenden Bereich für heute
   useEffect(

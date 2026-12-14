@@ -112,6 +112,8 @@ export interface Profile {
   modules?: ObsModule[];
   /** selbst angelegte Beschwerden (erscheinen zusätzlich zur festen Auswahl) */
   customSymptoms?: string[];
+  /** anonyme Nutzungszählung der Web-Version ausgeschaltet */
+  analyticsOff?: boolean;
   /** Erinnerung an bewusste Pausen */
   pauseReminder?: DrinkReminder;
 }
