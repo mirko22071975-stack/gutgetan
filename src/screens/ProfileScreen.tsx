@@ -25,6 +25,7 @@ import {
 } from '../reminders';
 import { Activity, Diary, DrinkReminder, EveningReminder, GoalMode, Profile, Sex } from '../types';
 import { LANGUAGES, Lang, getLang, locale, t, tk } from '../i18n';
+import { useTabSpace } from '../tabSpace';
 
 const ACTIVITY: { value: Activity; label: string; hint: string }[] = [
   { value: 1.2, label: tk("Kaum aktiv"), hint: tk("überwiegend sitzend/liegend, wenig Bewegung") },
@@ -63,6 +64,7 @@ export function ProfileScreen({
 }) {
   const isMenu = part === 'menu';
   const { colors, styles, fs, quiet } = useTheme();
+  const tabSpace = useTabSpace();
   const [age, setAge] = useState(profile.age?.toString() ?? '');
   const [height, setHeight] = useState(profile.heightCm?.toString() ?? '');
   const [weight, setWeight] = useState(profile.weightKg?.toString() ?? '');
@@ -169,7 +171,7 @@ export function ProfileScreen({
   const activityHint = ACTIVITY.find((a) => a.value === profile.activity)?.hint;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 + (isMenu ? 0 : tabSpace) }} keyboardShouldPersistTaps="handled">
       {!isMenu && (
         <>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>

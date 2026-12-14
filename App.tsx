@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, Platform, Pressable, Text, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TabSpace } from './src/tabSpace';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
@@ -176,6 +177,11 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   }, [data.setProfile]);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const insets = useSafeAreaInsets();
+  const [tabH, setTabH] = useState(64);
+  const showTabs = data.loaded && !!data.profile.welcomeSeen;
+  // Leiste leicht durchscheinend: Inhalt gleitet beim Scrollen sichtbar darunter durch.
+  const tabBg = dark ? 'rgba(22, 38, 56, 0.78)' : 'rgba(255, 255, 255, 0.78)';
   const profileProps = {
     profile: data.profile,
     setProfile: data.setProfile,
@@ -201,7 +207,8 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={showTabs ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}>
+      <TabSpace.Provider value={showTabs ? tabH : 0}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       {!data.loaded ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -301,7 +308,25 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
         </View>
       )}
       {data.loaded && data.profile.welcomeSeen && (
-      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card }}>
+      <View
+        onLayout={(e) => setTabH(Math.round(e.nativeEvent.layout.height))}
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            flexDirection: 'row',
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            backgroundColor: tabBg,
+            paddingBottom: insets.bottom,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          },
+          Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px) saturate(160%)', WebkitBackdropFilter: 'blur(14px) saturate(160%)' } as object) : null,
+        ]}
+      >
         {TABS.map((tb) => {
           const active = tb.key === tab;
           return (
@@ -333,6 +358,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
         })}
       </View>
       )}
+      </TabSpace.Provider>
     </SafeAreaView>
   );
 }

@@ -11,6 +11,7 @@ import { WeeklyReview } from '../components/WeeklyReview';
 import { SleepHistory } from '../components/SleepHistory';
 import { weekStart, weekSummary } from '../insights';
 import { locale, t, tk } from '../i18n';
+import { useTabSpace } from '../tabSpace';
 
 const WD = [tk("So"), tk("Mo"), tk("Di"), tk("Mi"), tk("Do"), tk("Fr"), tk("Sa")];
 const CHART_H = 160;
@@ -33,6 +34,7 @@ export function HistoryScreen({
   footer?: React.ReactNode;
 }) {
   const { colors, styles, fs, quiet } = useTheme();
+  const tabSpace = useTabSpace();
   const [reviewWeek, setReviewWeek] = useState<'diese' | 'letzte'>('diese');
   const days = useMemo(() => {
     const today = new Date();
@@ -82,7 +84,7 @@ export function HistoryScreen({
   );
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 + tabSpace }}>
       <Text style={[styles.h1, { marginBottom: 4 }]}>{t("Verlauf")}</Text>
       <Section title={t("Rückblick")} />
       <View style={[styles.chips, { marginBottom: 8 }]}>

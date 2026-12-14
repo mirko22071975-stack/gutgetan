@@ -16,6 +16,7 @@ import { treasures } from '../insights';
 import { TreasureScreen } from './TreasureScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { t } from '../i18n';
+import { useTabSpace } from '../tabSpace';
 
 
 export function WellbeingScreen({
@@ -56,6 +57,7 @@ export function WellbeingScreen({
   footer?: React.ReactNode;
 }) {
   const { colors, styles, fs } = useTheme();
+  const tabSpace = useTabSpace();
   const scale = useScale();
   const [showTreasure, setShowTreasure] = useState(false);
   const treasureCount = treasures(logs).length;
@@ -73,7 +75,7 @@ export function WellbeingScreen({
   }, [crash, day]);
 
   return (
-    <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 32 + tabSpace }} keyboardShouldPersistTaps="handled">
       <DayHeader day={day} setDay={setDay} />
       {crash ? (
         <View style={[styles.row, { gap: 10, padding: 14, borderRadius: 16, marginBottom: 4, backgroundColor: scale[0] + '26', alignItems: 'flex-start' }]}>

@@ -12,6 +12,7 @@ import { WaterCard } from '../components/WaterCard';
 import { DayLog, Diary, Entry, Food, Logs, Meal, MEALS, Profile, QuickItem } from '../types';
 import { quickKey, recentItems, toQuick } from '../quick';
 import { t } from '../i18n';
+import { useTabSpace } from '../tabSpace';
 
 /** Gedämpfte Farbe je Mahlzeit – nur für Symbol und Balken. */
 const MEAL_COLOR_LIGHT: Record<Meal, string> = {
@@ -90,6 +91,7 @@ export function TodayScreen({
   footer?: React.ReactNode;
 }) {
   const { colors, styles, dark, fs, quiet } = useTheme();
+  const tabSpace = useTabSpace();
   const isToday = dateKey(day) === dateKey(new Date());
   const nowMeal = mealForNow();
   const [modalMeal, setModalMeal] = useState<Meal | null>(null);
@@ -126,7 +128,7 @@ export function TodayScreen({
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 + tabSpace }}>
         <DayHeader day={day} setDay={setDay} />
 
         <TodayTop
