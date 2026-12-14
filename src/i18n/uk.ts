@@ -460,7 +460,6 @@ const d: Record<string, string> = {
   "Abbrechen": "Скасувати",
   "Health Connect ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.": "Health Connect недоступний у цій версії застосунку (напр. в Expo Go). Для цього потрібен встановлений застосунок з окремої збірки.",
   "Apple Health ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.": "Apple Health недоступний у цій версії застосунку (напр. в Expo Go). Для цього потрібен встановлений застосунок з окремої збірки.",
-  "Gesundheitsdaten gibt es nur in der installierten App auf iPhone (Apple Health) oder Android (Health Connect) – nicht in der Web-Version und nicht in Expo Go.": "Дані про здоровʼя доступні лише у встановленому застосунку на iPhone (Apple Health) або Android (Health Connect) – не у веб-версії й не в Expo Go.",
   "HTTP {0}": "HTTP {0}",
   "Produkt {0}": "Продукт {0}",
   "Scheiben": "скибки",
@@ -843,5 +842,7 @@ const d: Record<string, string> = {
   "„{0}“ entfernen": "Прибрати «{0}»",
   "{0}: {1} Uhr": "{0}: {1}",
   "Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen.": "Близько {0} у ліжку – це не те саме, що сон.",
+  "Ø Energie: {0}/10 ({1} Tag erfasst)": "Ø енергія: {0}/10 (записано днів: {1})",
+  "Die Verknüpfung mit Apple Health oder Health Connect gibt es nur in der installierten App auf iPhone oder Android – nicht in der Web-Version.": "Підключення до Apple Health або Health Connect доступне лише у встановленому застосунку на iPhone чи Android – не у веб-версії.",
 };
 export default d;

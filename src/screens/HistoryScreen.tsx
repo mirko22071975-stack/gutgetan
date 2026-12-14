@@ -1,10 +1,10 @@
 import { useTheme } from '../theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Section } from '../components/ui';
 import { buildReport } from '../report';
-import { notify } from '../dialog';
+import { shareReport } from '../backup';
 import { addDays, dateKey, sum, waterTotal } from '../calc';
 import { Diary, Logs, Plan } from '../types';
 import { WeeklyReview } from '../components/WeeklyReview';
@@ -59,13 +59,7 @@ export function HistoryScreen({
     });
   }, [logs, diary]);
 
-  const share = async () => {
-    try {
-      await Share.share({ message: buildReport(diary, logs, 7) });
-    } catch {
-      notify(t("Teilen nicht möglich"), t("Der Bericht konnte nicht geteilt werden."));
-    }
-  };
+  const share = () => shareReport(buildReport(diary, logs, 7));
 
   const hasHealth = pacing.some((x) => x.steps || x.restingHr);
   const maxSteps = Math.max(1, ...pacing.map((x) => x.steps ?? 0));

@@ -5,4 +5,4 @@ export * from './types';
 
 export const health: HealthApi | null = null;
 export const healthUnavailableReason =
-  tk("Gesundheitsdaten gibt es nur in der installierten App auf iPhone (Apple Health) oder Android (Health Connect) – nicht in der Web-Version und nicht in Expo Go.");
+  tk("Die Verknüpfung mit Apple Health oder Health Connect gibt es nur in der installierten App auf iPhone oder Android – nicht in der Web-Version.");

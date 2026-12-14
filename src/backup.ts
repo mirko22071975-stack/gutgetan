@@ -2,6 +2,7 @@ import { Platform, Share } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Diary, Food, Logs, Profile, QuickItem } from './types';
 import { t } from './i18n';
+import { notify } from './dialog';
 
 /**
  * Datensicherung: alle Einträge als eine JSON-Datei – zum Aufbewahren oder für ein neues Handy.
@@ -123,4 +124,15 @@ export async function shareText(text: string, fileName: string): Promise<'shared
   }
   downloadText(fileName, text, 'text/plain');
   return 'downloaded';
+}
+
+/** Wochenbericht teilen – überall gleich (Verlauf und Menü), mit Rückmeldung, was passiert ist. */
+export async function shareReport(text: string) {
+  try {
+    const r = await shareText(text, 'gutgetan-wochenbericht.txt');
+    if (r === 'copied') notify(t('Kopiert'), t('Der Wochenbericht ist in der Zwischenablage – du kannst ihn z. B. in eine Mail einfügen.'));
+    if (r === 'downloaded') notify(t('Gespeichert'), t('Der Wochenbericht wurde als Textdatei heruntergeladen.'));
+  } catch {
+    notify(t('Teilen nicht möglich'), t('Der Bericht konnte nicht geteilt werden.'));
+  }
 }

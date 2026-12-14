@@ -460,7 +460,6 @@ const d: Record<string, string> = {
   "Abbrechen": "Cancel",
   "Health Connect ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.": "Health Connect is not available in this app version (e.g. in Expo Go). The installed app from a separate build is required.",
   "Apple Health ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.": "Apple Health is not available in this app version (e.g. in Expo Go). The installed app from a separate build is required.",
-  "Gesundheitsdaten gibt es nur in der installierten App auf iPhone (Apple Health) oder Android (Health Connect) – nicht in der Web-Version und nicht in Expo Go.": "Health data is only available in the installed app on iPhone (Apple Health) or Android (Health Connect) – not in the web version and not in Expo Go.",
   "HTTP {0}": "HTTP {0}",
   "Produkt {0}": "Product {0}",
   "Scheiben": "slices",
@@ -831,5 +830,7 @@ const d: Record<string, string> = {
   "„{0}“ entfernen": "Remove “{0}”",
   "{0}: {1} Uhr": "{0}: {1}",
   "Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen.": "About {0} in bed – that is not the same as sleep.",
+  "Ø Energie: {0}/10 ({1} Tag erfasst)": "Ø energy: {0}/10 ({1} day logged)",
+  "Die Verknüpfung mit Apple Health oder Health Connect gibt es nur in der installierten App auf iPhone oder Android – nicht in der Web-Version.": "Linking with Apple Health or Health Connect is only available in the installed app on iPhone or Android – not in the web version.",
 };
 export default d;

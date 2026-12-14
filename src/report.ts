@@ -60,7 +60,7 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
   const head: string[] = [t("Wochenbericht ({0} Tage bis {1})", days, today.toLocaleDateString(locale())), ''];
   if (energies.length) {
     const avg = energies.reduce((a, b) => a + b, 0) / energies.length;
-    head.push(t("Ø Energie: {0}/10 ({1} Tage erfasst)", avg.toLocaleString(locale(), { maximumFractionDigits: 1 }), energies.length));
+    head.push(t(energies.length === 1 ? "Ø Energie: {0}/10 ({1} Tag erfasst)" : "Ø Energie: {0}/10 ({1} Tage erfasst)", avg.toLocaleString(locale(), { maximumFractionDigits: 1 }), energies.length));
   }
   head.push(t("Tage mit PEM: {0}", pemDays));
   const top = Object.entries(symptomCount).sort((a, b) => b[1] - a[1]).slice(0, 3);

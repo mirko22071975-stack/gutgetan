@@ -8,7 +8,7 @@ import { APP } from '../content/about';
 import appJson from '../../app.json';
 import { PrivacyScreen } from './PrivacyScreen';
 import { FEEDBACK_EMAIL, sendFeedback } from '../feedback';
-import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareText } from '../backup';
+import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareReport as shareReportText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete, notify } from '../dialog';
@@ -72,13 +72,7 @@ export function ProfileScreen({
 
   const shareReport = async () => {
     if (!getReport) return;
-    try {
-      const r = await shareText(getReport(), 'gutgetan-wochenbericht.txt');
-      if (r === 'copied') notify(t("Kopiert"), t("Der Wochenbericht ist in der Zwischenablage – du kannst ihn z. B. in eine Mail einfügen."));
-      if (r === 'downloaded') notify(t("Gespeichert"), t("Der Wochenbericht wurde als Textdatei heruntergeladen."));
-    } catch {
-      notify(t("Teilen nicht möglich"), t("Der Bericht konnte nicht geteilt werden."));
-    }
+    await shareReportText(getReport());
   };
 
   const makeBackup = async () => {
