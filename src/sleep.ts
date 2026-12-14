@@ -96,11 +96,11 @@ function compareNextSleep(
  * Vorsichtige Beobachtungen aus den letzten 4 Wochen – nur, wenn genug Daten da sind.
  * Bewusst als Beobachtung formuliert, nicht als Ursache.
  */
-export function sleepInsights(logs: Logs, diary: Record<string, Entry[]>, today = new Date()): string[] {
+export function sleepInsights(logs: Logs, diary: Record<string, Entry[]>, today = new Date(), caffeine = true): string[] {
   const days = Array.from({ length: 28 }, (_, i) => addDays(today, -i - 1)); // ohne heute (Folgenacht fehlt)
   const out: string[] = [];
 
-  const caf = compareNextSleep(logs, days, (d) => {
+  const caf = caffeine && compareNextSleep(logs, days, (d) => {
     const e = diary[dateKey(d)];
     if (!e?.length) return undefined; // kein Tagebuch → keine Aussage
     return lateCaffeine(e, caffeineCutoff(logs, d), d).length > 0;

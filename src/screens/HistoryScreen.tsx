@@ -6,7 +6,7 @@ import { Button, Card, Section } from '../components/ui';
 import { buildReport } from '../report';
 import { shareReport } from '../backup';
 import { addDays, dateKey, sum, waterTotal } from '../calc';
-import { Diary, Logs, Plan } from '../types';
+import { Diary, Logs, ObsModule, Plan } from '../types';
 import { WeeklyReview } from '../components/WeeklyReview';
 import { SleepHistory } from '../components/SleepHistory';
 import { weekStart, weekSummary } from '../insights';
@@ -21,6 +21,7 @@ export function HistoryScreen({
   goal,
   waterGoal,
   plans,
+  modules,
   footer,
 }: {
   diary: Diary;
@@ -28,6 +29,7 @@ export function HistoryScreen({
   goal: number;
   waterGoal: number;
   plans: Plan[];
+  modules: ObsModule[];
   footer?: React.ReactNode;
 }) {
   const { colors, styles, fs, quiet } = useTheme();
@@ -59,7 +61,7 @@ export function HistoryScreen({
     });
   }, [logs, diary]);
 
-  const share = () => shareReport(buildReport(diary, logs, 7));
+  const share = () => shareReport(buildReport(diary, logs, 7, modules.includes('koffein')));
 
   const hasHealth = pacing.some((x) => x.steps || x.restingHr);
   const maxSteps = Math.max(1, ...pacing.map((x) => x.steps ?? 0));
@@ -162,7 +164,7 @@ export function HistoryScreen({
         </Text>
       </Card>
 
-      <SleepHistory logs={logs} diary={diary} />
+      <SleepHistory logs={logs} diary={diary} modules={modules} />
 
       {hasHealth && (
         <Card title={t("Schritte & Ruhepuls – 14 Tage")} icon="heart">

@@ -4,7 +4,8 @@ import { caffeineCutoff, hhmm, lateCaffeine } from './sleep';
 import { locale, t } from './i18n';
 
 /** Wochenbericht als Text – z. B. zum Teilen mit Coach, Ärztin oder Arzt. */
-export function buildReport(diary: Diary, logs: Logs, days = 7): string {
+/** caffeine: spätes Koffein aus dem Tagebuch nur zeigen, wenn der Baustein „Koffein-Hinweis“ gewählt ist. */
+export function buildReport(diary: Diary, logs: Logs, days = 7, caffeine = false): string {
   const today = new Date();
   const lines: string[] = [];
   const energies: number[] = [];
@@ -51,7 +52,7 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
     const wd = [t("So"), t("Mo"), t("Di"), t("Mi"), t("Do"), t("Fr"), t("Sa")][d.getDay()];
     lines.push(`${wd} ${d.getDate()}.${d.getMonth() + 1}.: ${parts.length ? parts.join(' · ') : t("keine Angaben")}`);
     if (log.routine?.length) lines.push('   ' + t('Abend: {0}', log.routine.map((x) => t(x)).join(', ')));
-    const late = lateCaffeine(entries, caffeineCutoff(logs, d), d);
+    const late = caffeine ? lateCaffeine(entries, caffeineCutoff(logs, d), d) : [];
     if (late.length) lines.push('   ' + t('Koffein spät: {0}', late.map((c) => `${c.name} ${hhmm(c.time)}`).join(', ')));
     if (log.good?.trim()) lines.push('   ' + t('Gutgetan: {0}', log.good.trim()));
     if (log.note?.trim()) lines.push('   ' + t('Notiz: {0}', log.note.trim()));

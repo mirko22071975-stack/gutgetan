@@ -191,7 +191,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
       data.setLogs(() => d.logs);
       data.setFavorites(() => d.favorites);
     },
-    getReport: () => buildReport(data.diary, data.logs, 7),
+    getReport: () => buildReport(data.diary, data.logs, 7, (data.profile.modules ?? []).includes('koffein')),
   };
 
   return (
@@ -256,7 +256,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           )}
           {tab === 'verlauf' && (
             <HistoryScreen
-              footer={<NextButton tab={tab} setTab={setTab} />} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} />
+              footer={<NextButton tab={tab} setTab={setTab} />} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} modules={data.profile.modules ?? []} />
           )}
           {tab === 'profil' && (
             <ProfileScreen

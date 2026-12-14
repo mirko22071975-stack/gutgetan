@@ -844,5 +844,6 @@ const d: Record<string, string> = {
   "Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen.": "Около {0} в постели – это не то же самое, что сон.",
   "Ø Energie: {0}/10 ({1} Tag erfasst)": "Ø энергия: {0}/10 (записано дней: {1})",
   "Die Verknüpfung mit Apple Health oder Health Connect gibt es nur in der installierten App auf iPhone oder Android – nicht in der Web-Version.": "Подключение к Apple Health или Health Connect доступно только в установленном приложении на iPhone или Android – не в веб-версии.",
+  "Meine Beobachtungen – 7 Tage": "Мои наблюдения – 7 дней",
 };
 export default d;
