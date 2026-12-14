@@ -36,3 +36,28 @@ export async function sendFeedback() {
     notify(t('Kein Mailprogramm gefunden'), t('Schreib deine Rückmeldung gern direkt an {0}.', FEEDBACK_EMAIL));
   }
 }
+
+/** „Ich teste mit": kurze Mail, damit Mirko weiß, wer dabei ist – ganz ohne Zähler oder Dritte. */
+export async function sendJoin() {
+  const lang = LANGUAGES.find((l) => l.value === getLang())?.label ?? getLang();
+  const subject = t('Ich teste Gutgetan mit');
+  const body = [
+    t('Hallo Mirko, ich teste Gutgetan mit.'),
+    '',
+    t('Mein Gerät (z. B. iPhone, Android, Computer):'),
+    '',
+    '',
+    '---',
+    `Gutgetan ${appJson.expo.version} · ${PLATFORM[Platform.OS] ?? Platform.OS} · ${lang}`,
+  ].join('\n');
+  const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  try {
+    if (Platform.OS === 'web') {
+      window.location.href = url;
+      return;
+    }
+    await Linking.openURL(url);
+  } catch {
+    notify(t('Kein Mailprogramm gefunden'), t('Schreib deine Rückmeldung gern direkt an {0}.', FEEDBACK_EMAIL));
+  }
+}

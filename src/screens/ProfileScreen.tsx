@@ -7,7 +7,7 @@ import { WelcomeScreen } from './WelcomeScreen';
 import { APP } from '../content/about';
 import appJson from '../../app.json';
 import { PrivacyScreen } from './PrivacyScreen';
-import { FEEDBACK_EMAIL, sendFeedback } from '../feedback';
+import { FEEDBACK_EMAIL, sendFeedback, sendJoin } from '../feedback';
 import { ANALYTICS_AVAILABLE } from '../analytics';
 import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareReport as shareReportText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
@@ -690,6 +690,7 @@ export function ProfileScreen({
       />
 
       <Section title={t("Info")} />
+      {menuRow('hand-right-outline', t("Ich teste mit"), t("Kurze Mail an Mirko – so weiß er, wer dabei ist"), sendJoin)}
       {menuRow('chatbubble-ellipses-outline', t("Feedback geben"), t("Lob, Kritik oder Fehler – per E-Mail an {0}", FEEDBACK_EMAIL), sendFeedback)}
       <Pressable
         onPress={() => setShowAbout(true)}
