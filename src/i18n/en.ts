@@ -825,5 +825,11 @@ const d: Record<string, string> = {
   "Was genau? (optional) – z. B. Knie links, seit dem Einkaufen": "What exactly? (optional) – e.g. left knee, since shopping",
   "Was genau? (optional)": "What exactly? (optional)",
   "Eigene Beschwerden: lange drücken zum Entfernen.": "Your own symptoms: long-press to remove.",
+  "Eigene Beschwerden bearbeiten": "Edit your own symptoms",
+  "Tippe auf ×, um eine eigene Beschwerde aus der Auswahl zu entfernen. Bisherige Einträge bleiben erhalten.": "Tap × to remove one of your own symptoms from the list. Earlier entries are kept.",
+  "{0} löschen": "Delete {0}",
+  "„{0}“ entfernen": "Remove “{0}”",
+  "{0}: {1} Uhr": "{0}: {1}",
+  "Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen.": "About {0} in bed – that is not the same as sleep.",
 };
 export default d;

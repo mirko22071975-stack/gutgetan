@@ -198,10 +198,18 @@ function TimeStepper({
       ) : (
         <>
           {btn(-15, 'remove', t("{0} 15 Minuten früher", label))}
-          <Pressable onLongPress={() => onChange(undefined)} accessibilityLabel={t("{0}: {1} Uhr. Lange drücken zum Löschen", label, hhmm(value))}>
-            <Text style={{ fontSize: fs(20), fontWeight: '700', color: colors.text, minWidth: 62, textAlign: 'center' }}>{hhmm(value)}</Text>
+          <Pressable onLongPress={() => onChange(undefined)} accessibilityLabel={t("{0}: {1} Uhr", label, hhmm(value))}>
+            <Text style={{ fontSize: fs(20), fontWeight: '700', color: colors.text, width: fs(72), textAlign: 'center' }}>{hhmm(value)}</Text>
           </Pressable>
           {btn(15, 'add', t("{0} 15 Minuten später", label))}
+          <Pressable
+            onPress={() => onChange(undefined)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("{0} löschen", label)}
+          >
+            <Ionicons name="close" size={18} color={colors.muted} />
+          </Pressable>
         </>
       )}
     </View>
@@ -233,7 +241,7 @@ function SleepTimes({ log, updateLog, logs, day }: { log: DayLog; updateLog: (p:
       />
       {inBed !== undefined && (
         <Text style={[styles.muted, { marginTop: 6, lineHeight: fs(18) }]}>
-          {t("Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen. Lange drücken auf eine Uhrzeit löscht sie.", durationText(inBed))}
+          {t("Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen.", durationText(inBed))}
         </Text>
       )}
     </Card>

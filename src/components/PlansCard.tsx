@@ -53,6 +53,11 @@ export function PlansCard({
     setText('');
   };
 
+  const removePlan = (p: Plan) =>
+    confirmDelete(t("Vorhaben entfernen?"), t("„{0}“ wird aus deiner Liste entfernt.", p.text), () =>
+      setPlans((ps) => ps.filter((x) => x.id !== p.id)),
+    );
+
   return (
     <Card title={t("Meine kleinen Vorhaben")} icon="checkbox">
       {plans.length === 0 && (
@@ -68,11 +73,7 @@ export function PlansCard({
             onPress={() =>
               updateLog({ plansDone: isDone ? done.filter((x) => x !== p.id) : [...done, p.id] })
             }
-            onLongPress={() =>
-              confirmDelete(t("Vorhaben entfernen?"), t("„{0}“ wird aus deiner Liste entfernt.", p.text), () =>
-                setPlans((ps) => ps.filter((x) => x.id !== p.id)),
-              )
-            }
+            onLongPress={() => removePlan(p)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isDone }}
             style={({ pressed }) => [
@@ -95,6 +96,14 @@ export function PlansCard({
               <Text style={styles.text}>{p.text}</Text>
               <Text style={styles.muted}>{t("diese Woche {0}×", weekCount(p.id))}</Text>
             </View>
+            <Pressable
+              onPress={() => removePlan(p)}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t("„{0}“ entfernen", p.text)}
+            >
+              <Ionicons name="close" size={20} color={colors.muted} />
+            </Pressable>
           </Pressable>
         );
       })}

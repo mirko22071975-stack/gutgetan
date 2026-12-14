@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../theme';
 import { Card } from './ui';
 import { useScale } from './Scales';
@@ -9,6 +9,8 @@ import { confirmDelete } from '../dialog';
 import { t } from '../i18n';
 
 const MAX_LEN = 40;
+// Im Browser kein Markieren beim Antippen/Halten der Auswahl-Knöpfe
+const noSelect = Platform.OS === 'web' ? ({ userSelect: 'none' } as object) : null;
 
 /**
  * „Beschwerden heute“: feste Auswahl, eigene Beschwerden (bleiben für die nächsten Tage
@@ -30,6 +32,8 @@ export function SymptomsCard({
   const symptoms = log.symptoms ?? [];
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState('');
+  // Bearbeiten-Modus: eigene Beschwerden mit × entfernen (langes Drücken klappt im iPhone-Browser nicht)
+  const [editing, setEditing] = useState(false);
 
   // Eigene Beschwerden + alles, was an diesem Tag gewählt, aber nicht mehr in der Auswahl ist
   const fixed = SYMPTOMS as readonly string[];
@@ -57,23 +61,43 @@ export function SymptomsCard({
     confirmDelete(
       t('„{0}“ aus der Auswahl entfernen?', sym),
       t('Bisherige Einträge bleiben erhalten.'),
-      () => setCustom((c) => c.filter((x) => x !== sym)),
+      () => {
+        setCustom((c) => {
+          const next = c.filter((x) => x !== sym);
+          if (!next.length) setEditing(false);
+          return next;
+        });
+      },
       t('Entfernen'),
     );
 
   const chip = (sym: string, label: string, own: boolean) => {
     const active = symptoms.includes(sym);
+    const removable = own && custom.includes(sym);
+    if (editing && removable) {
+      return (
+        <Pressable
+          key={sym}
+          onPress={() => remove(sym)}
+          accessibilityRole="button"
+          accessibilityLabel={t('„{0}“ aus der Auswahl entfernen?', sym)}
+          style={[styles.chip, styles.row, { gap: 6, borderWidth: 1.5, borderColor: colors.over }]}
+        >
+          <Text style={[styles.chipText, noSelect]}>{label}</Text>
+          <Ionicons name="close-circle" size={18} color={colors.over} />
+        </Pressable>
+      );
+    }
     return (
       <Pressable
         key={sym}
         onPress={() => toggle(sym)}
-        onLongPress={own && custom.includes(sym) ? () => remove(sym) : undefined}
+        onLongPress={removable ? () => remove(sym) : undefined}
         accessibilityRole="button"
         accessibilityState={{ selected: active }}
-        accessibilityHint={own && custom.includes(sym) ? t('Lange drücken, um sie aus der Auswahl zu entfernen') : undefined}
         style={[styles.chip, active && styles.chipActive]}
       >
-        <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{label}</Text>
+        <Text style={[styles.chipText, noSelect, active && { color: colors.onPrimary }]}>{label}</Text>
       </Pressable>
     );
   };
@@ -92,7 +116,7 @@ export function SymptomsCard({
         </Pressable>
         {fixed.map((sym) => chip(sym, t(sym), false))}
         {extra.map((sym) => chip(sym, sym, true))}
-        {!adding && (
+        {!adding && !editing && (
           <Pressable
             onPress={() => setAdding(true)}
             accessibilityRole="button"
@@ -153,8 +177,19 @@ export function SymptomsCard({
         />
       )}
       {custom.length > 0 && (
-        <Text style={[styles.muted, { marginTop: 8 }]}>{t('Eigene Beschwerden: lange drücken zum Entfernen.')}</Text>
+        <Pressable
+          onPress={() => setEditing((e) => !e)}
+          accessibilityRole="button"
+          hitSlop={8}
+          style={[styles.row, { gap: 6, marginTop: 10, alignSelf: 'flex-start' }]}
+        >
+          <Ionicons name={editing ? 'checkmark' : 'create-outline'} size={16} color={colors.primary} />
+          <Text style={[styles.text, { color: colors.primary, fontWeight: '600' }]}>
+            {editing ? t('Fertig') : t('Eigene Beschwerden bearbeiten')}
+          </Text>
+        </Pressable>
       )}
+      {editing && <Text style={[styles.muted, { marginTop: 4 }]}>{t('Tippe auf ×, um eine eigene Beschwerde aus der Auswahl zu entfernen. Bisherige Einträge bleiben erhalten.')}</Text>}
     </Card>
   );
 }

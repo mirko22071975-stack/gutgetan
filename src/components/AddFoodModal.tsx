@@ -473,6 +473,17 @@ export function AddFoodModal({
                         {item.custom ? '  ★' : ''}
                       </Text>
                       {!quiet && <Text style={styles.muted}>{t("{0} kcal", de(item.kcal, 0))}</Text>}
+                      {item.custom && (
+                        <Pressable
+                          onPress={() => confirmDelete(item)}
+                          hitSlop={10}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("{0} löschen", item.name)}
+                          style={{ marginLeft: 12 }}
+                        >
+                          <Ionicons name="trash-outline" size={18} color={colors.muted} />
+                        </Pressable>
+                      )}
                     </View>
                     <Text style={styles.muted}>
                       {item.portion

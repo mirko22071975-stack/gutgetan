@@ -25,6 +25,18 @@
         overflow: hidden;
       }
       /* These styles make the root element full-height */
+      /* iPhone/Android-Browser: Halten auf Knöpfen soll nicht Text markieren oder ein Menü öffnen */
+      body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
       #root {
         display: flex;
         height: 100%;

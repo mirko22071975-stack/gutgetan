@@ -837,5 +837,11 @@ const d: Record<string, string> = {
   "Was genau? (optional) – z. B. Knie links, seit dem Einkaufen": "Что именно? (необязательно) – напр. левое колено, после покупок",
   "Was genau? (optional)": "Что именно? (необязательно)",
   "Eigene Beschwerden: lange drücken zum Entfernen.": "Свои жалобы: долгое нажатие убирает.",
+  "Eigene Beschwerden bearbeiten": "Изменить свои жалобы",
+  "Tippe auf ×, um eine eigene Beschwerde aus der Auswahl zu entfernen. Bisherige Einträge bleiben erhalten.": "Нажми ×, чтобы убрать свою жалобу из списка. Прежние записи сохранятся.",
+  "{0} löschen": "Удалить: {0}",
+  "„{0}“ entfernen": "Убрать «{0}»",
+  "{0}: {1} Uhr": "{0}: {1}",
+  "Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen.": "Около {0} в постели – это не то же самое, что сон.",
 };
 export default d;

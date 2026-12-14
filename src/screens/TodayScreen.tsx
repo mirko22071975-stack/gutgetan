@@ -279,6 +279,14 @@ export function TodayScreen({
                             color={favKeys.has(quickKey(toQuick(e))) ? colors.gold : colors.muted}
                           />
                         </Pressable>
+                        <Pressable
+                          onPress={() => askRemove(e)}
+                          hitSlop={10}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("{0} löschen", e.name)}
+                        >
+                          <Ionicons name="trash-outline" size={18} color={colors.muted} />
+                        </Pressable>
                       </View>
                       {e.grams > 0 && (
                         <Text style={styles.muted}>
@@ -293,9 +301,6 @@ export function TodayScreen({
             </View>
           );
         })}
-        {open.some((m) => entries.some((e) => e.meal === m)) && (
-          <Text style={[styles.muted, { textAlign: 'center' }]}>{t("Tipp: Eintrag lange drücken, um ihn zu löschen.")}</Text>
-        )}
         {footer}
       </ScrollView>
 
