@@ -249,6 +249,8 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               setPlans={(fn) => data.setProfile((p) => ({ ...p, plans: fn(p.plans ?? []) }))}
               modules={data.profile.modules ?? []}
               setModules={(modules) => data.setProfile((p) => ({ ...p, modules }))}
+              customSymptoms={data.profile.customSymptoms ?? []}
+              setCustomSymptoms={(fn) => data.setProfile((p) => ({ ...p, customSymptoms: fn(p.customSymptoms ?? []) }))}
               entries={data.diary[key] ?? []}
             />
           )}

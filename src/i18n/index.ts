@@ -30,7 +30,8 @@ export const locale = () => LOCALES[current];
 
 /** Übersetzt einen deutschen Text. Platzhalter {0}, {1} … werden durch die Argumente ersetzt. */
 export function t(text: string, ...args: (string | number | undefined | null)[]): string {
-  let out = current === 'de' ? text : DICTS[current][text] ?? text;
+  const dict = current === 'de' ? undefined : DICTS[current];
+  let out = dict && Object.prototype.hasOwnProperty.call(dict, text) ? dict[text] : text;
   for (let i = 0; i < args.length; i++) out = out.split(`{${i}}`).join(args[i] == null ? '' : String(args[i]));
   return out;
 }

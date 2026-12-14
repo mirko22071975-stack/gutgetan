@@ -110,6 +110,8 @@ export interface Profile {
   language?: 'de' | 'en' | 'uk' | 'ru';
   /** gewählte Beobachtungs-Bausteine */
   modules?: ObsModule[];
+  /** selbst angelegte Beschwerden (erscheinen zusätzlich zur festen Auswahl) */
+  customSymptoms?: string[];
   /** Erinnerung an bewusste Pausen */
   pauseReminder?: DrinkReminder;
 }
@@ -157,6 +159,8 @@ export interface DayLog {
   symptoms?: string[];
   /** ausdrücklich „keine Beschwerden“ angegeben */
   noSymptoms?: boolean;
+  /** Freitext zu den Beschwerden, z. B. „Knie links, nach dem Einkaufen“ */
+  symptomNote?: string;
   /** an diesem Tag erledigte Vorhaben (IDs) */
   plansDone?: string[];
   good?: string; // Was hat heute gutgetan?

@@ -826,5 +826,16 @@ const d: Record<string, string> = {
   "Schreib deine Rückmeldung gern direkt an {0}.": "Напиши свій відгук прямо на {0}.",
   "Rückmeldung per E-Mail": "Відгук електронною поштою",
   "Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.": "Через «Залишити відгук» застосунок відкриває твою поштову програму з підготовленим повідомленням. Надсилається лише те, що ти відправиш сам(а) – окрім твого тексту там зазначені версія застосунку, тип пристрою та мова. Я використовую твою адресу й повідомлення лише для опрацювання відгуку та відповіді тобі (ст. 6 п. 1 лит. f GDPR) і видаляю їх, щойно вони більше не потрібні. Будь ласка, не надсилай даних про здоровʼя, якими не хочеш ділитися.",
+  "„{0}“ aus der Auswahl entfernen?": "Прибрати «{0}» зі списку?",
+  "Bisherige Einträge bleiben erhalten.": "Попередні записи збережуться.",
+  "Entfernen": "Прибрати",
+  "Lange drücken, um sie aus der Auswahl zu entfernen": "Довго натисни, щоб прибрати її зі списку",
+  "Eigene Beschwerde hinzufügen": "Додати власну скаргу",
+  "Eigene": "Власна",
+  "z. B. Atemnot, Muskelschmerzen": "напр. задишка, мʼязовий біль",
+  "Eigene Beschwerde": "Власна скарга",
+  "Was genau? (optional) – z. B. Knie links, seit dem Einkaufen": "Що саме? (необовʼязково) – напр. ліве коліно, після покупок",
+  "Was genau? (optional)": "Що саме? (необовʼязково)",
+  "Eigene Beschwerden: lange drücken zum Entfernen.": "Власні скарги: довго натисни, щоб прибрати.",
 };
 export default d;

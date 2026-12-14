@@ -826,5 +826,16 @@ const d: Record<string, string> = {
   "Schreib deine Rückmeldung gern direkt an {0}.": "Напиши свой отзыв прямо на {0}.",
   "Rückmeldung per E-Mail": "Отзыв по электронной почте",
   "Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.": "Через «Оставить отзыв» приложение открывает твою почтовую программу с подготовленным сообщением. Передаётся только то, что ты отправишь сам(а) – помимо твоего текста там указаны версия приложения, тип устройства и язык. Я использую твой адрес и сообщение только для обработки отзыва и ответа тебе (ст. 6 п. 1 лит. f GDPR) и удаляю их, как только они больше не нужны. Пожалуйста, не отправляй данные о здоровье, которыми не хочешь делиться.",
+  "„{0}“ aus der Auswahl entfernen?": "Убрать «{0}» из списка?",
+  "Bisherige Einträge bleiben erhalten.": "Прежние записи сохранятся.",
+  "Entfernen": "Убрать",
+  "Lange drücken, um sie aus der Auswahl zu entfernen": "Долгое нажатие убирает её из списка",
+  "Eigene Beschwerde hinzufügen": "Добавить свою жалобу",
+  "Eigene": "Своя",
+  "z. B. Atemnot, Muskelschmerzen": "напр. одышка, боль в мышцах",
+  "Eigene Beschwerde": "Своя жалоба",
+  "Was genau? (optional) – z. B. Knie links, seit dem Einkaufen": "Что именно? (необязательно) – напр. левое колено, после покупок",
+  "Was genau? (optional)": "Что именно? (необязательно)",
+  "Eigene Beschwerden: lange drücken zum Entfernen.": "Свои жалобы: долгое нажатие убирает.",
 };
 export default d;

@@ -814,5 +814,16 @@ const d: Record<string, string> = {
   "Schreib deine Rückmeldung gern direkt an {0}.": "Feel free to send your feedback directly to {0}.",
   "Rückmeldung per E-Mail": "Feedback by email",
   "Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.": "Via “Give feedback” the app opens your email program with a prepared message. Only what you send yourself is transmitted – besides your text it contains the app version, device type and language. I use your email address and message only to handle the feedback and reply to you (Art. 6(1)(f) GDPR) and delete them as soon as they are no longer needed for that. Please do not include health data you do not want to share.",
+  "„{0}“ aus der Auswahl entfernen?": "Remove “{0}” from the list?",
+  "Bisherige Einträge bleiben erhalten.": "Earlier entries are kept.",
+  "Entfernen": "Remove",
+  "Lange drücken, um sie aus der Auswahl zu entfernen": "Long-press to remove it from the list",
+  "Eigene Beschwerde hinzufügen": "Add your own symptom",
+  "Eigene": "Own",
+  "z. B. Atemnot, Muskelschmerzen": "e.g. shortness of breath, muscle pain",
+  "Eigene Beschwerde": "Own symptom",
+  "Was genau? (optional) – z. B. Knie links, seit dem Einkaufen": "What exactly? (optional) – e.g. left knee, since shopping",
+  "Was genau? (optional)": "What exactly? (optional)",
+  "Eigene Beschwerden: lange drücken zum Entfernen.": "Your own symptoms: long-press to remove.",
 };
 export default d;

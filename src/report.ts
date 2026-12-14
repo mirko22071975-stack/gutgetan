@@ -37,7 +37,7 @@ export function buildReport(diary: Diary, logs: Logs, days = 7): string {
       pemDays++;
     } else if (log.pem === false) parts.push(t("PEM: nein"));
     if (log.symptoms?.length) {
-      parts.push(t("Beschwerden: {0}", log.symptoms.map((x) => t(x)).join(', ')));
+      parts.push(t("Beschwerden: {0}", log.symptoms.map((x) => t(x)).join(', ')) + (log.symptomNote?.trim() ? ` (${log.symptomNote.trim()})` : ''));
       log.symptoms.forEach((s) => (symptomCount[s] = (symptomCount[s] ?? 0) + 1));
     } else if (log.noSymptoms) parts.push(t("Beschwerden: keine"));
     const water = waterTotal(log, entries);

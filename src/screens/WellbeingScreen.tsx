@@ -7,8 +7,9 @@ import { HealthCard } from '../components/HealthCard';
 import { Card, Section } from '../components/ui';
 import { EnergyMeter, IconScale, LevelRow, YesNo, useScale } from '../components/Scales';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
-import { DayLog, Entry, Level, Logs, ObsModule, Plan, SYMPTOMS } from '../types';
+import { DayLog, Entry, Level, Logs, ObsModule, Plan } from '../types';
 import { Observations } from '../components/Observations';
+import { SymptomsCard } from '../components/SymptomsCard';
 import { PlansCard } from '../components/PlansCard';
 import { TreasureHint } from '../components/TreasureHint';
 import { treasures } from '../insights';
@@ -31,6 +32,8 @@ export function WellbeingScreen({
   setPlans,
   modules,
   setModules,
+  customSymptoms,
+  setCustomSymptoms,
   entries,
   footer,
 }: {
@@ -47,12 +50,13 @@ export function WellbeingScreen({
   setPlans: (fn: (p: Plan[]) => Plan[]) => void;
   modules: ObsModule[];
   setModules: (m: ObsModule[]) => void;
+  customSymptoms: string[];
+  setCustomSymptoms: (fn: (c: string[]) => string[]) => void;
   entries: Entry[];
   footer?: React.ReactNode;
 }) {
   const { colors, styles, fs } = useTheme();
   const scale = useScale();
-  const symptoms = log.symptoms ?? [];
   const [showTreasure, setShowTreasure] = useState(false);
   const treasureCount = treasures(logs).length;
   // An Crash-Tagen nur das Nötigste zeigen – der Rest ist eingeklappt
@@ -102,41 +106,7 @@ export function WellbeingScreen({
         <EnergyMeter value={log.energy} onChange={(energy) => updateLog({ energy })} />
       </Card>
 
-      <Card title={t("Beschwerden heute")} icon="medkit" tint={scale[1]}>
-        <View style={styles.chips}>
-          <Pressable
-            onPress={() => updateLog({ noSymptoms: log.noSymptoms ? undefined : true, symptoms: [] })}
-            accessibilityRole="button"
-            accessibilityState={{ selected: !!log.noSymptoms }}
-            style={[styles.chip, styles.row, { gap: 5 }, log.noSymptoms && styles.chipActive]}
-          >
-            <Ionicons
-              name="checkmark-circle"
-              size={16}
-              color={log.noSymptoms ? colors.onPrimary : colors.primary}
-            />
-            <Text style={[styles.chipText, log.noSymptoms && { color: colors.onPrimary }]}>{t("Keine Beschwerden")}</Text>
-          </Pressable>
-          {SYMPTOMS.map((sym) => {
-            const active = symptoms.includes(sym);
-            return (
-              <Pressable
-                key={sym}
-                onPress={() =>
-                  updateLog({
-                    symptoms: active ? symptoms.filter((x) => x !== sym) : [...symptoms, sym],
-                    noSymptoms: undefined,
-                  })
-                }
-                accessibilityState={{ selected: active }}
-                style={[styles.chip, active && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{t(sym)}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Card>
+      <SymptomsCard log={log} updateLog={updateLog} custom={customSymptoms} setCustom={setCustomSymptoms} />
 
           <Pressable
             onPress={() => setShowAll((v) => !v)}
@@ -287,41 +257,7 @@ export function WellbeingScreen({
         <YesNo value={log.pem} onChange={(pem) => updateLog({ pem })} no={t("Nein")} yes={t("Ja, Crash")} />
       </Card>
 
-      <Card title={t("Beschwerden heute")} icon="medkit" tint={scale[1]}>
-        <View style={styles.chips}>
-          <Pressable
-            onPress={() => updateLog({ noSymptoms: log.noSymptoms ? undefined : true, symptoms: [] })}
-            accessibilityRole="button"
-            accessibilityState={{ selected: !!log.noSymptoms }}
-            style={[styles.chip, styles.row, { gap: 5 }, log.noSymptoms && styles.chipActive]}
-          >
-            <Ionicons
-              name="checkmark-circle"
-              size={16}
-              color={log.noSymptoms ? colors.onPrimary : colors.primary}
-            />
-            <Text style={[styles.chipText, log.noSymptoms && { color: colors.onPrimary }]}>{t("Keine Beschwerden")}</Text>
-          </Pressable>
-          {SYMPTOMS.map((sym) => {
-            const active = symptoms.includes(sym);
-            return (
-              <Pressable
-                key={sym}
-                onPress={() =>
-                  updateLog({
-                    symptoms: active ? symptoms.filter((x) => x !== sym) : [...symptoms, sym],
-                    noSymptoms: undefined,
-                  })
-                }
-                accessibilityState={{ selected: active }}
-                style={[styles.chip, active && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{t(sym)}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Card>
+      <SymptomsCard log={log} updateLog={updateLog} custom={customSymptoms} setCustom={setCustomSymptoms} />
 
       <Section title={t("Für mich")} />
       <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
