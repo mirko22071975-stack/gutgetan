@@ -804,5 +804,15 @@ const d: Record<string, string> = {
   "Ei (M)": "egg (M)",
   "{0} eintragen": "Add {0}",
   "{0} weglassen": "Leave out {0}",
+  "Feedback geben": "Give feedback",
+  "Lob, Kritik oder Fehler – per E-Mail an {0}": "Praise, criticism or bugs – by email to {0}",
+  "Rückmeldung zu Gutgetan": "Feedback on Gutgetan",
+  "Was hat dir gefallen oder gutgetan?": "What did you like or what did you good?",
+  "Was hat dich gestört oder war unklar?": "What bothered you or was unclear?",
+  "Wie viel Kraft hat dich das Eintragen gekostet?": "How much energy did making entries cost you?",
+  "Kein Mailprogramm gefunden": "No email app found",
+  "Schreib deine Rückmeldung gern direkt an {0}.": "Feel free to send your feedback directly to {0}.",
+  "Rückmeldung per E-Mail": "Feedback by email",
+  "Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.": "Via “Give feedback” the app opens your email program with a prepared message. Only what you send yourself is transmitted – besides your text it contains the app version, device type and language. I use your email address and message only to handle the feedback and reply to you (Art. 6(1)(f) GDPR) and delete them as soon as they are no longer needed for that. Please do not include health data you do not want to share.",
 };
 export default d;

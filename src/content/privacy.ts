@@ -40,6 +40,11 @@ export const PRIVACY: { title: string; text: string }[] = [
       tk('Den Wochenbericht und die Sicherungsdatei erstellt die App nur, wenn du es auslöst. Wohin sie gehen, entscheidest du (z. B. Mail, Messenger, Cloud-Speicher). Dort gelten die Datenschutzbestimmungen des jeweiligen Anbieters.'),
   },
   {
+    title: tk('Rückmeldung per E-Mail'),
+    text:
+      tk('Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.'),
+  },
+  {
     title: tk('Web-Version'),
     text:
       tk('Die Web-Version wird über GitHub Pages (GitHub, Inc., USA) bereitgestellt. Beim Aufruf verarbeitet GitHub technisch notwendige Zugriffsdaten wie die IP-Adresse. Deine Einträge bleiben im Speicher deines Browsers.'),

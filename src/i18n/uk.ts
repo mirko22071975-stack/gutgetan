@@ -816,5 +816,15 @@ const d: Record<string, string> = {
   "Datum: Dezember": "грудня",
   "{0} eintragen": "Додати: {0}",
   "{0} weglassen": "Пропустити: {0}",
+  "Feedback geben": "Залишити відгук",
+  "Lob, Kritik oder Fehler – per E-Mail an {0}": "Похвала, критика чи помилки – електронною поштою на {0}",
+  "Rückmeldung zu Gutgetan": "Відгук про Gutgetan",
+  "Was hat dir gefallen oder gutgetan?": "Що тобі сподобалося або пішло на користь?",
+  "Was hat dich gestört oder war unklar?": "Що тобі заважало або було незрозумілим?",
+  "Wie viel Kraft hat dich das Eintragen gekostet?": "Скільки сил тобі коштували записи?",
+  "Kein Mailprogramm gefunden": "Поштову програму не знайдено",
+  "Schreib deine Rückmeldung gern direkt an {0}.": "Напиши свій відгук прямо на {0}.",
+  "Rückmeldung per E-Mail": "Відгук електронною поштою",
+  "Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.": "Через «Залишити відгук» застосунок відкриває твою поштову програму з підготовленим повідомленням. Надсилається лише те, що ти відправиш сам(а) – окрім твого тексту там зазначені версія застосунку, тип пристрою та мова. Я використовую твою адресу й повідомлення лише для опрацювання відгуку та відповіді тобі (ст. 6 п. 1 лит. f GDPR) і видаляю їх, щойно вони більше не потрібні. Будь ласка, не надсилай даних про здоровʼя, якими не хочеш ділитися.",
 };
 export default d;

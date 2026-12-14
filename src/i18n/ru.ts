@@ -816,5 +816,15 @@ const d: Record<string, string> = {
   "Datum: Dezember": "декабря",
   "{0} eintragen": "Добавить: {0}",
   "{0} weglassen": "Пропустить: {0}",
+  "Feedback geben": "Оставить отзыв",
+  "Lob, Kritik oder Fehler – per E-Mail an {0}": "Похвала, критика или ошибки – по электронной почте на {0}",
+  "Rückmeldung zu Gutgetan": "Отзыв о Gutgetan",
+  "Was hat dir gefallen oder gutgetan?": "Что тебе понравилось или пошло на пользу?",
+  "Was hat dich gestört oder war unklar?": "Что тебе мешало или было непонятно?",
+  "Wie viel Kraft hat dich das Eintragen gekostet?": "Сколько сил тебе стоили записи?",
+  "Kein Mailprogramm gefunden": "Почтовая программа не найдена",
+  "Schreib deine Rückmeldung gern direkt an {0}.": "Напиши свой отзыв прямо на {0}.",
+  "Rückmeldung per E-Mail": "Отзыв по электронной почте",
+  "Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.": "Через «Оставить отзыв» приложение открывает твою почтовую программу с подготовленным сообщением. Передаётся только то, что ты отправишь сам(а) – помимо твоего текста там указаны версия приложения, тип устройства и язык. Я использую твой адрес и сообщение только для обработки отзыва и ответа тебе (ст. 6 п. 1 лит. f GDPR) и удаляю их, как только они больше не нужны. Пожалуйста, не отправляй данные о здоровье, которыми не хочешь делиться.",
 };
 export default d;
