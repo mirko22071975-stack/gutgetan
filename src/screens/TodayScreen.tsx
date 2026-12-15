@@ -207,8 +207,8 @@ export function TodayScreen({
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <View style={[styles.row, { justifyContent: 'space-between', gap: 8 }]}>
-                      <View style={[styles.row, { gap: 6, flexShrink: 1 }]}>
-                        <Text style={{ fontSize: fs(17), fontWeight: '700', color: colors.text }} numberOfLines={1}>
+                      <View style={[styles.row, { gap: 6, rowGap: 2, flexShrink: 1, flexWrap: 'wrap' }]}>
+                        <Text style={{ fontSize: fs(17), fontWeight: '700', color: colors.text, flexShrink: 1 }} numberOfLines={1}>
                           {t(m.label)}
                         </Text>
                         {isNow && (

@@ -20,6 +20,17 @@ Der Build läuft in der Cloud von Expo. Du brauchst keinen Mac und kein Android 
 
 Den Download-Link bzw. QR-Code kannst du auch an Teilnehmende weitergeben.
 
+## Google Play Store (Store-Version)
+
+1. Im Repository → *Actions* → **App bauen (EAS)** → *Run workflow*.
+2. Plattform `android`, Profil `production` → *Run workflow*.
+3. Die fertige `.aab`-Datei bei https://expo.dev → Projekt **gutgetan** → *Builds* herunterladen
+   und in der Google Play Console hochladen.
+
+Texte, Bilder und alle Antworten für die Play Console stehen in **`store/GOOGLE-PLAY.md`**.
+
+Health Connect ist in der ersten Store-Version bewusst abgeschaltet (Hinweis in `src/health/index.android.ts`).
+
 ## iPhone
 
 Für eine installierbare iPhone-App verlangt Apple ein **Apple-Developer-Konto** (99 € pro Jahr).
@@ -37,7 +48,7 @@ Zum Testen auf dem iPhone ohne Developer-Konto: **Expo Go** mit `npx expo start`
 
 ## Gesundheitsdaten testen
 
-- **Android:** Die Preview-APK installieren. Health Connect muss auf dem Handy vorhanden sein (ab Android 14 eingebaut, sonst aus dem Play Store). Danach in der App unter Start › Gesundheitsdaten verbinden.
+- **Android:** Health Connect ist derzeit abgeschaltet (siehe oben). Nach dem Wiedereinschalten: Preview-APK installieren; Health Connect muss auf dem Handy vorhanden sein (ab Android 14 eingebaut, sonst aus dem Play Store). Danach in der App unter Start › Gesundheitsdaten verbinden.
 - **iPhone:** Braucht das kostenpflichtige Apple-Entwicklerkonto, weil HealthKit eine besondere Berechtigung (Entitlement) erfordert. In Expo Go geht es nicht.
 
 ## Profile

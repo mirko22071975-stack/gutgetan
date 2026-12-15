@@ -10,7 +10,7 @@ export async function lookupBarcode(code: string): Promise<Food | null> {
   const url =
     `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json` +
     '?fields=product_name,product_name_de,brands,nutriments,serving_quantity';
-  const res = await fetch(url, { headers: { 'User-Agent': 'KalorienApp/1.0 (Expo)' } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'Gutgetan/1.0 (https://mirko22071975-stack.github.io/gutgetan/)' } });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(t("HTTP {0}", res.status));
   const data = await res.json();
