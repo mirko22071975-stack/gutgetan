@@ -66,6 +66,13 @@ export function WeeklyReview({
                 : t('PEM an {0} Tagen – vielleicht ein Thema fürs nächste Gespräch.', s.pemDays)
               : t("Keine PEM-Tage eingetragen.")}
           </Line>
+          {s.specialDays > 0 && (
+            <Line>
+              {s.specialDays === 1
+                ? t('1 besonderer Tag markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.')
+                : t('{0} besondere Tage markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.', s.specialDays)}
+            </Line>
+          )}
           {s.plans
             .filter((p) => p.done > 0)
             .map((p) => (

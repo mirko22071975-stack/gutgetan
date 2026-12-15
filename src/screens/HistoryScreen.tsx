@@ -56,6 +56,7 @@ export function HistoryScreen({
         energy: l.energy,
         strain: strainVals.length ? strainVals.reduce((a, b) => a + b, 0) : undefined, // 0–6
         pem: !!l.pem,
+        special: !!l.special?.length,
         water: waterTotal(l, diary[dateKey(d)]),
         steps: l.health?.steps,
         restingHr: l.health?.restingHr,
@@ -155,7 +156,7 @@ export function HistoryScreen({
           {pacing.map((x) => (
             <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
               <View style={{ height: 16, justifyContent: 'center' }}>
-                {x.pem && <Ionicons name="flash" size={12} color={colors.over} />}
+                {x.pem ? <Ionicons name="flash" size={12} color={colors.over} /> : x.special ? <Ionicons name="bandage" size={12} color={colors.accent} /> : null}
               </View>
               <Text style={[styles.muted, { fontSize: fs(10) }]}>{x.d.getDate()}.</Text>
             </View>
@@ -164,6 +165,12 @@ export function HistoryScreen({
         <Text style={[styles.muted, { marginTop: 10 }]}>
           {t("Achte auf Muster: Folgt auf Tage mit hoher Belastung ein Energieeinbruch oder PEM? Das kann eine Grundlage für das nächste Pacing-Gespräch sein.")}
         </Text>
+        {pacing.some((x) => x.special) && (
+          <View style={[styles.row, { gap: 6, marginTop: 6 }]}>
+            <Ionicons name="bandage" size={14} color={colors.accent} />
+            <Text style={[styles.muted, { flex: 1 }]}>{t("= besonderer Tag (z. B. akut krank, Krankenhaus)")}</Text>
+          </View>
+        )}
       </Card>
 
       <SleepHistory logs={logs} diary={diary} modules={modules} />

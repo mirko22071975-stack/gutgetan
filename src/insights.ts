@@ -43,6 +43,8 @@ export interface WeekSummary {
   daysWithEntries: number;
   goodDays: number;
   pemDays: number;
+  /** markierte besondere Tage (akut krank, Krankenhaus …) */
+  specialDays: number;
   avgEnergy?: number;
   goods: string[];
   plans: { plan: Plan; done: number }[];
@@ -54,17 +56,19 @@ export function weekSummary(logs: Logs, start: Date, plans: Plan[] = []): WeekSu
   let daysWithEntries = 0;
   let goodDays = 0;
   let pemDays = 0;
+  let specialDays = 0;
   const goods: string[] = [];
   const done: Record<string, number> = {};
   for (let i = 0; i < 7; i++) {
     const l = logs[dateKey(addDays(start, i))];
     if (!l) continue;
     const has =
-      l.energy !== undefined || l.mood !== undefined || l.pem !== undefined || !!l.good?.trim() || !!l.symptoms?.length;
+      l.energy !== undefined || l.mood !== undefined || l.pem !== undefined || !!l.good?.trim() || !!l.symptoms?.length || !!l.special?.length;
     if (has) daysWithEntries++;
     if (l.energy !== undefined) energies.push(l.energy);
     if ((l.energy !== undefined && l.energy >= 6) || (l.mood !== undefined && l.mood >= 4)) goodDays++;
     if (l.pem) pemDays++;
+    if (l.special?.length) specialDays++;
     if (l.good?.trim() && !goods.includes(l.good.trim())) goods.push(l.good.trim());
     l.plansDone?.forEach((id) => (done[id] = (done[id] ?? 0) + 1));
   }
@@ -74,6 +78,7 @@ export function weekSummary(logs: Logs, start: Date, plans: Plan[] = []): WeekSu
     daysWithEntries,
     goodDays,
     pemDays,
+    specialDays,
     avgEnergy: energies.length ? energies.reduce((a, b) => a + b, 0) / energies.length : undefined,
     goods,
     plans: plans.map((plan) => ({ plan, done: done[plan.id] ?? 0 })),

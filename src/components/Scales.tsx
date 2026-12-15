@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '../theme';
 import { t } from '../i18n';
@@ -141,6 +141,49 @@ export function EnergyMeter({
           </Text>
         ))}
       </View>
+      <EnergyHint compact={compact} />
+    </View>
+  );
+}
+
+/** Erklärung zur Skala: Die 10 ist die volle Energie, die mit der Erkrankung jetzt möglich ist – nicht die von früher. */
+function EnergyHint({ compact }: { compact?: boolean }) {
+  const { colors, styles, fs } = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ marginTop: 10 }}>
+      {!compact && (
+        <Text style={[styles.muted, { marginBottom: 4 }]}>
+          {t("Deine 10 ist die volle Energie, die dir mit deiner Erkrankung im Moment zur Verfügung steht – nicht die Energie von früher.")}
+        </Text>
+      )}
+      <Pressable
+        onPress={() => setOpen((v) => !v)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        hitSlop={8}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4, opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+        <Text style={{ color: colors.primary, fontWeight: '600', fontSize: fs(14) }}>
+          {compact ? t("Was bedeutet 10?") : open ? t("Beispiel ausblenden") : t("Beispiel zeigen")}
+        </Text>
+      </Pressable>
+      {open && (
+        <View style={{ marginTop: 6, padding: 12, borderRadius: 12, backgroundColor: colors.energySoft }}>
+          {compact && (
+            <Text style={[styles.text, { marginBottom: 6 }]}>
+              {t("Deine 10 ist die volle Energie, die dir mit deiner Erkrankung im Moment zur Verfügung steht – nicht die Energie von früher.")}
+            </Text>
+          )}
+          <Text style={styles.text}>
+            {t("Beispiel: Hast du heute nur noch etwa die Hälfte der Kraft von vor deiner Erkrankung, dann ist diese Hälfte jetzt deine 10.")}
+          </Text>
+          <Text style={[styles.muted, { marginTop: 6 }]}>
+            {t("So zeigt die Skala, wie es dir im Rahmen deiner jetzigen Möglichkeiten geht – ohne ständigen Vergleich mit früher.")}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }

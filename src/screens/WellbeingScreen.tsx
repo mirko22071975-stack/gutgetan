@@ -5,6 +5,7 @@ import { Modal, Pressable, ScrollView, ScrollViewInstance, Text, TextInput, View
 import { DayHeader } from '../components/DayHeader';
 import { HealthCard } from '../components/HealthCard';
 import { Card, Section } from '../components/ui';
+import { DayGuide, SpecialDayCard } from '../components/SpecialDay';
 import { EnergyMeter, IconScale, LevelRow, YesNo, useScale } from '../components/Scales';
 import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
 import { DayLog, Entry, Level, Logs, ObsModule, Plan } from '../types';
@@ -96,6 +97,7 @@ export function WellbeingScreen({
       {crash ? (
         <>
           <Section title={t("Das Nötigste")} />
+      <SpecialDayCard log={log} updateLog={updateLog} />
       <Card title={t("Verschlechterung nach Belastung?")} icon="flash-off" tint={scale[0]}>
         <Text style={[styles.text, { fontWeight: '600', marginBottom: 2 }]}>{t("PEM / „Crash“")}</Text>
         <Text style={[styles.muted, { marginBottom: 10 }]}>
@@ -207,6 +209,8 @@ export function WellbeingScreen({
         </>
       ) : (
         <>
+      <DayGuide />
+      <SpecialDayCard log={log} updateLog={updateLog} />
       <Section title={t("Wie geht es mir?")} />
       <Card title={t("Befinden & Schlaf")} icon="partly-sunny" tint={scale[3]}>
         <Text style={[styles.label, { marginTop: 0 }]}>{t("Wie geht es dir heute?")}</Text>

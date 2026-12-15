@@ -1,5 +1,5 @@
 import { addDays, dateKey, LEVEL_LABEL, MOOD_LABEL, sum, waterTotal } from './calc';
-import { Diary, Logs } from './types';
+import { Diary, Logs, SPECIAL_DAYS } from './types';
 import { caffeineCutoff, hhmm, lateCaffeine } from './sleep';
 import { locale, t } from './i18n';
 
@@ -10,6 +10,7 @@ export function buildReport(diary: Diary, logs: Logs, days = 7, caffeine = false
   const lines: string[] = [];
   const energies: number[] = [];
   let pemDays = 0;
+  let specialDays = 0;
   const symptomCount: Record<string, number> = {};
 
   for (let i = days - 1; i >= 0; i--) {
@@ -18,6 +19,10 @@ export function buildReport(diary: Diary, logs: Logs, days = 7, caffeine = false
     const log = logs[k] ?? {};
     const entries = diary[k] ?? [];
     const parts: string[] = [];
+    if (log.special?.length) {
+      parts.push(t("Besonderer Tag: {0}", log.special.map((k) => t(SPECIAL_DAYS.find((s) => s.key === k)?.label ?? k)).join(', ')));
+      specialDays++;
+    }
     if (log.energy !== undefined) {
       parts.push(t("Energie {0}/10", log.energy));
       energies.push(log.energy);
@@ -64,6 +69,7 @@ export function buildReport(diary: Diary, logs: Logs, days = 7, caffeine = false
     head.push(t(energies.length === 1 ? "Ø Energie: {0}/10 ({1} Tag erfasst)" : "Ø Energie: {0}/10 ({1} Tage erfasst)", avg.toLocaleString(locale(), { maximumFractionDigits: 1 }), energies.length));
   }
   head.push(t("Tage mit PEM: {0}", pemDays));
+  if (specialDays) head.push(t("Besondere Tage (z. B. akut krank, Krankenhaus): {0}", specialDays));
   const top = Object.entries(symptomCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (top.length) head.push(t("Häufigste Beschwerden: {0}", top.map(([s, n]) => `${t(s)} (${n}×)`).join(', ')));
   head.push('');

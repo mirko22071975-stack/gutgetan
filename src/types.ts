@@ -177,7 +177,17 @@ export interface DayLog {
   pauses?: number;
   /** Baustein Abendroutine: was am Abend dieses Tages gemacht wurde */
   routine?: string[];
+  /** Besonderer Tag: akut krank, Krankenhaus … – hilft, niedrige Werte einzuordnen */
+  special?: SpecialDay[];
 }
+
+export type SpecialDay = 'akut' | 'klinik' | 'behandlung' | 'anderes';
+export const SPECIAL_DAYS: { key: SpecialDay; label: string }[] = [
+  { key: 'akut', label: tk("Akut krank (z. B. Infekt, Fieber)") },
+  { key: 'klinik', label: tk("Im Krankenhaus") },
+  { key: 'behandlung', label: tk("Arzttermin / Behandlung") },
+  { key: 'anderes', label: tk("Anderes besonderes Ereignis") },
+];
 
 export type Logs = Record<string, DayLog>;
 

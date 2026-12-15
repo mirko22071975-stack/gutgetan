@@ -57,7 +57,7 @@ export function Card({
         </Text>
         {right}
       </Pressable>
-      <View style={{ padding: 16 }}>{children}</View>
+      {children ? <View style={{ padding: 16 }}>{children}</View> : null}
     </View>
   );
 }
