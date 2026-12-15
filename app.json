@@ -73,6 +73,12 @@
     ],
     "experiments": {
       "baseUrl": "/gutgetan"
+    },
+    "owner": "meventhx",
+    "extra": {
+      "eas": {
+        "projectId": "bfff6620-bc15-4fdb-9e13-0aa498433ad7"
+      }
     }
   }
 }
