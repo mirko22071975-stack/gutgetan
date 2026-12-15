@@ -30,6 +30,7 @@ jobs:
       - run: npm ci
       - name: Web-Version bauen
         run: |
+          node scripts/privacy-page.js
           npx expo export --platform web --output-dir dist
           cp dist/index.html dist/404.html
         env:

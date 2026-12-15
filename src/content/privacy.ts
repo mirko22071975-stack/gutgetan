@@ -26,7 +26,7 @@ export const PRIVACY: { title: string; text: string; analytics?: boolean }[] = [
   {
     title: tk('Welche Daten die App verarbeitet'),
     text:
-      tk('Angaben für das Tagesziel (Alter, Größe, Gewicht, Geschlecht, Aktivität), Mahlzeiten und Getränke, Trinkmenge, Befinden, Energie, Schlaf, Belastung, PEM, Beschwerden, Vorhaben, „Was hat mir gutgetan“ und Notizen. Viele davon sind Gesundheitsdaten und damit besonders schützenswert (Art. 9 DSGVO). Sie werden ausschließlich lokal auf deinem Gerät gespeichert, in der Web-Version im Speicher deines Browsers.'),
+      tk('Angaben für das Tagesziel (Alter, Größe, Gewicht, Geschlecht, Aktivität), Mahlzeiten und Getränke, Trinkmenge, Befinden, Energie, Schlaf, Belastung, PEM, Beschwerden, besondere Tage (z. B. akut krank, Krankenhaus), Vorhaben, „Was hat mir gutgetan“, Notizen sowie – falls du sie auswählst – Schlafzeiten, Pausen und Abendroutine. Viele davon sind Gesundheitsdaten und damit besonders schützenswert (Art. 9 DSGVO). Sie werden ausschließlich lokal auf deinem Gerät gespeichert, in der Web-Version im Speicher deines Browsers.'),
   },
   {
     title: tk('Barcode-Suche (Open Food Facts)'),
@@ -36,7 +36,7 @@ export const PRIVACY: { title: string; text: string; analytics?: boolean }[] = [
   {
     title: tk('Apple Health / Health Connect'),
     text:
-      tk('Nur wenn du es einschaltest und zustimmst, liest die App Schritte, Puls, Ruhepuls und Schlafdauer – sie schreibt nichts zurück. Die Werte bleiben auf deinem Gerät. Du kannst die Verbindung jederzeit im Menü ausschalten (übernommene Werte werden dabei gelöscht) und den Zugriff in den Einstellungen deines Handys widerrufen.'),
+      tk('Nur wenn deine App-Version das anbietet, du es einschaltest und zustimmst, liest die App Schritte, Puls, Ruhepuls und Schlafdauer – sie schreibt nichts zurück. In der ersten Android-Version aus Google Play ist diese Verknüpfung noch nicht enthalten. Die Werte bleiben auf deinem Gerät. Du kannst die Verbindung jederzeit im Menü ausschalten (übernommene Werte werden dabei gelöscht) und den Zugriff in den Einstellungen deines Handys widerrufen.'),
   },
   {
     title: tk('Erinnerungen'),
@@ -50,7 +50,12 @@ export const PRIVACY: { title: string; text: string; analytics?: boolean }[] = [
   {
     title: tk('Rückmeldung per E-Mail'),
     text:
-      tk('Über „Feedback geben“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.'),
+      tk('Über „Feedback geben“ und „Ich teste mit“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.'),
+  },
+  {
+    title: tk('App-Stores (Google Play, Apple App Store)'),
+    text:
+      tk('Wenn du Gutgetan über Google Play oder den Apple App Store installierst, verarbeiten Google bzw. Apple dabei Daten nach ihren eigenen Datenschutzbestimmungen (z. B. dein Konto beim Store). Ich erhalte von dort nur zusammengefasste Statistiken wie Installationszahlen sowie – falls du dem auf deinem Handy zugestimmt hast – anonyme Absturzberichte. Deine Einträge in der App sind darin nicht enthalten.'),
   },
   {
     title: tk('Web-Version'),

@@ -4,11 +4,21 @@ import { tk } from '../i18n';
 export * from './types';
 
 type HC = typeof import('react-native-health-connect');
+/**
+ * Health Connect ist in der ersten Play-Store-Version bewusst abgeschaltet: Google prüft
+ * Gesundheits-Berechtigungen gesondert. Zum Einschalten: hier auf true setzen, in app.json
+ * das Plugin „react-native-health-connect“ samt Berechtigungen wieder eintragen und in
+ * package.json den Eintrag unter expo.autolinking.exclude entfernen.
+ */
+const HEALTH_CONNECT_ENABLED = false;
+
 let hc: HC | null = null;
-try {
-  hc = require('react-native-health-connect');
-} catch {
-  hc = null;
+if (HEALTH_CONNECT_ENABLED) {
+  try {
+    hc = require('react-native-health-connect');
+  } catch {
+    hc = null;
+  }
 }
 
 const PERMS = [
@@ -93,6 +103,8 @@ export const health: HealthApi | null = hc
     }
   : null;
 
-export const healthUnavailableReason = hc
+export const healthUnavailableReason = !HEALTH_CONNECT_ENABLED
+  ? tk('Die Verknüpfung mit Health Connect folgt in einer späteren Version der App.')
+  : hc
   ? ''
   : tk("Health Connect ist in dieser App-Version nicht verfügbar (z. B. in Expo Go). Dafür wird die installierte App aus einem eigenen Build benötigt.");
