@@ -1,0 +1,41 @@
+name: Erreichbarkeit prüfen
+
+# Prüft stündlich, ob https://mirko22071975-stack.github.io/gutgetan/ läuft –
+# auf einem simulierten iPhone und Android-Handy.
+# Schlägt die Prüfung fehl, schickt GitHub eine E-Mail (Einstellung:
+# github.com → Settings → Notifications → Actions → „Only notify for failed workflows“).
+# Von Hand starten: Actions → „Erreichbarkeit prüfen“ → „Run workflow“.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Testbrowser installieren
+        run: |
+          mkdir -p ~/uptime && cd ~/uptime
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Seite prüfen
+        env:
+          SITE_URL: https://mirko22071975-stack.github.io/gutgetan/
+          NODE_PATH: /home/runner/uptime/node_modules
+        run: node .github/uptime/check.js
