@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabSpace } from './src/tabSpace';
+import { ErrorBoundary } from './src/ErrorBoundary';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
@@ -36,7 +37,9 @@ const TABS: { key: Tab; label: string; icon: IconName; iconActive: IconName }[] 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <Root />
+      <ErrorBoundary>
+        <Root />
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }

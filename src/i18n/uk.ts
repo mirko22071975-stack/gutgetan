@@ -883,5 +883,12 @@ const d: Record<string, string> = {
   "Anderes besonderes Ereignis": "Інша особлива подія",
   "1 besonderer Tag markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.": "Позначено 1 особливий день (напр. гостра хвороба) – тоді нижчі значення цілком зрозумілі.",
   "{0} besondere Tage markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.": "Позначено особливих днів: {0} (напр. гостра хвороба) – тоді нижчі значення цілком зрозумілі.",
+  "Die App hat einen Fehler angezeigt.": "Застосунок показав помилку.",
+  "Was hast du gerade gemacht?": "Що ти щойно робив(-ла)?",
+  "Fehler in Gutgetan": "Помилка в Gutgetan",
+  "Da ist etwas schiefgelaufen": "Щось пішло не так",
+  "Deine Einträge sind weiterhin gespeichert. Bitte lade die App neu. Wenn der Fehler bleibt, schick mir die Meldung per Mail – das hilft sehr beim Beheben.": "Твої записи й надалі збережені. Будь ласка, перезавантаж застосунок. Якщо помилка не зникне, надішли мені повідомлення електронною поштою – це дуже допоможе її виправити.",
+  "Neu laden": "Перезавантажити",
+  "Fehler an Mirko senden": "Надіслати помилку Мірко",
 };
 export default d;

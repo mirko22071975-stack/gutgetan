@@ -871,5 +871,12 @@ const d: Record<string, string> = {
   "Anderes besonderes Ereignis": "Other special event",
   "1 besonderer Tag markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.": "1 special day marked (e.g. acutely ill) – lower values are easy to explain then.",
   "{0} besondere Tage markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.": "{0} special days marked (e.g. acutely ill) – lower values are easy to explain then.",
+  "Die App hat einen Fehler angezeigt.": "The app showed an error.",
+  "Was hast du gerade gemacht?": "What were you doing just now?",
+  "Fehler in Gutgetan": "Error in Gutgetan",
+  "Da ist etwas schiefgelaufen": "Something went wrong",
+  "Deine Einträge sind weiterhin gespeichert. Bitte lade die App neu. Wenn der Fehler bleibt, schick mir die Meldung per Mail – das hilft sehr beim Beheben.": "Your entries are still saved. Please reload the app. If the error persists, send me the message by email – that really helps to fix it.",
+  "Neu laden": "Reload",
+  "Fehler an Mirko senden": "Send error to Mirko",
 };
 export default d;
