@@ -222,6 +222,21 @@ export function WelcomeScreenB({
         <Text style={[styles.text, { textAlign: 'center', marginTop: 12, lineHeight: fs(22), color: colors.muted, paddingHorizontal: 6 }]}>
           {t(APP.intro)}
         </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 }}>
+          {([
+            ['gift-outline', t("Kostenlos")],
+            ['person-remove-outline', t("Ohne Konto")],
+            ['eye-off-outline', t("Ohne Werbung")],
+          ] as [IconName, string][]).map(([icon, label]) => (
+            <View
+              key={label}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.primarySoft }}
+            >
+              <Ionicons name={icon} size={15} color={colors.primary} />
+              <Text style={{ fontSize: fs(13), fontWeight: '700', color: colors.primary }}>{label}</Text>
+            </View>
+          ))}
+        </View>
       </View>
 
       {/* Persönlicher Gruß */}
@@ -299,7 +314,6 @@ export function WelcomeScreenB({
         </>
       )}
 
-      <Button title={doneLabel} onPress={onDone} />
 
       {/* Mitmachen beim Testen */}
       <Pressable
@@ -308,7 +322,7 @@ export function WelcomeScreenB({
         accessibilityLabel={t("Ich teste mit")}
         style={({ pressed }) => [
           styles.row,
-          { gap: 12, marginTop: 18, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, opacity: pressed ? 0.7 : 1 },
+          { gap: 12, marginBottom: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, opacity: pressed ? 0.7 : 1 },
         ]}
       >
         <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
@@ -322,6 +336,7 @@ export function WelcomeScreenB({
         </View>
         <Ionicons name="chevron-forward" size={20} color={colors.muted} />
       </Pressable>
+      <Button title={doneLabel} onPress={onDone} />
     </ScrollView>
   );
 }
