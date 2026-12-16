@@ -295,8 +295,38 @@ function Pauses({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog
 function Routine({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog>) => void }) {
   const { styles, colors, fs } = useTheme();
   const sel = log.routine ?? [];
+  // zugeklappt wie „Beschwerden heute“: Antippen öffnet die Auswahl
+  const [open, setOpen] = useState(false);
+  const head = {
+    title: t("Abendroutine"),
+    icon: 'leaf' as const,
+    tint: colors.accent,
+    onHeadPress: () => setOpen((o) => !o),
+    headLabel: open ? t("Abendroutine zuklappen") : t("Abendroutine auswählen"),
+    expanded: open,
+    right: <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />,
+  };
+  if (!open) {
+    return (
+      <Card {...head}>
+        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("Abendroutine auswählen")}>
+          {sel.length ? (
+            <View style={[styles.row, { gap: 8, alignItems: 'flex-start' }]}>
+              <Ionicons name="checkmark-circle" size={18} color={colors.accent} style={{ marginTop: 1 }} />
+              <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>{sel.map((r) => t(r)).join(', ')}</Text>
+            </View>
+          ) : (
+            <View style={[styles.row, { gap: 6 }]}>
+              <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
+              <Text style={{ color: colors.primary, fontWeight: '600' }}>{t("Antippen zum Auswählen")}</Text>
+            </View>
+          )}
+        </Pressable>
+      </Card>
+    );
+  }
   return (
-    <Card title={t("Abendroutine")} icon="leaf" tint={colors.accent}>
+    <Card {...head}>
       <Text style={[styles.muted, { marginBottom: 10 }]}>{t("Was hast du heute Abend gemacht? Alles freiwillig.")}</Text>
       <View style={styles.chips}>
         {ROUTINE_OPTIONS.map((r) => {

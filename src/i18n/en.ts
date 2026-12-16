@@ -917,5 +917,7 @@ const d: Record<string, string> = {
   "Beschwerden zuklappen": "Collapse symptoms",
   "Beschwerden auswählen": "Choose symptoms",
   "Antippen zum Auswählen": "Tap to choose",
+  "Abendroutine zuklappen": "Collapse evening routine",
+  "Abendroutine auswählen": "Choose evening routine",
 };
 export default d;

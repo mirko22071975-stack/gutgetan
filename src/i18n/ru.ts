@@ -929,5 +929,7 @@ const d: Record<string, string> = {
   "Beschwerden zuklappen": "Свернуть жалобы",
   "Beschwerden auswählen": "Выбрать жалобы",
   "Antippen zum Auswählen": "Нажми, чтобы выбрать",
+  "Abendroutine zuklappen": "Свернуть вечерний ритуал",
+  "Abendroutine auswählen": "Выбрать вечерний ритуал",
 };
 export default d;
