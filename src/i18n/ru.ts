@@ -918,5 +918,7 @@ const d: Record<string, string> = {
   "kcal, Tagesziel und Nährwerte.": "ккал, дневная цель и пищевые вещества.",
   "Ganz ohne Zahlen.": "Совсем без цифр.",
   "Ich teste mit – kurz Bescheid sagen": "Я тестирую – коротко сообщить",
+  "Zertifizierter Gesundheitscoach und Ernährungsberater": "Сертифицированный коуч по здоровью и консультант по питанию",
+  "Sprache wählen": "Выбрать язык",
 };
 export default d;

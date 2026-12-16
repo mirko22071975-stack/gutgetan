@@ -58,7 +58,7 @@ export const PRINCIPLES: { icon: IconName; text: string }[] = [
 export const ABOUT_ME = {
   name: 'Mirko Niederprüm',
   initials: 'MN',
-  title: tk("Zertifizierter Gesundheitscoach & zertifizierter Ernährungsberater"),
+  title: tk("Zertifizierter Gesundheitscoach und Ernährungsberater"),
   paragraphs: [
     tk("Ich begleite Menschen dabei, ihre persönlichen Ressourcen zu entdecken, eigene Ziele zu entwickeln und ihre Gesundheitskompetenz zu stärken."),
     tk("Mit Gutgetan möchte ich einen einfachen, freundlichen Begleiter für den Alltag anbieten – realistisch, alltagstauglich und in kleinen Schritten."),

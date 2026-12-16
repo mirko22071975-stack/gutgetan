@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WelcomeScreen } from './WelcomeScreen';
+import { WelcomeScreenB as WelcomeScreen } from './WelcomeScreenB';
 import { APP } from '../content/about';
 import appJson from '../../app.json';
 import { PrivacyScreen } from './PrivacyScreen';

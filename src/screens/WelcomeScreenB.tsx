@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button } from '../components/ui';
 import { ABOUT_ME, APP, PRINCIPLES } from '../content/about';
@@ -27,6 +27,7 @@ export function WelcomeScreenB({
   onLanguage?: (l: Lang) => void;
 }) {
   const { colors, styles, fs } = useTheme();
+  const [langOpen, setLangOpen] = useState(false);
 
   // Kompass dreht sich beim Öffnen einmal sanft ein (nicht bei „Bewegungen reduzieren“)
   const turn = useRef(new Animated.Value(0)).current;
@@ -37,13 +38,14 @@ export function WelcomeScreenB({
       .then((c) => {
         if (off) return;
         if (c) turn.setValue(1);
-        else Animated.timing(turn, { toValue: 1, duration: 1100, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+        // Nadel schwingt beim Öffnen ein und bleibt schräg stehen
+        else Animated.timing(turn, { toValue: 1, duration: 1400, easing: Easing.out(Easing.back(2.2)), useNativeDriver: true }).start();
       });
     return () => {
       off = true;
     };
   }, [turn]);
-  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['-90deg', '0deg'] });
+  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['-80deg', '40deg'] });
 
   const heading = (text: string) => (
     <Text style={[styles.label, { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 6, marginBottom: 10 }]}>
@@ -52,7 +54,10 @@ export function WelcomeScreenB({
   );
 
   // Kompass: App-Symbol in der Mitte, vier Bereiche als Himmelsrichtungen
-  const R = 112;
+  const R = 128;
+  const S = R * 2 + 52;
+  const LOGO = 122;
+  const NEEDLE = 110;
   const points: [IconName, string, string, number, number][] = [
     ['restaurant-outline', t("Essen"), colors.protein, 0, -1],
     ['flash-outline', t("Energie"), colors.energy, 1, 0],
@@ -100,55 +105,115 @@ export function WelcomeScreenB({
   return (
     <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
       {onLanguage && (
-        <View style={[styles.chips, { justifyContent: 'center', marginBottom: 0 }]} accessibilityRole="radiogroup" accessibilityLabel="Sprache / Language">
-          {LANGUAGES.map((l) => {
-            const active = getLang() === l.value;
-            return (
-              <Pressable
-                key={l.value}
-                onPress={() => onLanguage(l.value)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
-                style={[styles.chip, { paddingVertical: 6 }, active && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, { fontSize: fs(13) }, active && { color: colors.onPrimary }]}>{l.label}</Text>
-              </Pressable>
-            );
-          })}
+        <View style={{ alignItems: 'flex-end' }}>
+          <Pressable
+            onPress={() => setLangOpen((o) => !o)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: langOpen }}
+            accessibilityLabel={t("Sprache wählen") + ' / Language'}
+            style={({ pressed }) => [
+              styles.row,
+              {
+                gap: 6,
+                paddingVertical: 8,
+                paddingHorizontal: 14,
+                borderRadius: 999,
+                backgroundColor: colors.primarySoft,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+          >
+            <Ionicons name="globe-outline" size={18} color={colors.primary} />
+            <Text style={{ fontSize: fs(14), fontWeight: '700', color: colors.primary }}>
+              {LANGUAGES.find((l) => l.value === getLang())?.label}
+            </Text>
+            <Text style={{ fontSize: fs(14), color: colors.muted }}>· Language</Text>
+            <Ionicons name={langOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
+          </Pressable>
+          {langOpen && (
+            <View style={[styles.card, { marginTop: 8, marginBottom: 0, paddingVertical: 4, paddingHorizontal: 4, minWidth: 200 }]} accessibilityRole="radiogroup">
+              {LANGUAGES.map((l) => {
+                const active = getLang() === l.value;
+                return (
+                  <Pressable
+                    key={l.value}
+                    onPress={() => {
+                      onLanguage(l.value);
+                      setLangOpen(false);
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
+                    style={({ pressed }) => [
+                      styles.row,
+                      { gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, opacity: pressed ? 0.6 : 1 },
+                      active && { backgroundColor: colors.primarySoft },
+                    ]}
+                  >
+                    <Text style={[styles.text, { flex: 1, fontWeight: active ? '700' : '400' }]}>{l.label}</Text>
+                    {active && <Ionicons name="checkmark" size={18} color={colors.primary} />}
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
         </View>
       )}
 
       {/* Kompass */}
-      <View style={{ alignItems: 'center', marginTop: 20 }} accessible accessibilityLabel={t(APP.tagline)}>
-        <View style={{ width: R * 2 + 56, height: R * 2 + 56, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ position: 'absolute', width: R * 2, height: R * 2, borderRadius: R, borderWidth: 2, borderColor: colors.border, borderStyle: 'dashed' }} />
-          <View style={{ position: 'absolute', width: R * 1.3, height: R * 1.3, borderRadius: R * 0.65, backgroundColor: colors.energySoft }} />
-          <Animated.View style={{ position: 'absolute', width: R * 2 + 56, height: R * 2 + 56, transform: [{ rotate }] }}>
-            {points.map(([icon, label, tint, x, y]) => (
-              <View
-                key={label}
-                style={{ position: 'absolute', left: R + 28 + x * R - 26, top: R + 28 + y * R - 26, width: 52, alignItems: 'center' }}
-              >
+      <View style={{ alignItems: 'center', marginTop: 16 }} accessible accessibilityLabel={t(APP.tagline)}>
+        <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }}>
+          {/* Ring */}
+          <View style={{ position: 'absolute', width: R * 2, height: R * 2, borderRadius: R, borderWidth: 3, borderColor: colors.primary, backgroundColor: colors.card }} />
+          <View style={{ position: 'absolute', width: R * 2 - 34, height: R * 2 - 34, borderRadius: R - 17, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.energySoft }} />
+          {/* Skala */}
+          {Array.from({ length: 48 }, (_, i) => {
+            const major = i % 12 === 0;
+            const mid = i % 4 === 0;
+            return (
+              <View key={i} pointerEvents="none" style={{ position: 'absolute', width: S, height: S, transform: [{ rotate: `${i * 7.5}deg` }] }}>
                 <View
                   style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: 26,
-                    backgroundColor: colors.card,
-                    borderWidth: 2,
-                    borderColor: tint,
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    position: 'absolute',
+                    top: S / 2 - R + 5,
+                    left: S / 2 - (major ? 1.5 : 0.75),
+                    width: major ? 3 : 1.5,
+                    height: major ? 0 : mid ? 9 : 5,
+                    backgroundColor: mid ? colors.primary : colors.muted,
+                    opacity: mid ? 0.8 : 0.45,
                   }}
-                >
-                  <Ionicons name={icon} size={22} color={tint} />
-                </View>
+                />
               </View>
-            ))}
+            );
+          })}
+          {/* Nadel */}
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', width: S, height: S, alignItems: 'center', justifyContent: 'center', transform: [{ rotate }] }}>
+            <View style={{ width: 0, height: 0, borderLeftWidth: 17, borderRightWidth: 17, borderBottomWidth: NEEDLE, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: colors.energy, marginBottom: 0 }} />
+            <View style={{ width: 0, height: 0, borderLeftWidth: 17, borderRightWidth: 17, borderTopWidth: NEEDLE, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: colors.muted, opacity: 0.55 }} />
           </Animated.View>
+          {/* Himmelsrichtungen = Bereiche */}
+          {points.map(([icon, label, tint, x, y]) => (
+            <View
+              key={label}
+              style={{
+                position: 'absolute',
+                left: S / 2 + x * R - 25,
+                top: S / 2 + y * R - 25,
+                width: 50,
+                height: 50,
+                borderRadius: 25,
+                backgroundColor: colors.card,
+                borderWidth: 2.5,
+                borderColor: tint,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name={icon} size={22} color={tint} />
+            </View>
+          ))}
           <Image
             source={require('../../assets/icon.png')}
-            style={{ width: 96, height: 96, borderRadius: 24 }}
+            style={{ width: LOGO, height: LOGO, borderRadius: LOGO * 0.24, borderWidth: 3, borderColor: colors.card }}
             accessibilityIgnoresInvertColors
           />
         </View>
@@ -234,16 +299,29 @@ export function WelcomeScreenB({
         </>
       )}
 
+      <Button title={doneLabel} onPress={onDone} />
+
+      {/* Mitmachen beim Testen */}
       <Pressable
         onPress={sendJoin}
         accessibilityRole="button"
         accessibilityLabel={t("Ich teste mit")}
-        style={({ pressed }) => [styles.row, { justifyContent: 'center', gap: 8, marginBottom: 6, paddingVertical: 10, opacity: pressed ? 0.6 : 1 }]}
+        style={({ pressed }) => [
+          styles.row,
+          { gap: 12, marginTop: 18, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, opacity: pressed ? 0.7 : 1 },
+        ]}
       >
-        <Ionicons name="hand-right-outline" size={18} color={colors.primary} />
-        <Text style={{ fontSize: fs(15), color: colors.primary, fontWeight: '700' }}>{t("Ich teste mit – kurz Bescheid sagen")}</Text>
+        <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="hand-right-outline" size={21} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.text, { fontWeight: '700' }]}>{t("Ich teste mit")}</Text>
+          <Text style={[styles.muted, { lineHeight: fs(19), marginTop: 2 }]}>
+            {t("Du testest Gutgetan? Sag mir mit einer kurzen Mail Bescheid – so weiß ich, wer dabei ist.")}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
       </Pressable>
-      <Button title={doneLabel} onPress={onDone} />
     </ScrollView>
   );
 }

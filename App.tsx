@@ -10,7 +10,7 @@ import { HistoryScreen } from './src/screens/HistoryScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { TodayTop } from './src/components/TodayTop';
 import { TodayScreen } from './src/screens/TodayScreen';
-import { WelcomeScreen } from './src/screens/WelcomeScreen';
+import { WelcomeScreenB as WelcomeScreen } from './src/screens/WelcomeScreenB';
 import { WellbeingScreen } from './src/screens/WellbeingScreen';
 import { BackupData } from './src/backup';
 import { notify } from './src/dialog';
