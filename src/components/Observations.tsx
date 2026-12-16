@@ -146,6 +146,54 @@ export function Observations({
   );
 }
 
+// ── Zuklappen (gleich für alle Beobachtungen) ────────────
+
+/** Karte, die zugeklappt nur eine kurze Zusammenfassung zeigt; Antippen öffnet sie. */
+function CollapsibleCard({
+  title,
+  icon,
+  summary,
+  emptyLabel,
+  children,
+}: {
+  title: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  /** zugeklappt angezeigt, wenn schon etwas eingetragen ist */
+  summary?: string;
+  emptyLabel: string;
+  children: React.ReactNode;
+}) {
+  const { styles, colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const head = {
+    title,
+    icon,
+    tint: colors.accent,
+    onHeadPress: () => setOpen((o) => !o),
+    headLabel: open ? t("{0} zuklappen", title) : t("{0} öffnen", title),
+    expanded: open,
+    right: <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />,
+  };
+  if (open) return <Card {...head}>{children}</Card>;
+  return (
+    <Card {...head}>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("{0} öffnen", title)}>
+        {summary ? (
+          <View style={[styles.row, { gap: 8, alignItems: 'flex-start' }]}>
+            <Ionicons name="checkmark-circle" size={18} color={colors.accent} style={{ marginTop: 1 }} />
+            <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>{summary}</Text>
+          </View>
+        ) : (
+          <View style={[styles.row, { gap: 6 }]}>
+            <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
+            <Text style={{ color: colors.primary, fontWeight: '600' }}>{emptyLabel}</Text>
+          </View>
+        )}
+      </Pressable>
+    </Card>
+  );
+}
+
 // ── Schlafzeiten ─────────────────────────────────────────
 
 function TimeStepper({
@@ -221,8 +269,12 @@ function SleepTimes({ log, updateLog, logs, day }: { log: DayLog; updateLog: (p:
   // Vorschlag: Werte vom Vortag, sonst übliche Zeiten
   const prev = logs[dateKey(addDays(day, -1))] ?? {};
   const inBed = timeInBed(log.bedTime, log.wakeTime);
+  const parts = [
+    log.bedTime !== undefined ? t("Ins Bett {0}", hhmm(log.bedTime)) : '',
+    log.wakeTime !== undefined ? t("Aufgestanden {0}", hhmm(log.wakeTime)) : '',
+  ].filter(Boolean);
   return (
-    <Card title={t("Schlafzeiten")} icon="moon" tint={colors.accent}>
+    <CollapsibleCard title={t("Schlafzeiten")} icon="moon" summary={parts.join(' · ')} emptyLabel={t("Antippen zum Eintragen")}>
       <Text style={[styles.muted, { marginBottom: 4 }]}>{t("Letzte Nacht · in 15-Minuten-Schritten, ungefähr reicht")}</Text>
       <TimeStepper
         label={t("Ins Bett")}
@@ -244,7 +296,7 @@ function SleepTimes({ log, updateLog, logs, day }: { log: DayLog; updateLog: (p:
           {t("Etwa {0} im Bett – das ist nicht dasselbe wie geschlafen.", durationText(inBed))}
         </Text>
       )}
-    </Card>
+    </CollapsibleCard>
   );
 }
 
@@ -254,7 +306,12 @@ function Pauses({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog
   const { styles, colors, fs } = useTheme();
   const n = log.pauses ?? 0;
   return (
-    <Card title={t("Bewusste Pausen")} icon="pause-circle" tint={colors.accent}>
+    <CollapsibleCard
+      title={t("Bewusste Pausen")}
+      icon="pause-circle"
+      summary={n ? (n === 1 ? t("1 Pause heute") : t("{0} Pausen heute", n)) : undefined}
+      emptyLabel={t("Antippen zum Eintragen")}
+    >
       <View style={[styles.row, { gap: 12 }]}>
         <Pressable
           onPress={() => updateLog({ pauses: n + 1 })}
@@ -286,7 +343,7 @@ function Pauses({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog
       <Text style={[styles.muted, { marginTop: 10, lineHeight: fs(18) }]}>
         {t("Gemeint ist echte Ruhe: hinlegen, Augen zu, wenig Reize – am besten, bevor die Energie aufgebraucht ist.")}
       </Text>
-    </Card>
+    </CollapsibleCard>
   );
 }
 
@@ -295,38 +352,13 @@ function Pauses({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog
 function Routine({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog>) => void }) {
   const { styles, colors, fs } = useTheme();
   const sel = log.routine ?? [];
-  // zugeklappt wie „Beschwerden heute“: Antippen öffnet die Auswahl
-  const [open, setOpen] = useState(false);
-  const head = {
-    title: t("Abendroutine"),
-    icon: 'leaf' as const,
-    tint: colors.accent,
-    onHeadPress: () => setOpen((o) => !o),
-    headLabel: open ? t("Abendroutine zuklappen") : t("Abendroutine auswählen"),
-    expanded: open,
-    right: <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />,
-  };
-  if (!open) {
-    return (
-      <Card {...head}>
-        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("Abendroutine auswählen")}>
-          {sel.length ? (
-            <View style={[styles.row, { gap: 8, alignItems: 'flex-start' }]}>
-              <Ionicons name="checkmark-circle" size={18} color={colors.accent} style={{ marginTop: 1 }} />
-              <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>{sel.map((r) => t(r)).join(', ')}</Text>
-            </View>
-          ) : (
-            <View style={[styles.row, { gap: 6 }]}>
-              <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-              <Text style={{ color: colors.primary, fontWeight: '600' }}>{t("Antippen zum Auswählen")}</Text>
-            </View>
-          )}
-        </Pressable>
-      </Card>
-    );
-  }
   return (
-    <Card {...head}>
+    <CollapsibleCard
+      title={t("Abendroutine")}
+      icon="leaf"
+      summary={sel.map((r) => t(r)).join(', ')}
+      emptyLabel={t("Antippen zum Auswählen")}
+    >
       <Text style={[styles.muted, { marginBottom: 10 }]}>{t("Was hast du heute Abend gemacht? Alles freiwillig.")}</Text>
       <View style={styles.chips}>
         {ROUTINE_OPTIONS.map((r) => {
@@ -347,7 +379,7 @@ function Routine({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLo
       <Text style={[styles.muted, { marginTop: -2, lineHeight: fs(18) }]}>
         {t("Bei Belastungsintoleranz nur sehr sanfte Bewegung – wenn Dehnen oder Yoga dich anstrengt, lieber weglassen.")}
       </Text>
-    </Card>
+    </CollapsibleCard>
   );
 }
 

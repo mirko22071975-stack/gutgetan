@@ -931,5 +931,11 @@ const d: Record<string, string> = {
   "Antippen zum Auswählen": "Торкнись, щоб обрати",
   "Abendroutine zuklappen": "Згорнути вечірній ритуал",
   "Abendroutine auswählen": "Обрати вечірній ритуал",
+  "{0} zuklappen": "Згорнути: {0}",
+  "Ins Bett {0}": "У ліжко {0}",
+  "Aufgestanden {0}": "Встав(-ла) {0}",
+  "1 Pause heute": "1 пауза сьогодні",
+  "{0} Pausen heute": "Пауз сьогодні: {0}",
+  "Antippen zum Eintragen": "Торкнись, щоб внести",
 };
 export default d;

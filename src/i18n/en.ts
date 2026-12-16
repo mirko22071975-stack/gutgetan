@@ -919,5 +919,11 @@ const d: Record<string, string> = {
   "Antippen zum Auswählen": "Tap to choose",
   "Abendroutine zuklappen": "Collapse evening routine",
   "Abendroutine auswählen": "Choose evening routine",
+  "{0} zuklappen": "Collapse {0}",
+  "Ins Bett {0}": "To bed {0}",
+  "Aufgestanden {0}": "Up {0}",
+  "1 Pause heute": "1 break today",
+  "{0} Pausen heute": "{0} breaks today",
+  "Antippen zum Eintragen": "Tap to enter",
 };
 export default d;
