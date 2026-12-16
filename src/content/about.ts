@@ -63,5 +63,12 @@ export const ABOUT_ME = {
     tk("Ich begleite Menschen dabei, ihre persönlichen Ressourcen zu entdecken, eigene Ziele zu entwickeln und ihre Gesundheitskompetenz zu stärken."),
     tk("Mit Gutgetan möchte ich einen einfachen, freundlichen Begleiter für den Alltag anbieten – realistisch, alltagstauglich und in kleinen Schritten."),
   ],
+  /** ausführliche Vorstellung auf der Willkommensseite */
+  story: [
+    tk("Ich bin zertifizierter Gesundheitscoach und Ernährungsberater. Ich begleite Menschen dabei, ihre persönlichen Ressourcen zu entdecken, eigene Ziele zu entwickeln und ihre Gesundheitskompetenz zu stärken."),
+    tk("Besonders am Herzen liegen mir Menschen mit chronischen Belastungen wie Long COVID, ME/CFS oder anhaltender Erschöpfung. Hier zählen Geduld, realistische Ziele und ein gutes Gespür für die eigenen Grenzen – Stichwort Pacing."),
+    tk("Gutgetan ist aus dieser Arbeit entstanden: ein Begleiter, der hilft, den Alltag zu ordnen, ohne Druck zu machen. Deine Aufzeichnungen können auch eine gute Grundlage für das nächste Arztgespräch sein."),
+    tk("Ich entwickle die App Schritt für Schritt weiter – und freue mich über jede Rückmeldung, was dir hilft und was fehlt."),
+  ],
   values: [tk("Wissen statt Mythen"), tk("Begleitung statt Bevormundung"), tk("Lebensqualität statt Leistungsdruck")],
 };

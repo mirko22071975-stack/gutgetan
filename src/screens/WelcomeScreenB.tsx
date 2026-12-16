@@ -239,17 +239,38 @@ export function WelcomeScreenB({
         </View>
       </View>
 
-      {/* Persönlicher Gruß */}
-      <View style={[styles.card, { marginTop: 22, flexDirection: 'row', gap: 12, alignItems: 'flex-start' }]}>
-        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: colors.onPrimary, fontSize: fs(16), fontWeight: '700' }}>{ABOUT_ME.initials}</Text>
+      {/* Wer dahintersteht */}
+      {heading(t("Wer dahintersteht"))}
+      <View style={styles.card}>
+        <View style={[styles.row, { gap: 14, marginBottom: 14 }]}>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: colors.onPrimary, fontSize: fs(20), fontWeight: '700' }}>{ABOUT_ME.initials}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.h2}>{ABOUT_ME.name}</Text>
+            <Text style={[styles.muted, { marginTop: 2 }]}>{t(ABOUT_ME.title)}</Text>
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.text, { lineHeight: fs(22), fontStyle: 'italic' }]}>
-            „{t("Mit Gutgetan möchte ich einen einfachen, freundlichen Begleiter für den Alltag anbieten – realistisch, alltagstauglich und in kleinen Schritten.")}“
+        <Text
+          style={[
+            styles.text,
+            { lineHeight: fs(22), fontStyle: 'italic', borderLeftWidth: 3, borderLeftColor: colors.energy, paddingLeft: 12, marginBottom: 12 },
+          ]}
+        >
+          „{t("Mit Gutgetan möchte ich einen einfachen, freundlichen Begleiter für den Alltag anbieten – realistisch, alltagstauglich und in kleinen Schritten.")}“
+        </Text>
+        {ABOUT_ME.story.map((p) => (
+          <Text key={p.slice(0, 24)} style={[styles.text, { lineHeight: fs(22), marginBottom: 10 }]}>
+            {t(p)}
           </Text>
-          <Text style={[styles.text, { fontWeight: '700', marginTop: 8 }]}>{ABOUT_ME.name}</Text>
-          <Text style={[styles.muted, { fontSize: fs(13) }]}>{t(ABOUT_ME.title)}</Text>
+        ))}
+        <View style={[styles.chips, { marginTop: 2, marginBottom: 0 }]}>
+          {ABOUT_ME.values.map((v) => (
+            <View key={v} style={[styles.chip, { paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+              <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
+              <Text style={[styles.chipText, { fontSize: fs(13) }]}>{t(v)}</Text>
+            </View>
+          ))}
         </View>
       </View>
 
