@@ -277,7 +277,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           )}
           {tab === 'verlauf' && (
             <HistoryScreen
-              footer={<NextButton tab={tab} setTab={setTab} />} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} modules={data.profile.modules ?? []} />
+              footer={<NextButton tab={tab} setTab={setTab} />} onOpenDay={(d) => { setDay(d); setTab('heute'); }} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} modules={data.profile.modules ?? []} />
           )}
           {tab === 'profil' && (
             <ProfileScreen

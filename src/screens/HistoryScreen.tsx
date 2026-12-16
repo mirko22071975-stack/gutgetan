@@ -1,7 +1,7 @@
 import { useTheme } from '../theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Section } from '../components/ui';
 import { buildReport } from '../report';
 import { shareReport } from '../backup';
@@ -9,12 +9,14 @@ import { addDays, dateKey, sum, waterTotal } from '../calc';
 import { Diary, Logs, ObsModule, Plan } from '../types';
 import { WeeklyReview } from '../components/WeeklyReview';
 import { SleepHistory } from '../components/SleepHistory';
+import { PacingChart, SymptomSummary, growHeight, useGrow } from '../components/PacingChart';
 import { weekStart, weekSummary } from '../insights';
 import { locale, t, tk } from '../i18n';
 import { useTabSpace } from '../tabSpace';
 
 const WD = [tk("So"), tk("Mo"), tk("Di"), tk("Mi"), tk("Do"), tk("Fr"), tk("Sa")];
 const CHART_H = 160;
+const WATER_H = 90;
 
 export function HistoryScreen({
   diary,
@@ -24,6 +26,7 @@ export function HistoryScreen({
   plans,
   modules,
   footer,
+  onOpenDay,
 }: {
   diary: Diary;
   logs: Logs;
@@ -32,10 +35,14 @@ export function HistoryScreen({
   plans: Plan[];
   modules: ObsModule[];
   footer?: React.ReactNode;
+  /** öffnet einen Tag im Tagebuch */
+  onOpenDay?: (d: Date) => void;
 }) {
   const { colors, styles, fs, quiet } = useTheme();
   const tabSpace = useTabSpace();
   const [reviewWeek, setReviewWeek] = useState<'diese' | 'letzte'>('diese');
+  const [range, setRange] = useState<14 | 30>(14);
+  const grow = useGrow('7');
   const days = useMemo(() => {
     const today = new Date();
     return Array.from({ length: 7 }, (_, i) => {
@@ -66,6 +73,8 @@ export function HistoryScreen({
 
   const share = () => shareReport(buildReport(diary, logs, 7, modules.includes('koffein')));
 
+  const week = pacing.slice(-7);
+  const waterMax = Math.max(waterGoal * 1.25, ...week.map((x) => x.water));
   const hasHealth = pacing.some((x) => x.steps || x.restingHr);
   const maxSteps = Math.max(1, ...pacing.map((x) => x.steps ?? 0));
 
@@ -109,69 +118,15 @@ export function HistoryScreen({
         summary={weekSummary(logs, reviewWeek === 'diese' ? weekStart(new Date()) : addDays(weekStart(new Date()), -7), plans)}
         title={reviewWeek === 'diese' ? t("Diese Woche bisher") : t("Letzte Woche")}
       />
+      <View style={{ marginBottom: 4 }}>
+        <Button title={t("Wochenbericht teilen")} onPress={share} />
+      </View>
+      <Text style={[styles.muted, { textAlign: 'center', marginBottom: 6, fontSize: fs(13) }]}>
+        {t("Die letzten 7 Tage als Text – z. B. für das Arztgespräch")}
+      </Text>
       <Section title={t("Pacing")} />
-      <Card title={t("Energie & Belastung – 14 Tage")} icon="flash" accent="gold">
-        <View style={[styles.row, { flexWrap: 'wrap', gap: 12, marginBottom: 12 }]}>
-          <View style={[styles.row, { gap: 5 }]}>
-            <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: colors.energy }} />
-            <Text style={styles.muted}>{t("Energie (0–10)")}</Text>
-          </View>
-          <View style={[styles.row, { gap: 5 }]}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.over }} />
-            <Text style={styles.muted}>{t("Belastung")}</Text>
-          </View>
-          <View style={[styles.row, { gap: 3 }]}>
-            <Ionicons name="flash" size={12} color={colors.over} />
-            <Text style={styles.muted}>{t("PEM")}</Text>
-          </View>
-        </View>
-        <View style={{ height: 120, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
-          {pacing.map((x) => (
-            <View key={x.d.toISOString()} style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-              {x.strain !== undefined && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    bottom: (x.strain / 6) * 100 - 4,
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.over,
-                    zIndex: 1,
-                  }}
-                />
-              )}
-              <View
-                style={{
-                  width: '80%',
-                  height: x.energy === undefined ? 0 : Math.max(3, (x.energy / 10) * 100),
-                  borderRadius: 4,
-                  backgroundColor: colors.energy,
-                }}
-              />
-            </View>
-          ))}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
-          {pacing.map((x) => (
-            <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
-              <View style={{ height: 16, justifyContent: 'center' }}>
-                {x.pem ? <Ionicons name="flash" size={12} color={colors.over} /> : x.special ? <Ionicons name="bandage" size={12} color={colors.accent} /> : null}
-              </View>
-              <Text style={[styles.muted, { fontSize: fs(10) }]}>{x.d.getDate()}.</Text>
-            </View>
-          ))}
-        </View>
-        <Text style={[styles.muted, { marginTop: 10 }]}>
-          {t("Achte auf Muster: Folgt auf Tage mit hoher Belastung ein Energieeinbruch oder PEM? Das kann eine Grundlage für das nächste Pacing-Gespräch sein.")}
-        </Text>
-        {pacing.some((x) => x.special) && (
-          <View style={[styles.row, { gap: 6, marginTop: 6 }]}>
-            <Ionicons name="bandage" size={14} color={colors.accent} />
-            <Text style={[styles.muted, { flex: 1 }]}>{t("= besonderer Tag (z. B. akut krank, Krankenhaus)")}</Text>
-          </View>
-        )}
-      </Card>
+      <PacingChart logs={logs} range={range} setRange={setRange} />
+      <SymptomSummary logs={logs} range={range} />
 
       <SleepHistory logs={logs} diary={diary} modules={modules} />
 
@@ -216,19 +171,32 @@ export function HistoryScreen({
         </Card>
       )}
 
-      <View style={{ marginBottom: 4 }}>
-        <Button title={t("Wochenbericht teilen")} onPress={share} />
-      </View>
 
       <Section title={t("Essen & Trinken")} />
       <Card title={t("Trinken – 7 Tage")} icon="water">
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {pacing.slice(-7).map((x) => (
+        <Text style={[styles.muted, { marginBottom: 12 }]}>
+          {t("Ziel {0} l pro Tag", (waterGoal / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 }))}
+        </Text>
+        <View style={{ height: WATER_H, flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: (waterGoal / waterMax) * WATER_H, borderTopWidth: 1, borderStyle: 'dashed', borderColor: colors.muted }} />
+          {week.map((x, i) => (
+            <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+              <Animated.View
+                style={{
+                  width: '70%',
+                  height: x.water ? growHeight(grow, Math.max(4, (x.water / waterMax) * WATER_H), i, 7) : 0,
+                  borderRadius: 6,
+                  backgroundColor: colors.water,
+                  opacity: x.water >= waterGoal ? 1 : 0.75,
+                }}
+              />
+            </View>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+          {week.map((x) => (
             <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center' }}>
-              <View style={{ height: 60, width: '70%', justifyContent: 'flex-end', backgroundColor: colors.waterSoft, borderRadius: 6, overflow: 'hidden' }}>
-                <View style={{ height: `${Math.min(1, x.water / waterGoal) * 100}%`, backgroundColor: colors.water }} />
-              </View>
-              <Text style={[styles.muted, { fontSize: fs(11), marginTop: 4 }]}>{t(WD[x.d.getDay()])}</Text>
+              <Text style={[styles.muted, { fontSize: fs(11) }]}>{t(WD[x.d.getDay()])}</Text>
               <Text style={[styles.muted, { fontSize: fs(10) }]}>{x.water ? (x.water / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 }) : '–'}</Text>
             </View>
           ))}
@@ -254,12 +222,12 @@ export function HistoryScreen({
               borderColor: colors.muted,
             }}
           />
-          {days.map((x) => (
+          {days.map((x, i) => (
             <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
-              <View
+              <Animated.View
                 style={{
                   width: '70%',
-                  height: Math.max(x.logged ? 4 : 0, (x.kcal / max) * CHART_H),
+                  height: growHeight(grow, Math.max(x.logged ? 4 : 0, (x.kcal / max) * CHART_H), i, 7),
                   borderRadius: 6,
                   backgroundColor: x.kcal > goal ? colors.over : colors.primary,
                 }}
@@ -282,16 +250,21 @@ export function HistoryScreen({
         {recent.map(({ k, t: it }) => {
           const [y, m, d] = k.split('-');
           return (
-            <View
+            <Pressable
               key={k}
-              style={[styles.row, { justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }]}
+              onPress={onOpenDay ? () => onOpenDay(new Date(Number(y), Number(m) - 1, Number(d))) : undefined}
+              disabled={!onOpenDay}
+              accessibilityRole="button"
+              accessibilityLabel={t("{0} im Tagebuch öffnen", `${d}.${m}.${y}`)}
+              style={({ pressed }) => [styles.row, { gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border, opacity: pressed ? 0.6 : 1 }]}
             >
               <Text style={styles.text}>{`${d}.${m}.${y}`}</Text>
-              <Text style={styles.muted}>
+              <Text style={[styles.muted, { flex: 1, textAlign: 'center' }]} numberOfLines={1}>
                 {t("E {0} · KH {1} · F {2} g", it.protein.toFixed(0), it.carbs.toFixed(0), it.fat.toFixed(0))}
               </Text>
-              <Text style={[styles.text, { fontWeight: '600' }]}>{t("{0} kcal", Math.round(it.kcal))}</Text>
-            </View>
+              <Text style={[styles.text, { fontWeight: '600', marginLeft: 'auto' }]}>{t("{0} kcal", Math.round(it.kcal))}</Text>
+              {onOpenDay && <Ionicons name="chevron-forward" size={16} color={colors.muted} />}
+            </Pressable>
           );
         })}
       </Card>

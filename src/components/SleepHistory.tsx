@@ -26,9 +26,10 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
     const late = caffeine && lateCaffeine(diary[k] ?? [], caffeineCutoff(logs, d), d).length > 0;
     return { d, l, late };
   });
-  const showBed = modules.includes('schlafzeiten') || rows.some(({ l }) => l.bedTime !== undefined || l.wakeTime !== undefined);
-  const showPauses = modules.includes('pausen') || rows.some(({ l }) => !!l.pauses);
-  const showRoutine = modules.includes('abendroutine') || rows.some(({ l }) => !!l.routine?.length);
+  // Spalten nur mit Einträgen – sonst stünden dort nur Striche
+  const showBed = rows.some(({ l }) => l.bedTime !== undefined || l.wakeTime !== undefined);
+  const showPauses = rows.some(({ l }) => !!l.pauses);
+  const showRoutine = rows.some(({ l }) => !!l.routine?.length);
   const showEvening = showRoutine || caffeine;
   if (!showBed && !showPauses && !showEvening) return null;
   const insights = sleepInsights(logs, diary, today, caffeine);
