@@ -907,5 +907,16 @@ const d: Record<string, string> = {
   "Energie, Belastung und was dir gutgetan hat.": "Енергія, навантаження і те, що пішло тобі на користь.",
   "Beispiel: So kann eine Woche im Verlauf aussehen": "Приклад: так може виглядати тиждень в історії",
   "Viel geschafft am Donnerstag, am Freitag fehlt die Kraft – solche Muster werden mit der Zeit sichtbar.": "У четвер багато зроблено, у пʼятницю бракує сил – такі закономірності з часом стають помітними.",
+  "Essen": "Їжа",
+  "Guttun": "Турбота про себе",
+  "In Sekunden eingetragen, auch per Barcode.": "Записано за секунди, також через штрихкод.",
+  "Energie & Befinden": "Енергія та самопочуття",
+  "Ein kurzer Check-in am Abend.": "Короткий check-in увечері.",
+  "Belastung und Energie im Zusammenhang.": "Навантаження та енергія у взаємозвʼязку.",
+  "Ressourcen statt Defizite.": "Ресурси замість дефіцитів.",
+  "Ans Trinken, an Pausen und an den Abend-Check-in – zu deinen Zeiten. In der Handy-App.": "Про пиття, паузи та вечірній check-in – у зручний тобі час. У застосунку на телефоні.",
+  "kcal, Tagesziel und Nährwerte.": "ккал, денна ціль і поживні речовини.",
+  "Ganz ohne Zahlen.": "Зовсім без цифр.",
+  "Ich teste mit – kurz Bescheid sagen": "Я тестую – коротко повідомити",
 };
 export default d;

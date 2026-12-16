@@ -895,5 +895,16 @@ const d: Record<string, string> = {
   "Energie, Belastung und was dir gutgetan hat.": "Energy, exertion and what did you good.",
   "Beispiel: So kann eine Woche im Verlauf aussehen": "Example: what a week can look like in your history",
   "Viel geschafft am Donnerstag, am Freitag fehlt die Kraft – solche Muster werden mit der Zeit sichtbar.": "A lot done on Thursday, no strength left on Friday – patterns like this become visible over time.",
+  "Essen": "Food",
+  "Guttun": "Self-care",
+  "In Sekunden eingetragen, auch per Barcode.": "Logged in seconds, also by barcode.",
+  "Energie & Befinden": "Energy & wellbeing",
+  "Ein kurzer Check-in am Abend.": "A short check-in in the evening.",
+  "Belastung und Energie im Zusammenhang.": "Exertion and energy side by side.",
+  "Ressourcen statt Defizite.": "Resources instead of deficits.",
+  "Ans Trinken, an Pausen und an den Abend-Check-in – zu deinen Zeiten. In der Handy-App.": "To drink, to take breaks and for the evening check-in – at your times. In the phone app.",
+  "kcal, Tagesziel und Nährwerte.": "kcal, daily goal and nutrients.",
+  "Ganz ohne Zahlen.": "No numbers at all.",
+  "Ich teste mit – kurz Bescheid sagen": "I'm testing – let Mirko know",
 };
 export default d;
