@@ -180,6 +180,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   }, [data.setProfile]);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuFocus, setMenuFocus] = useState<'reminders' | undefined>(undefined);
   const insets = useSafeAreaInsets();
   const [tabH, setTabH] = useState(64);
   const showTabs = data.loaded && !!data.profile.welcomeSeen;
@@ -247,6 +248,10 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               onDismissWelcomeBack={() => setWelcomeBack(0)}
               favorites={data.favorites}
               setFavorites={data.setFavorites}
+              onOpenReminders={() => {
+                setMenuFocus('reminders');
+                setMenuOpen(true);
+              }}
             />
           )}
           {tab === 'befinden' && (
@@ -293,7 +298,10 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
                   onDismissWelcomeBack={() => setWelcomeBack(0)}
                 />
               }
-              onOpenMenu={() => setMenuOpen(true)}
+              onOpenMenu={() => {
+                setMenuFocus(undefined);
+                setMenuOpen(true);
+              }}
               {...profileProps}
             />
           )}
@@ -305,7 +313,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
                   <Ionicons name="close" size={28} color={colors.text} />
                 </Pressable>
               </View>
-              <ProfileScreen part="menu" {...profileProps} />
+              <ProfileScreen part="menu" focus={menuFocus} {...profileProps} />
             </SafeAreaView>
           </Modal>
         </View>

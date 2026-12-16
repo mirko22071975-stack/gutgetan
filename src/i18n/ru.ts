@@ -893,5 +893,10 @@ const d: Record<string, string> = {
   "Die Verknüpfung mit Health Connect folgt in einer späteren Version der App.": "Подключение к Health Connect появится в одной из следующих версий приложения.",
   "App-Stores (Google Play, Apple App Store)": "Магазины приложений (Google Play, Apple App Store)",
   "Wenn du Gutgetan über Google Play oder den Apple App Store installierst, verarbeiten Google bzw. Apple dabei Daten nach ihren eigenen Datenschutzbestimmungen (z. B. dein Konto beim Store). Ich erhalte von dort nur zusammengefasste Statistiken wie Installationszahlen sowie – falls du dem auf deinem Handy zugestimmt hast – anonyme Absturzberichte. Deine Einträge in der App sind darin nicht enthalten.": "Если ты устанавливаешь Gutgetan через Google Play или Apple App Store, Google или Apple обрабатывают данные согласно своим правилам конфиденциальности (напр. твой аккаунт в магазине). От них я получаю только обобщённую статистику, например число установок, а также – если ты дал(а) на это согласие в телефоне – анонимные отчёты о сбоях. Твоих записей в приложении там нет.",
+  "Sanfte Erinnerungen": "Мягкие напоминания",
+  "Auf Wunsch erinnert dich die App ans Trinken, an Ruhepausen und abends an den kurzen Check-in. Uhrzeit und Abstand stellst du selbst ein – in der Handy-App für iPhone und Android.": "По желанию приложение напоминает тебе пить, делать паузы для отдыха, а вечером – о коротком check-in. Время и интервал ты выбираешь сам(а) – в приложении для iPhone и Android.",
+  "Du testest Gutgetan? Sag mir mit einer kurzen Mail Bescheid – so weiß ich, wer dabei ist.": "Ты тестируешь Gutgetan? Напиши мне коротко по электронной почте – так я буду знать, кто участвует.",
+  "Lieber erinnert werden? ": "Хочешь напоминание? ",
+  "Trink-Erinnerung einrichten": "Настроить напоминание пить",
 };
 export default d;

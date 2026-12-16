@@ -893,5 +893,10 @@ const d: Record<string, string> = {
   "Die Verknüpfung mit Health Connect folgt in einer späteren Version der App.": "Підключення до Health Connect з’явиться в одній із наступних версій застосунку.",
   "App-Stores (Google Play, Apple App Store)": "Магазини застосунків (Google Play, Apple App Store)",
   "Wenn du Gutgetan über Google Play oder den Apple App Store installierst, verarbeiten Google bzw. Apple dabei Daten nach ihren eigenen Datenschutzbestimmungen (z. B. dein Konto beim Store). Ich erhalte von dort nur zusammengefasste Statistiken wie Installationszahlen sowie – falls du dem auf deinem Handy zugestimmt hast – anonyme Absturzberichte. Deine Einträge in der App sind darin nicht enthalten.": "Якщо ти встановлюєш Gutgetan через Google Play або Apple App Store, Google чи Apple обробляють дані згідно з власними правилами конфіденційності (напр. твій обліковий запис у магазині). Від них я отримую лише узагальнену статистику, як-от кількість встановлень, а також – якщо ти дав(ла) на це згоду в телефоні – анонімні звіти про збої. Твоїх записів у застосунку там немає.",
+  "Sanfte Erinnerungen": "Делікатні нагадування",
+  "Auf Wunsch erinnert dich die App ans Trinken, an Ruhepausen und abends an den kurzen Check-in. Uhrzeit und Abstand stellst du selbst ein – in der Handy-App für iPhone und Android.": "За бажанням застосунок нагадує тобі пити, робити паузи для відпочинку, а ввечері – про короткий check-in. Час та інтервал ти обираєш сам(а) – у застосунку для iPhone та Android.",
+  "Du testest Gutgetan? Sag mir mit einer kurzen Mail Bescheid – so weiß ich, wer dabei ist.": "Ти тестуєш Gutgetan? Напиши мені коротко електронною поштою – так я знатиму, хто бере участь.",
+  "Lieber erinnert werden? ": "Хочеш нагадування? ",
+  "Trink-Erinnerung einrichten": "Налаштувати нагадування пити",
 };
 export default d;

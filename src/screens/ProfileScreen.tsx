@@ -1,7 +1,7 @@
 import { useTheme } from '../theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React, { useEffect, useState } from 'react';
-import { Image, Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Image, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WelcomeScreen } from './WelcomeScreen';
 import { APP } from '../content/about';
@@ -47,6 +47,7 @@ export function ProfileScreen({
   getBackup,
   onRestore,
   getReport,
+  focus,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
@@ -61,10 +62,14 @@ export function ProfileScreen({
   getBackup?: () => BackupData;
   onRestore?: (d: BackupData) => void;
   getReport?: () => string;
+  /** beim Öffnen direkt zu diesem Bereich springen */
+  focus?: 'reminders';
 }) {
   const isMenu = part === 'menu';
   const { colors, styles, fs, quiet } = useTheme();
   const tabSpace = useTabSpace();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const jumped = useRef(false);
   const [age, setAge] = useState(profile.age?.toString() ?? '');
   const [height, setHeight] = useState(profile.heightCm?.toString() ?? '');
   const [weight, setWeight] = useState(profile.weightKg?.toString() ?? '');
@@ -171,7 +176,7 @@ export function ProfileScreen({
   const activityHint = ACTIVITY.find((a) => a.value === profile.activity)?.hint;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 + (isMenu ? 0 : tabSpace) }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 32 + (isMenu ? 0 : tabSpace) }} keyboardShouldPersistTaps="handled">
       {!isMenu && (
         <>
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
@@ -490,7 +495,16 @@ export function ProfileScreen({
         )}
       </Card>
 
-      <Section title={t("Erinnerungen")} />
+      <View
+        onLayout={(e) => {
+          if (focus !== 'reminders' || jumped.current) return;
+          jumped.current = true;
+          const y = Math.max(0, e.nativeEvent.layout.y - 8);
+          setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 250);
+        }}
+      >
+        <Section title={t("Erinnerungen")} />
+      </View>
       <Card
         title={t("Trink-Erinnerung")}
         icon="notifications"

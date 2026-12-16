@@ -5,6 +5,7 @@ import { Button, Card } from '../components/ui';
 import { ABOUT_ME, APP, FEATURES, PRINCIPLES } from '../content/about';
 import { useTheme } from '../theme';
 import { LANGUAGES, Lang, getLang, t } from '../i18n';
+import { sendJoin } from '../feedback';
 
 /** Willkommensseite: stellt die App und den Entwickler vor. */
 export function WelcomeScreen({
@@ -199,6 +200,37 @@ export function WelcomeScreen({
       )}
 
       <Button title={doneLabel} onPress={onDone} />
+
+      {/* Mitmachen beim Testen */}
+      <Pressable
+        onPress={sendJoin}
+        accessibilityRole="button"
+        accessibilityLabel={t("Ich teste mit")}
+        style={({ pressed }) => [
+          styles.row,
+          {
+            gap: 12,
+            marginTop: 16,
+            padding: 14,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.card,
+            opacity: pressed ? 0.7 : 1,
+          },
+        ]}
+      >
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="hand-right-outline" size={21} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.text, { fontWeight: '700' }]}>{t("Ich teste mit")}</Text>
+          <Text style={[styles.muted, { lineHeight: fs(19), marginTop: 2 }]}>
+            {t("Du testest Gutgetan? Sag mir mit einer kurzen Mail Bescheid – so weiß ich, wer dabei ist.")}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+      </Pressable>
     </ScrollView>
   );
 }

@@ -27,6 +27,11 @@ export const FEATURES: { icon: IconName; title: string; text: string }[] = [
     text: tk("Ein kurzer Check-in am Abend: Energie, Belastung, Schlaf und wie es dir geht."),
   },
   {
+    icon: 'notifications-outline',
+    title: tk("Sanfte Erinnerungen"),
+    text: tk("Auf Wunsch erinnert dich die App ans Trinken, an Ruhepausen und abends an den kurzen Check-in. Uhrzeit und Abstand stellst du selbst ein – in der Handy-App für iPhone und Android."),
+  },
+  {
     icon: 'stats-chart-outline',
     title: tk("Muster erkennen"),
     text: tk("Der Verlauf zeigt, wie Belastung und Energie zusammenhängen – eine gute Grundlage fürs Pacing."),

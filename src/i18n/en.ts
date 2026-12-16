@@ -881,5 +881,10 @@ const d: Record<string, string> = {
   "Die Verknüpfung mit Health Connect folgt in einer späteren Version der App.": "The connection to Health Connect will follow in a later version of the app.",
   "App-Stores (Google Play, Apple App Store)": "App stores (Google Play, Apple App Store)",
   "Wenn du Gutgetan über Google Play oder den Apple App Store installierst, verarbeiten Google bzw. Apple dabei Daten nach ihren eigenen Datenschutzbestimmungen (z. B. dein Konto beim Store). Ich erhalte von dort nur zusammengefasste Statistiken wie Installationszahlen sowie – falls du dem auf deinem Handy zugestimmt hast – anonyme Absturzberichte. Deine Einträge in der App sind darin nicht enthalten.": "If you install Gutgetan via Google Play or the Apple App Store, Google or Apple process data according to their own privacy policies (e.g. your store account). From them I only receive aggregated statistics such as install numbers and – if you have agreed to this on your phone – anonymous crash reports. Your entries in the app are not included.",
+  "Sanfte Erinnerungen": "Gentle reminders",
+  "Auf Wunsch erinnert dich die App ans Trinken, an Ruhepausen und abends an den kurzen Check-in. Uhrzeit und Abstand stellst du selbst ein – in der Handy-App für iPhone und Android.": "If you like, the app reminds you to drink, to take rest breaks and, in the evening, to do the short check-in. You choose the time and interval yourself – in the phone app for iPhone and Android.",
+  "Du testest Gutgetan? Sag mir mit einer kurzen Mail Bescheid – so weiß ich, wer dabei ist.": "Testing Gutgetan? Let me know with a short email – so I know who is taking part.",
+  "Lieber erinnert werden? ": "Prefer a reminder? ",
+  "Trink-Erinnerung einrichten": "Set up a drink reminder",
 };
 export default d;

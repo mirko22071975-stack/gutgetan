@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, View } from 'react-native';
 import { Card } from './ui';
 import { locale, t } from '../i18n';
+import { remindersSupported } from '../reminders';
 
 /** Schnell-Knöpfe: Menge und Größe des Glas-Symbols */
 const STEPS: { ml: number; icon: React.ComponentProps<typeof MaterialCommunityIcons>['name']; size: number }[] = [
@@ -21,6 +22,8 @@ export function WaterCard({
   fromDrinks,
   goal,
   onChange,
+  reminderOn,
+  onOpenReminders,
 }: {
   /** manuell eingetragene Menge */
   ml: number;
@@ -28,6 +31,10 @@ export function WaterCard({
   fromDrinks: number;
   goal: number;
   onChange: (ml: number) => void;
+  /** Trink-Erinnerung schon eingeschaltet? Dann kein Hinweis. */
+  reminderOn?: boolean;
+  /** öffnet das Menü mit den Erinnerungen */
+  onOpenReminders?: () => void;
 }) {
   const total = ml + fromDrinks;
   const share = goal > 0 ? Math.min(1, total / goal) : 0;
@@ -222,6 +229,21 @@ export function WaterCard({
         <Text style={[styles.muted, { marginTop: 10 }]}>
           {t("{0}Noch {1} l bis zu deinem Ziel – Getränke aus den Mahlzeiten zählen automatisch mit.", fromDrinks > 0 ? t("Davon {0} ml aus Getränken im Tagebuch. ", fromDrinks) : '', liters(goal - total))}
         </Text>
+      )}
+
+      {remindersSupported && !reminderOn && onOpenReminders && (
+        <Pressable
+          onPress={onOpenReminders}
+          accessibilityRole="button"
+          accessibilityLabel={t("Trink-Erinnerung einrichten")}
+          style={({ pressed }) => [styles.row, { gap: 8, marginTop: 10, opacity: pressed ? 0.6 : 1 }]}
+        >
+          <Ionicons name="notifications-outline" size={17} color={colors.water} />
+          <Text style={[styles.muted, { flex: 1, lineHeight: fs(19) }]}>
+            {t("Lieber erinnert werden? ")}
+            <Text style={{ color: colors.water, fontWeight: '700' }}>{t("Trink-Erinnerung einrichten")}</Text>
+          </Text>
+        </Pressable>
       )}
     </Card>
   );

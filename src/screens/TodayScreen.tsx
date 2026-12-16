@@ -69,6 +69,7 @@ export function TodayScreen({
   favorites,
   setFavorites,
   footer,
+  onOpenReminders,
 }: {
   day: Date;
   setDay: (d: Date) => void;
@@ -89,6 +90,7 @@ export function TodayScreen({
   favorites: QuickItem[];
   setFavorites: (fn: (f: QuickItem[]) => QuickItem[]) => void;
   footer?: React.ReactNode;
+  onOpenReminders?: () => void;
 }) {
   const { colors, styles, dark, fs, quiet } = useTheme();
   const tabSpace = useTabSpace();
@@ -171,7 +173,7 @@ export function TodayScreen({
         </Card>
         )}
 
-        <WaterCard ml={log.water ?? 0} fromDrinks={drinkMl(entries)} goal={waterGoal} onChange={(water) => updateLog({ water })} />
+        <WaterCard ml={log.water ?? 0} fromDrinks={drinkMl(entries)} goal={waterGoal} onChange={(water) => updateLog({ water })} reminderOn={!!profile.drinkReminder?.enabled} onOpenReminders={onOpenReminders} />
 
         <Section title={t("Mahlzeiten")} />
         {MEALS.map((m) => {
