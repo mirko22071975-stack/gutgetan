@@ -25,20 +25,31 @@ export function SpecialDayCard({ log, updateLog }: { log: DayLog; updateLog: (pa
   };
   if (!open) {
     return (
-      <Pressable
-        onPress={() => setOpen(true)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: false }}
-        style={({ pressed }) => [styles.row, { gap: 8, paddingVertical: 10, paddingHorizontal: 4, marginBottom: 4, opacity: pressed ? 0.6 : 1 }]}
+      <Card
+        title={t("Besonderer Tag?")}
+        icon="bandage"
+        tint={colors.accent}
+        onHeadPress={() => setOpen(true)}
+        headLabel={t("Besonderer Tag?")}
+        expanded={false}
+        right={<Ionicons name="chevron-down" size={20} color={colors.muted} />}
       >
-        <Ionicons name={sel.length ? 'bandage' : 'bandage-outline'} size={18} color={colors.primary} />
-        <Text style={{ color: colors.primary, fontWeight: '600', flex: 1 }}>
-          {sel.length
-            ? t("Besonderer Tag: {0}", SPECIAL_DAYS.filter((s) => sel.includes(s.key)).map((s) => t(s.label)).join(', '))
-            : t("Besonderer Tag? (z. B. akut krank, Krankenhaus)")}
-        </Text>
-        <Ionicons name="chevron-down" size={18} color={colors.primary} />
-      </Pressable>
+        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("Besonderer Tag?")}>
+          {sel.length ? (
+            <View style={[styles.row, { gap: 8, alignItems: 'flex-start' }]}>
+              <Ionicons name="checkmark-circle" size={18} color={colors.accent} style={{ marginTop: 1 }} />
+              <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
+                {SPECIAL_DAYS.filter((s) => sel.includes(s.key)).map((s) => t(s.label)).join(', ')}
+              </Text>
+            </View>
+          ) : (
+            <View style={[styles.row, { gap: 6 }]}>
+              <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
+              <Text style={{ color: colors.primary, fontWeight: '600', flex: 1 }}>{t("z. B. akut krank, Krankenhaus – antippen zum Markieren")}</Text>
+            </View>
+          )}
+        </Pressable>
+      </Card>
     );
   }
   return (

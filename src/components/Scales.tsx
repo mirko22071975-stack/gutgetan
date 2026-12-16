@@ -102,8 +102,8 @@ export function EnergyMeter({
   return (
     <View>
       <View style={[styles.row, { alignItems: 'baseline', gap: 8, marginBottom: 10 }]}>
-        <Text style={{ fontSize: compact ? 26 : 34, fontWeight: '800', color: value !== undefined ? c : colors.border }}>
-          {value ?? '–'}
+        <Text style={{ fontSize: compact ? 26 : 34, fontWeight: '800', color: value !== undefined ? c : colors.muted }}>
+          {value ?? '?'}
         </Text>
         <Text style={[styles.muted, { fontSize: fs(15) }]}>/ 10</Text>
         <Text style={[styles.text, { marginLeft: 6, fontWeight: '600', color: value !== undefined ? colors.text : colors.muted }]}>

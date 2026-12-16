@@ -37,6 +37,8 @@ export function PlansCard({
 }) {
   const { colors, styles, fs } = useTheme();
   const [text, setText] = useState('');
+  // Ideen: anfangs (noch keine Vorhaben) sichtbar, danach hinter „Ideen zeigen“
+  const [showIdeas, setShowIdeas] = useState(plans.length === 0);
   const done = log.plansDone ?? [];
   const start = weekStart(day);
 
@@ -138,14 +140,28 @@ export function PlansCard({
               <Ionicons name="add" size={24} color={colors.onPrimary} />
             </Pressable>
           </View>
-          <Text style={[styles.label, { marginTop: 10 }]}>{t("Ideen")}</Text>
-          <View style={[styles.chips, { marginBottom: 0 }]}>
-            {SUGGESTIONS.map((s) => t(s)).filter((s) => !plans.some((p) => p.text === s)).map((s) => (
-              <Pressable key={s} onPress={() => add(s)} style={[styles.chip, { paddingVertical: 6 }]}>
-                <Text style={[styles.chipText, { fontSize: fs(13) }]}>+ {s}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <Pressable
+            onPress={() => setShowIdeas((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showIdeas }}
+            hitSlop={8}
+            style={[styles.row, { gap: 6, marginTop: 12, alignSelf: 'flex-start' }]}
+          >
+            <Ionicons name="bulb-outline" size={16} color={colors.primary} />
+            <Text style={{ color: colors.primary, fontWeight: '600', fontSize: fs(14) }}>
+              {showIdeas ? t("Ideen ausblenden") : t("Ideen zeigen")}
+            </Text>
+            <Ionicons name={showIdeas ? 'chevron-up' : 'chevron-down'} size={15} color={colors.primary} />
+          </Pressable>
+          {showIdeas && (
+            <View style={[styles.chips, { marginBottom: 0, marginTop: 8 }]}>
+              {SUGGESTIONS.map((s) => t(s)).filter((s) => !plans.some((p) => p.text === s)).map((s) => (
+                <Pressable key={s} onPress={() => add(s)} style={[styles.chip, { paddingVertical: 6 }]}>
+                  <Text style={[styles.chipText, { fontSize: fs(13) }]}>+ {s}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
         </>
       )}
     </Card>

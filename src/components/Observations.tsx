@@ -155,11 +155,16 @@ function CollapsibleCard({
   summary,
   emptyLabel,
   children,
+  summaryIcon = 'checkmark-circle',
+  tint,
 }: {
   title: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
   /** zugeklappt angezeigt, wenn schon etwas eingetragen ist */
   summary?: string;
+  /** Symbol vor der Zusammenfassung (Standard: Häkchen) */
+  summaryIcon?: React.ComponentProps<typeof Ionicons>['name'];
+  tint?: string;
   emptyLabel: string;
   children: React.ReactNode;
 }) {
@@ -168,7 +173,7 @@ function CollapsibleCard({
   const head = {
     title,
     icon,
-    tint: colors.accent,
+    tint: tint ?? colors.accent,
     onHeadPress: () => setOpen((o) => !o),
     headLabel: open ? t("{0} zuklappen", title) : t("{0} öffnen", title),
     expanded: open,
@@ -180,7 +185,7 @@ function CollapsibleCard({
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("{0} öffnen", title)}>
         {summary ? (
           <View style={[styles.row, { gap: 8, alignItems: 'flex-start' }]}>
-            <Ionicons name="checkmark-circle" size={18} color={colors.accent} style={{ marginTop: 1 }} />
+            <Ionicons name={summaryIcon} size={18} color={tint ?? colors.accent} style={{ marginTop: 1 }} />
             <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>{summary}</Text>
           </View>
         ) : (
@@ -390,8 +395,20 @@ function Caffeine({ logs, day, entries }: { logs: Logs; day: Date; entries: Entr
   const cutoff = caffeineCutoff(logs, day);
   const late = lateCaffeine(entries, cutoff, day);
   const isToday = dateKey(day) === dateKey(new Date());
+  const summary = late.length
+    ? late.length === 1
+      ? t("{0} um {1} Uhr", late[0].name, hhmm(late[0].time))
+      : t("{0} koffeinhaltige Getränke ab {1} Uhr", late.length, hhmm(late[0].time))
+    : t("Kein Koffein nach {0} Uhr", hhmm(cutoff));
   return (
-    <Card title={t("Koffein")} icon="cafe-outline" tint={colors.gold}>
+    <CollapsibleCard
+      title={t("Koffein")}
+      icon="cafe-outline"
+      tint={colors.gold}
+      summary={summary}
+      summaryIcon={late.length ? 'time-outline' : 'checkmark-circle'}
+      emptyLabel=""
+    >
       {late.length ? (
         <>
           <Text style={[styles.text, { fontWeight: '600' }]}>
@@ -411,6 +428,6 @@ function Caffeine({ logs, day, entries }: { logs: Logs; day: Date; entries: Entr
       <Text style={[styles.muted, { marginTop: 8, fontSize: fs(12) }]}>
         {t("Erkannt werden Kaffee, schwarzer und grüner Tee, Mate, Cola und Energydrinks – zur Uhrzeit, zu der du sie eingetragen hast.")}
       </Text>
-    </Card>
+    </CollapsibleCard>
   );
 }

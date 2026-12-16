@@ -925,5 +925,9 @@ const d: Record<string, string> = {
   "1 Pause heute": "1 break today",
   "{0} Pausen heute": "{0} breaks today",
   "Antippen zum Eintragen": "Tap to enter",
+  "Ideen zeigen": "Show ideas",
+  "Ideen ausblenden": "Hide ideas",
+  "Kein Koffein nach {0} Uhr": "No caffeine after {0}",
+  "z. B. akut krank, Krankenhaus – antippen zum Markieren": "e.g. acutely ill, hospital – tap to mark",
 };
 export default d;

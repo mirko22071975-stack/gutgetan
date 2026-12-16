@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { health, healthUnavailableReason, HealthDay } from '../health';
+import { health, HealthDay } from '../health';
 import { useTheme } from '../theme';
 import { Button, Card } from './ui';
 import { locale, t } from '../i18n';
@@ -50,13 +50,8 @@ export function HealthCard({
 }) {
   const { colors, styles, fs } = useTheme();
 
-  if (!health) {
-    return (
-      <Card title={t("Gesundheitsdaten")} icon="heart">
-        <Text style={styles.muted}>{t(healthUnavailableReason)}</Text>
-      </Card>
-    );
-  }
+  // Ohne Verknüpfung (Web-Version, Android vorerst) keine Karte – sie hätte nur einen Hinweis gezeigt.
+  if (!health) return null;
 
   if (!enabled) {
     return (

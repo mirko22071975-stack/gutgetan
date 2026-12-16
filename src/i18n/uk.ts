@@ -937,5 +937,9 @@ const d: Record<string, string> = {
   "1 Pause heute": "1 пауза сьогодні",
   "{0} Pausen heute": "Пауз сьогодні: {0}",
   "Antippen zum Eintragen": "Торкнись, щоб внести",
+  "Ideen zeigen": "Показати ідеї",
+  "Ideen ausblenden": "Сховати ідеї",
+  "Kein Koffein nach {0} Uhr": "Без кофеїну після {0}",
+  "z. B. akut krank, Krankenhaus – antippen zum Markieren": "напр. гостро хворий(-а), лікарня – торкнись, щоб позначити",
 };
 export default d;
