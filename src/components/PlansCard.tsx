@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Sparkles, useCalm, usePop } from './motion';
+import { Animated, Pressable, Text, TextInput, View } from 'react-native';
 import { addDays, dateKey, uid } from '../calc';
 import { confirmDelete } from '../dialog';
 import { weekStart } from '../insights';
@@ -41,6 +42,9 @@ export function PlansCard({
   const [showIdeas, setShowIdeas] = useState(plans.length === 0);
   const done = log.plansDone ?? [];
   const start = weekStart(day);
+  const calm = useCalm();
+  // Funken nur direkt nach dem eigenen Abhaken
+  const [spark, setSpark] = useState<{ id: string; n: number }>({ id: '', n: 0 });
 
   const weekCount = (id: string) => {
     let n = 0;
@@ -72,9 +76,10 @@ export function PlansCard({
         return (
           <Pressable
             key={p.id}
-            onPress={() =>
-              updateLog({ plansDone: isDone ? done.filter((x) => x !== p.id) : [...done, p.id] })
-            }
+            onPress={() => {
+              if (!isDone) setSpark((x) => ({ id: p.id, n: x.n + 1 }));
+              updateLog({ plansDone: isDone ? done.filter((x) => x !== p.id) : [...done, p.id] });
+            }}
             onLongPress={() => removePlan(p)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isDone }}
@@ -89,11 +94,7 @@ export function PlansCard({
               },
             ]}
           >
-            <Ionicons
-              name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
-              size={26}
-              color={isDone ? colors.gold : colors.muted}
-            />
+            <PlanCheck done={isDone} color={isDone ? colors.gold : colors.muted} trigger={spark.id === p.id ? spark.n : 0} calm={calm} />
             <View style={{ flex: 1 }}>
               <Text style={styles.text}>{p.text}</Text>
               <Text style={styles.muted}>{t("diese Woche {0}×", weekCount(p.id))}</Text>
@@ -109,9 +110,6 @@ export function PlansCard({
           </Pressable>
         );
       })}
-      {plans.length > 0 && (
-        <Text style={[styles.muted, { marginTop: 8 }]}>{t("Lange drücken, um ein Vorhaben zu entfernen.")}</Text>
-      )}
       {plans.length < MAX_PLANS && (
         <>
           <View style={[styles.row, { gap: 8, marginTop: 12 }]}>
@@ -165,5 +163,16 @@ export function PlansCard({
         </>
       )}
     </Card>
+  );
+}
+
+/** Abhak-Kreis: beim Abhaken springt das Häkchen kurz auf und goldene Funken fliegen. */
+function PlanCheck({ done, color, trigger, calm }: { done: boolean; color: string; trigger: number; calm: boolean }) {
+  const pop = usePop(done ? trigger : 0, calm, 'bounce');
+  return (
+    <Animated.View style={{ width: 26, height: 26, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }] }}>
+      <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={color} />
+      <Sparkles trigger={done ? trigger : 0} calm={calm} color={color} />
+    </Animated.View>
   );
 }

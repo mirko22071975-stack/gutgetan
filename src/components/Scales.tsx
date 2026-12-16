@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, Text, View } from 'react-native';
+import { useCalm, usePop } from './motion';
 import { useTheme } from '../theme';
 import { t } from '../i18n';
 
@@ -18,22 +19,31 @@ export function useScale() {
 /** Erneutes Antippen der aktiven Auswahl hebt sie wieder auf. */
 const toggle = <T,>(current: T | undefined, v: T) => (current === v ? undefined : v);
 
-/** Fünf Kacheln mit Symbol und Wort (Befinden, Schlaf). */
+/**
+ * Fünf Kacheln mit Symbol und Wort (Befinden, Schlaf).
+ * anim „bounce“: das gewählte Symbol hüpft einmal. anim „fill“: die gewählte Batterie
+ * füllt sich sichtbar von leer bis zur gewählten Stufe auf.
+ */
 export function IconScale({
   value,
   onChange,
   icons,
   labels,
   label,
+  anim = 'bounce',
 }: {
   value?: number;
   onChange: (v: number | undefined) => void;
   icons: MciName[];
   labels: readonly string[];
   label: string;
+  anim?: 'bounce' | 'fill';
 }) {
   const { colors, fs } = useTheme();
   const scale = useScale();
+  const calm = useCalm();
+  // Animation nur nach eigenem Antippen, nicht beim Blättern zwischen Tagen
+  const [tap, setTap] = useState<{ v: number; n: number }>({ v: 0, n: 0 });
   return (
     <View style={{ flexDirection: 'row', gap: 6, marginBottom: 6 }} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {icons.map((icon, i) => {
@@ -43,7 +53,11 @@ export function IconScale({
         return (
           <Pressable
             key={v}
-            onPress={() => onChange(toggle(value, v))}
+            onPress={() => {
+              const next = toggle(value, v);
+              if (next !== undefined) setTap((t) => ({ v, n: t.n + 1 }));
+              onChange(next);
+            }}
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             accessibilityLabel={labels[i]}
@@ -58,7 +72,14 @@ export function IconScale({
               transform: [{ scale: pressed ? 0.94 : active ? 1.03 : 1 }],
             })}
           >
-            <MaterialCommunityIcons name={icon} size={28} color={active ? c : colors.muted} />
+            <TileIcon
+              icon={icon}
+              steps={anim === 'fill' ? icons.slice(0, i + 1) : undefined}
+              color={active ? c : colors.muted}
+              trigger={active && tap.v === v ? tap.n : 0}
+              calm={calm}
+              kind={anim}
+            />
             <Text
               numberOfLines={2}
               style={{ marginTop: 4, fontSize: fs(11), lineHeight: fs(13), textAlign: 'center', fontWeight: active ? '700' : '500', color: active ? colors.text : colors.muted }}
@@ -69,6 +90,54 @@ export function IconScale({
         );
       })}
     </View>
+  );
+}
+
+function TileIcon({
+  icon,
+  steps,
+  color,
+  trigger,
+  calm,
+  kind,
+}: {
+  icon: MciName;
+  /** für „fill“: Symbole von leer bis zur gewählten Stufe */
+  steps?: MciName[];
+  color: string;
+  trigger: number;
+  calm: boolean;
+  kind: 'bounce' | 'fill';
+}) {
+  const pop = usePop(trigger, calm, kind === 'bounce' ? 'bounce' : 'soft');
+  const [frame, setFrame] = useState<number | null>(null);
+  useEffect(() => {
+    if (!trigger || calm || !steps || steps.length < 2) return;
+    let k = 0;
+    setFrame(0);
+    const id = setInterval(() => {
+      k += 1;
+      if (k >= steps.length) {
+        clearInterval(id);
+        setFrame(null);
+      } else setFrame(k);
+    }, 110);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trigger, calm]);
+  const shown = frame !== null && steps ? steps[frame] : icon;
+  const transform =
+    kind === 'bounce'
+      ? [
+          { translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [0, -7] }) },
+          { scale: pop.interpolate({ inputRange: [0, 1], outputRange: [1, 1.28] }) },
+          { rotate: pop.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-8deg'] }) },
+        ]
+      : [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] }) }];
+  return (
+    <Animated.View style={{ transform }}>
+      <MaterialCommunityIcons name={shown} size={28} color={color} />
+    </Animated.View>
   );
 }
 
@@ -99,12 +168,40 @@ export function EnergyMeter({
   const scale = useScale();
   const colorFor = (e: number) => scale[Math.min(4, Math.floor(e / 2.2))];
   const c = value !== undefined ? colorFor(value) : colors.muted;
+  const calm = useCalm();
+  // Nach dem Antippen leuchten die Balken nacheinander bis zum gewählten Wert auf
+  const [lit, setLit] = useState<number | undefined>(value);
+  const [tapN, setTapN] = useState(0);
+  const tapped = useRef(false);
+  useEffect(() => {
+    if (!tapped.current || calm || value === undefined) {
+      setLit(value);
+      return;
+    }
+    tapped.current = false;
+    let k = 0;
+    setLit(0);
+    const id = setInterval(() => {
+      k += 1;
+      setLit(k);
+      if (k >= value) clearInterval(id);
+    }, 38);
+    return () => clearInterval(id);
+  }, [value, calm]);
+  const pop = usePop(tapN, calm, 'bounce');
   return (
     <View>
       <View style={[styles.row, { alignItems: 'baseline', gap: 8, marginBottom: 10 }]}>
-        <Text style={{ fontSize: compact ? 26 : 34, fontWeight: '800', color: value !== undefined ? c : colors.muted }}>
+        <Animated.Text
+          style={{
+            fontSize: compact ? 26 : 34,
+            fontWeight: '800',
+            color: value !== undefined ? c : colors.muted,
+            transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }],
+          }}
+        >
           {value ?? '?'}
-        </Text>
+        </Animated.Text>
         <Text style={[styles.muted, { fontSize: fs(15) }]}>/ 10</Text>
         <Text style={[styles.text, { marginLeft: 6, fontWeight: '600', color: value !== undefined ? colors.text : colors.muted }]}>
           {value !== undefined ? ENERGY_WORD(value) : t("Tippe auf einen Balken")}
@@ -112,11 +209,18 @@ export function EnergyMeter({
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: H }} accessibilityRole="adjustable" accessibilityLabel={t("Energie von 0 bis 10")}>
         {Array.from({ length: 11 }, (_, i) => {
-          const on = value !== undefined && i <= value;
+          const on = lit !== undefined && i <= lit;
           return (
             <Pressable
               key={i}
-              onPress={() => onChange(toggle(value, i))}
+              onPress={() => {
+                const next = toggle(value, i);
+                if (next !== undefined) {
+                  tapped.current = true;
+                  setTapN((n) => n + 1);
+                }
+                onChange(next);
+              }}
               accessibilityRole="button"
               accessibilityLabel={t("Energie {0}", i)}
               accessibilityState={{ selected: value === i }}

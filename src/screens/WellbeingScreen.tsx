@@ -141,6 +141,7 @@ export function WellbeingScreen({
           value={log.sleep}
           onChange={(sleep) => updateLog({ sleep })}
           icons={['battery-10', 'battery-30', 'battery-50', 'battery-80', 'battery']}
+          anim="fill"
           labels={[t("gar nicht"), t('wenig'), t('mittel'), t('gut'), t("sehr gut")]}
         />
       </Card>
@@ -218,6 +219,7 @@ export function WellbeingScreen({
           value={log.sleep}
           onChange={(sleep) => updateLog({ sleep })}
           icons={['battery-10', 'battery-30', 'battery-50', 'battery-80', 'battery']}
+          anim="fill"
           labels={[t("gar nicht"), t('wenig'), t('mittel'), t('gut'), t("sehr gut")]}
         />
       </Card>
