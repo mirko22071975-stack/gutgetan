@@ -924,5 +924,7 @@ const d: Record<string, string> = {
   "Besonders am Herzen liegen mir Menschen mit chronischen Belastungen wie Long COVID, ME/CFS oder anhaltender Erschöpfung. Hier zählen Geduld, realistische Ziele und ein gutes Gespür für die eigenen Grenzen – Stichwort Pacing.": "Особенно мне близки люди с хроническими нагрузками, такими как Long COVID, ME/CFS или длительное истощение. Здесь важны терпение, реалистичные цели и хорошее чувство собственных границ – то есть пейсинг.",
   "Gutgetan ist aus dieser Arbeit entstanden: ein Begleiter, der hilft, den Alltag zu ordnen, ohne Druck zu machen. Deine Aufzeichnungen können auch eine gute Grundlage für das nächste Arztgespräch sein.": "Gutgetan вырос из этой работы: помощник, который помогает упорядочить будни без давления. Твои записи также могут стать хорошей основой для следующего разговора с врачом.",
   "Ich entwickle die App Schritt für Schritt weiter – und freue mich über jede Rückmeldung, was dir hilft und was fehlt.": "Я шаг за шагом развиваю приложение – и рад каждому отзыву о том, что тебе помогает и чего не хватает.",
+  "Besonderer Tag zuklappen": "Свернуть «Особый день»",
+  "Zuklappen": "Свернуть",
 };
 export default d;

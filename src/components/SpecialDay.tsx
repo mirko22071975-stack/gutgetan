@@ -28,18 +28,29 @@ export function SpecialDayCard({ log, updateLog }: { log: DayLog; updateLog: (pa
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
+        accessibilityState={{ expanded: false }}
         style={({ pressed }) => [styles.row, { gap: 8, paddingVertical: 10, paddingHorizontal: 4, marginBottom: 4, opacity: pressed ? 0.6 : 1 }]}
       >
-        <Ionicons name="bandage-outline" size={18} color={colors.primary} />
+        <Ionicons name={sel.length ? 'bandage' : 'bandage-outline'} size={18} color={colors.primary} />
         <Text style={{ color: colors.primary, fontWeight: '600', flex: 1 }}>
-          {t("Besonderer Tag? (z. B. akut krank, Krankenhaus)")}
+          {sel.length
+            ? t("Besonderer Tag: {0}", SPECIAL_DAYS.filter((s) => sel.includes(s.key)).map((s) => t(s.label)).join(', '))
+            : t("Besonderer Tag? (z. B. akut krank, Krankenhaus)")}
         </Text>
         <Ionicons name="chevron-down" size={18} color={colors.primary} />
       </Pressable>
     );
   }
   return (
-    <Card title={t("Besonderer Tag?")} icon="bandage" tint={colors.accent}>
+    <Card
+      title={t("Besonderer Tag?")}
+      icon="bandage"
+      tint={colors.accent}
+      onHeadPress={() => setOpen(false)}
+      headLabel={t("Besonderer Tag zuklappen")}
+      expanded
+      right={<Ionicons name="chevron-up" size={20} color={colors.muted} />}
+    >
       <Text style={[styles.muted, { marginBottom: 10 }]}>
         {t("Markiere Tage, die aus dem Rahmen fallen. So lassen sich niedrige Werte später besser einordnen.")}
       </Text>
@@ -67,6 +78,16 @@ export function SpecialDayCard({ log, updateLog }: { log: DayLog; updateLog: (pa
           </Text>
         </View>
       )}
+      <Pressable
+        onPress={() => setOpen(false)}
+        accessibilityRole="button"
+        accessibilityLabel={t("Besonderer Tag zuklappen")}
+        hitSlop={8}
+        style={({ pressed }) => [styles.row, { gap: 4, alignSelf: 'flex-end', marginTop: 12, opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Text style={{ color: colors.primary, fontWeight: '600' }}>{t("Zuklappen")}</Text>
+        <Ionicons name="chevron-up" size={16} color={colors.primary} />
+      </Pressable>
     </Card>
   );
 }
