@@ -78,16 +78,6 @@ export function SpecialDayCard({ log, updateLog }: { log: DayLog; updateLog: (pa
           </Text>
         </View>
       )}
-      <Pressable
-        onPress={() => setOpen(false)}
-        accessibilityRole="button"
-        accessibilityLabel={t("Besonderer Tag zuklappen")}
-        hitSlop={8}
-        style={({ pressed }) => [styles.row, { gap: 4, alignSelf: 'flex-end', marginTop: 12, opacity: pressed ? 0.6 : 1 }]}
-      >
-        <Text style={{ color: colors.primary, fontWeight: '600' }}>{t("Zuklappen")}</Text>
-        <Ionicons name="chevron-up" size={16} color={colors.primary} />
-      </Pressable>
     </Card>
   );
 }
