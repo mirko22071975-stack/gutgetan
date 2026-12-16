@@ -914,5 +914,8 @@ const d: Record<string, string> = {
   "Ich entwickle die App Schritt für Schritt weiter – und freue mich über jede Rückmeldung, was dir hilft und was fehlt.": "I keep developing the app step by step – and I'm glad about any feedback on what helps you and what is missing.",
   "Besonderer Tag zuklappen": "Collapse special day",
   "Zuklappen": "Collapse",
+  "Beschwerden zuklappen": "Collapse symptoms",
+  "Beschwerden auswählen": "Choose symptoms",
+  "Antippen zum Auswählen": "Tap to choose",
 };
 export default d;

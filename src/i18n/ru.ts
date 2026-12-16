@@ -926,5 +926,8 @@ const d: Record<string, string> = {
   "Ich entwickle die App Schritt für Schritt weiter – und freue mich über jede Rückmeldung, was dir hilft und was fehlt.": "Я шаг за шагом развиваю приложение – и рад каждому отзыву о том, что тебе помогает и чего не хватает.",
   "Besonderer Tag zuklappen": "Свернуть «Особый день»",
   "Zuklappen": "Свернуть",
+  "Beschwerden zuklappen": "Свернуть жалобы",
+  "Beschwerden auswählen": "Выбрать жалобы",
+  "Antippen zum Auswählen": "Нажми, чтобы выбрать",
 };
 export default d;

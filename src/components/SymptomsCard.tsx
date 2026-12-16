@@ -34,6 +34,8 @@ export function SymptomsCard({
   const [text, setText] = useState('');
   // Bearbeiten-Modus: eigene Beschwerden mit × entfernen (langes Drücken klappt im iPhone-Browser nicht)
   const [editing, setEditing] = useState(false);
+  // zugeklappt: nur Kopfzeile mit Zusammenfassung – Antippen öffnet die Auswahl
+  const [open, setOpen] = useState(false);
 
   // Eigene Beschwerden + alles, was an diesem Tag gewählt, aber nicht mehr in der Auswahl ist
   const fixed = SYMPTOMS as readonly string[];
@@ -102,8 +104,58 @@ export function SymptomsCard({
     );
   };
 
+  const summary = log.noSymptoms
+    ? t('Keine Beschwerden')
+    : symptoms.length
+      ? symptoms.map((x) => ((fixed as string[]).includes(x) ? t(x) : x)).join(', ')
+      : '';
+
+  const head = {
+    title: t('Beschwerden heute'),
+    icon: 'medkit' as const,
+    tint: scale[1],
+    onHeadPress: () => {
+      setOpen((o) => !o);
+      setAdding(false);
+      setEditing(false);
+    },
+    headLabel: open ? t('Beschwerden zuklappen') : t('Beschwerden auswählen'),
+    expanded: open,
+    right: <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />,
+  };
+
+  if (!open) {
+    return (
+      <Card {...head}>
+        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t('Beschwerden auswählen')}>
+          {summary ? (
+            <View style={[styles.row, { gap: 8, alignItems: 'flex-start' }]}>
+              <Ionicons
+                name={log.noSymptoms ? 'checkmark-circle' : 'ellipse'}
+                size={log.noSymptoms ? 18 : 10}
+                color={log.noSymptoms ? colors.primary : scale[1]}
+                style={{ marginTop: log.noSymptoms ? 1 : 6 }}
+              />
+              <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>{summary}</Text>
+            </View>
+          ) : (
+            <View style={[styles.row, { gap: 6 }]}>
+              <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
+              <Text style={{ color: colors.primary, fontWeight: '600' }}>{t('Antippen zum Auswählen')}</Text>
+            </View>
+          )}
+          {!!summary && !!log.symptomNote && (
+            <Text style={[styles.muted, { marginTop: 4 }]} numberOfLines={2}>
+              {log.symptomNote}
+            </Text>
+          )}
+        </Pressable>
+      </Card>
+    );
+  }
+
   return (
-    <Card title={t('Beschwerden heute')} icon="medkit" tint={scale[1]}>
+    <Card {...head}>
       <View style={styles.chips}>
         <Pressable
           onPress={() => updateLog({ noSymptoms: log.noSymptoms ? undefined : true, symptoms: [], symptomNote: undefined })}
