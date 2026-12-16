@@ -191,15 +191,6 @@ export function WellbeingScreen({
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
-        <Text style={[styles.label, { marginTop: 12 }]}>{t("Notiz (optional)")}</Text>
-        <TextInput
-          value={log.note ?? ''}
-          onChangeText={(note) => updateLog({ note })}
-          multiline
-          placeholder={t("Besonderheiten, Termine, Fragen für das nächste Gespräch …")}
-          placeholderTextColor={colors.muted}
-          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
-        />
       </Card>
       <Text style={[styles.muted, { textAlign: 'center' }]}>
         {t("Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.")}
@@ -291,15 +282,6 @@ export function WellbeingScreen({
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
-        <Text style={[styles.label, { marginTop: 12 }]}>{t("Notiz (optional)")}</Text>
-        <TextInput
-          value={log.note ?? ''}
-          onChangeText={(note) => updateLog({ note })}
-          multiline
-          placeholder={t("Besonderheiten, Termine, Fragen für das nächste Gespräch …")}
-          placeholderTextColor={colors.muted}
-          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
-        />
       </Card>
       <Text style={[styles.muted, { textAlign: 'center' }]}>
         {t("Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.")}
