@@ -898,5 +898,14 @@ const d: Record<string, string> = {
   "Du testest Gutgetan? Sag mir mit einer kurzen Mail Bescheid – so weiß ich, wer dabei ist.": "Ты тестируешь Gutgetan? Напиши мне коротко по электронной почте – так я буду знать, кто участвует.",
   "Lieber erinnert werden? ": "Хочешь напоминание? ",
   "Trink-Erinnerung einrichten": "Настроить напоминание пить",
+  "Kostenlos": "Бесплатно",
+  "Ohne Konto": "Без аккаунта",
+  "Ohne Werbung": "Без рекламы",
+  "Dein Tag in drei kleinen Schritten": "Твой день в трёх маленьких шагах",
+  "Kurz festhalten, wie erholsam die Nacht war.": "Коротко отметь, насколько спокойной была ночь.",
+  "Essen, Trinken und Pausen mit wenigen Fingertipps.": "Еда, напитки и паузы – в несколько касаний.",
+  "Energie, Belastung und was dir gutgetan hat.": "Энергия, нагрузка и то, что пошло тебе на пользу.",
+  "Beispiel: So kann eine Woche im Verlauf aussehen": "Пример: так может выглядеть неделя в истории",
+  "Viel geschafft am Donnerstag, am Freitag fehlt die Kraft – solche Muster werden mit der Zeit sichtbar.": "В четверг многое сделано, в пятницу не хватает сил – такие закономерности со временем становятся заметными.",
 };
 export default d;

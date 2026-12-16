@@ -15,30 +15,36 @@ export const APP = {
     tk("Gutgetan hilft dir, Essen, Trinken und deine Energie im Alltag im Blick zu behalten – ohne Leistungsdruck und in deinem Tempo."),
 };
 
-export const FEATURES: { icon: IconName; title: string; text: string }[] = [
+/** color: Schlüssel einer Theme-Farbe für das Symbol */
+export const FEATURES: { icon: IconName; title: string; text: string; color: 'protein' | 'energy' | 'water' | 'accent' | 'gold' }[] = [
   {
     icon: 'restaurant-outline',
     title: tk("Essen & Trinken festhalten"),
+    color: 'protein',
     text: tk("Mahlzeiten und Getränke mit wenigen Fingertipps eintragen – mit Vorschlägen und Barcode-Scanner."),
   },
   {
     icon: 'partly-sunny-outline',
     title: tk("Energie & Befinden notieren"),
+    color: 'energy',
     text: tk("Ein kurzer Check-in am Abend: Energie, Belastung, Schlaf und wie es dir geht."),
   },
   {
     icon: 'notifications-outline',
     title: tk("Sanfte Erinnerungen"),
+    color: 'water',
     text: tk("Auf Wunsch erinnert dich die App ans Trinken, an Ruhepausen und abends an den kurzen Check-in. Uhrzeit und Abstand stellst du selbst ein – in der Handy-App für iPhone und Android."),
   },
   {
     icon: 'stats-chart-outline',
     title: tk("Muster erkennen"),
+    color: 'accent',
     text: tk("Der Verlauf zeigt, wie Belastung und Energie zusammenhängen – eine gute Grundlage fürs Pacing."),
   },
   {
     icon: 'heart-outline',
     title: tk("Was dir guttut"),
+    color: 'gold',
     text: tk("Kleine Dinge, die gutgetan haben, bekommen bewusst ihren Platz. Ressourcen statt Defizite."),
   },
 ];
