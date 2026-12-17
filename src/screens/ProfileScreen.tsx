@@ -9,6 +9,7 @@ import appJson from '../../app.json';
 import { PrivacyScreen } from './PrivacyScreen';
 import { FEEDBACK_EMAIL, sendFeedback, sendJoin } from '../feedback';
 import { ANALYTICS_AVAILABLE } from '../analytics';
+import { runBackup } from '../components/BackupHint';
 import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareReport as shareReportText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
@@ -85,12 +86,7 @@ export function ProfileScreen({
 
   const makeBackup = async () => {
     if (!getBackup) return;
-    try {
-      const ok = await exportBackup(buildBackup(getBackup()));
-      if (!ok) notify(t("Teilen nicht möglich"), t("Auf diesem Gerät kann die Sicherungsdatei nicht geteilt werden."));
-    } catch {
-      notify(t("Sicherung fehlgeschlagen"), t("Die Sicherungsdatei konnte nicht erstellt werden."));
-    }
+    await runBackup(getBackup, setProfile);
   };
 
   const restoreBackup = async () => {
@@ -688,7 +684,7 @@ export function ProfileScreen({
 
       <Section title={t("Meine Daten")} />
       {getReport && menuRow('share-outline', t("Wochenbericht teilen"), t("Die letzten 7 Tage als Text – z. B. für das Arztgespräch"), shareReport)}
-      {getBackup && menuRow('download-outline', t("Sicherung erstellen"), t("Alle Daten als Datei speichern oder auf ein neues Handy übertragen"), makeBackup)}
+      {getBackup && menuRow('download-outline', t("Sicherung erstellen"), t("Alle Daten als Datei speichern oder auf ein neues Handy übertragen") + (profile.lastBackup ? '\n' + t("Letzte Sicherung: {0}", new Date(profile.lastBackup + 'T12:00').toLocaleDateString(locale())) : ''), makeBackup)}
       {onRestore && menuRow('push-outline', t("Sicherung einlesen"), t("Daten aus einer Gutgetan-Sicherungsdatei wiederherstellen"), restoreBackup)}
       <Text style={[styles.muted, { marginBottom: 12, lineHeight: fs(19) }]}>
         {t("Die Sicherungsdatei enthält Gesundheitsdaten. Bewahre sie gut auf und gib sie nur an Menschen oder Dienste weiter, denen du vertraust.")}

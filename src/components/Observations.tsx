@@ -157,6 +157,7 @@ function CollapsibleCard({
   children,
   summaryIcon = 'checkmark-circle',
   tint,
+  quick,
 }: {
   title: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
@@ -167,6 +168,8 @@ function CollapsibleCard({
   tint?: string;
   emptyLabel: string;
   children: React.ReactNode;
+  /** Schnell-Knopf, der auch im zugeklappten Zustand da ist (z. B. „+1“) */
+  quick?: { label: string; a11y: string; onPress: () => void };
 }) {
   const { styles, colors } = useTheme();
   const [open, setOpen] = useState(false);
@@ -182,7 +185,8 @@ function CollapsibleCard({
   if (open) return <Card {...head}>{children}</Card>;
   return (
     <Card {...head}>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("{0} öffnen", title)}>
+      <View style={[styles.row, { gap: 10 }]}>
+      <Pressable style={{ flex: 1 }} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("{0} öffnen", title)}>
         {summary ? (
           <View style={[styles.row, { gap: 8, alignItems: 'flex-start' }]}>
             <Ionicons name={summaryIcon} size={18} color={tint ?? colors.accent} style={{ marginTop: 1 }} />
@@ -195,6 +199,18 @@ function CollapsibleCard({
           </View>
         )}
       </Pressable>
+      {quick && (
+        <Pressable
+          onPress={quick.onPress}
+          accessibilityRole="button"
+          accessibilityLabel={quick.a11y}
+          hitSlop={6}
+          style={({ pressed }) => ({ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.primary, opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] })}
+        >
+          <Text style={{ color: colors.onPrimary, fontWeight: '800' }}>{quick.label}</Text>
+        </Pressable>
+      )}
+      </View>
     </Card>
   );
 }
@@ -315,7 +331,8 @@ function Pauses({ log, updateLog }: { log: DayLog; updateLog: (p: Partial<DayLog
       title={t("Bewusste Pausen")}
       icon="pause-circle"
       summary={n ? (n === 1 ? t("1 Pause heute") : t("{0} Pausen heute", n)) : undefined}
-      emptyLabel={t("Antippen zum Eintragen")}
+      emptyLabel={t("Noch keine Pause heute")}
+      quick={{ label: '+1', a11y: t("Pause eintragen. Bisher {0}", n), onPress: () => updateLog({ pauses: n + 1 }) }}
     >
       <View style={[styles.row, { gap: 12 }]}>
         <Pressable

@@ -248,6 +248,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               onDismissWelcomeBack={() => setWelcomeBack(0)}
               favorites={data.favorites}
               setFavorites={data.setFavorites}
+              getBackup={profileProps.getBackup}
               onOpenReminders={() => {
                 setMenuFocus('reminders');
                 setMenuOpen(true);
@@ -277,7 +278,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           )}
           {tab === 'verlauf' && (
             <HistoryScreen
-              footer={<NextButton tab={tab} setTab={setTab} />} onOpenDay={(d) => { setDay(d); setTab('heute'); }} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} modules={data.profile.modules ?? []} />
+              footer={<NextButton tab={tab} setTab={setTab} />} onOpenDay={(d) => { setDay(d); setTab('heute'); }} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} modules={data.profile.modules ?? []} doctorQuestions={data.profile.doctorQuestions ?? []} setDoctorQuestions={(doctorQuestions) => data.setProfile((p) => ({ ...p, doctorQuestions }))} />
           )}
           {tab === 'profil' && (
             <ProfileScreen
@@ -296,6 +297,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
                   }}
                   welcomeBack={welcomeBack}
                   onDismissWelcomeBack={() => setWelcomeBack(0)}
+                  getBackup={profileProps.getBackup}
                 />
               }
               onOpenMenu={() => {

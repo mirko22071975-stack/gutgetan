@@ -7,6 +7,23 @@ import { locale, t } from './i18n';
 /** caffeine: spätes Koffein aus dem Tagebuch nur zeigen, wenn der Baustein „Koffein-Hinweis“ gewählt ist. */
 export function buildReport(diary: Diary, logs: Logs, days = 7, caffeine = false): string {
   const today = new Date();
+  const { lines, energies, pemDays, specialDays, symptomCount } = reportDays(diary, logs, days, caffeine);
+  const head: string[] = [t("Wochenbericht ({0} Tage bis {1})", days, today.toLocaleDateString(locale())), ''];
+  if (energies.length) {
+    const avg = energies.reduce((a, b) => a + b, 0) / energies.length;
+    head.push(t(energies.length === 1 ? "Ø Energie: {0}/10 ({1} Tag erfasst)" : "Ø Energie: {0}/10 ({1} Tage erfasst)", avg.toLocaleString(locale(), { maximumFractionDigits: 1 }), energies.length));
+  }
+  head.push(t("Tage mit PEM: {0}", pemDays));
+  if (specialDays) head.push(t("Besondere Tage (z. B. akut krank, Krankenhaus): {0}", specialDays));
+  const top = Object.entries(symptomCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (top.length) head.push(t("Häufigste Beschwerden: {0}", top.map(([s, n]) => `${t(s)} (${n}×)`).join(', ')));
+  head.push('');
+  return [...head, ...lines, '', t("Selbstbeobachtung – keine medizinische Bewertung.")].join('\n');
+}
+
+/** Tageszeilen der letzten `days` Tage plus Zählwerte – für Wochenbericht und Arztgespräch. */
+export function reportDays(diary: Diary, logs: Logs, days: number, caffeine = false) {
+  const today = new Date();
   const lines: string[] = [];
   const energies: number[] = [];
   let pemDays = 0;
@@ -63,15 +80,5 @@ export function buildReport(diary: Diary, logs: Logs, days = 7, caffeine = false
     if (log.note?.trim()) lines.push('   ' + t('Notiz: {0}', log.note.trim()));
   }
 
-  const head: string[] = [t("Wochenbericht ({0} Tage bis {1})", days, today.toLocaleDateString(locale())), ''];
-  if (energies.length) {
-    const avg = energies.reduce((a, b) => a + b, 0) / energies.length;
-    head.push(t(energies.length === 1 ? "Ø Energie: {0}/10 ({1} Tag erfasst)" : "Ø Energie: {0}/10 ({1} Tage erfasst)", avg.toLocaleString(locale(), { maximumFractionDigits: 1 }), energies.length));
-  }
-  head.push(t("Tage mit PEM: {0}", pemDays));
-  if (specialDays) head.push(t("Besondere Tage (z. B. akut krank, Krankenhaus): {0}", specialDays));
-  const top = Object.entries(symptomCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (top.length) head.push(t("Häufigste Beschwerden: {0}", top.map(([s, n]) => `${t(s)} (${n}×)`).join(', ')));
-  head.push('');
-  return [...head, ...lines, '', t("Selbstbeobachtung – keine medizinische Bewertung.")].join('\n');
+  return { lines, energies, pemDays, specialDays, symptomCount };
 }

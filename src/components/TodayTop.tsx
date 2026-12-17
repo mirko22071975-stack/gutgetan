@@ -5,6 +5,8 @@ import { addDays, dateKey } from '../calc';
 import { weekStart, weekSummary } from '../insights';
 import { useTheme } from '../theme';
 import { DayLog, Logs, Profile } from '../types';
+import { BackupData } from '../backup';
+import { BackupHint, backupDue } from './BackupHint';
 import { QuickCheckin } from './QuickCheckin';
 import { TreasureHint } from './TreasureHint';
 import { WeeklyReview } from './WeeklyReview';
@@ -22,6 +24,7 @@ export function TodayTop({
   onOpenBefinden,
   welcomeBack,
   onDismissWelcomeBack,
+  getBackup,
 }: {
   day: Date;
   log: DayLog;
@@ -32,6 +35,8 @@ export function TodayTop({
   onOpenBefinden: () => void;
   welcomeBack: number;
   onDismissWelcomeBack: () => void;
+  /** für die sanfte Sicherungs-Erinnerung */
+  getBackup?: () => BackupData;
 }) {
   const { colors, styles } = useTheme();
   const isToday = dateKey(day) === dateKey(new Date());
@@ -39,6 +44,9 @@ export function TodayTop({
   const thisWeekKey = dateKey(thisWeek);
   const lastWeek = weekSummary(logs, addDays(thisWeek, -7), profile.plans ?? []);
   const showReview = profile.weekReviewSeen !== thisWeekKey && lastWeek.daysWithEntries > 0;
+  // nur einen Hinweis zur Zeit – Sicherung erst, wenn Willkommen/Rückblick nicht da sind
+  const entryDays = Object.values(logs).filter((l) => l && Object.keys(l).length > 0).length;
+  const showBackup = isToday && !!getBackup && welcomeBack <= 0 && !showReview && backupDue(profile, entryDays);
 
   return (
     <>
@@ -73,6 +81,8 @@ export function TodayTop({
           onClose={() => setProfile((p) => ({ ...p, weekReviewSeen: thisWeekKey }))}
         />
       )}
+
+      {showBackup && getBackup && <BackupHint profile={profile} setProfile={setProfile} getBackup={getBackup} />}
 
       <QuickCheckin log={log} updateLog={updateLog} onMore={onOpenBefinden} />
       <TreasureHint logs={logs} day={day} log={log} />

@@ -13,6 +13,7 @@ import { PacingChart, SymptomSummary, growHeight, useGrow } from '../components/
 import { weekStart, weekSummary } from '../insights';
 import { locale, t, tk } from '../i18n';
 import { useTabSpace } from '../tabSpace';
+import { DoctorPrep } from '../components/DoctorPrep';
 
 const WD = [tk("So"), tk("Mo"), tk("Di"), tk("Mi"), tk("Do"), tk("Fr"), tk("Sa")];
 const CHART_H = 160;
@@ -27,6 +28,8 @@ export function HistoryScreen({
   modules,
   footer,
   onOpenDay,
+  doctorQuestions = [],
+  setDoctorQuestions,
 }: {
   diary: Diary;
   logs: Logs;
@@ -37,11 +40,14 @@ export function HistoryScreen({
   footer?: React.ReactNode;
   /** öffnet einen Tag im Tagebuch */
   onOpenDay?: (d: Date) => void;
+  doctorQuestions?: string[];
+  setDoctorQuestions?: (q: string[]) => void;
 }) {
   const { colors, styles, fs, quiet } = useTheme();
   const tabSpace = useTabSpace();
   const [reviewWeek, setReviewWeek] = useState<'diese' | 'letzte'>('diese');
   const [range, setRange] = useState<14 | 30>(14);
+  const [doctorOpen, setDoctorOpen] = useState(false);
   const grow = useGrow('7');
   const days = useMemo(() => {
     const today = new Date();
@@ -121,9 +127,36 @@ export function HistoryScreen({
       <View style={{ marginBottom: 4 }}>
         <Button title={t("Wochenbericht teilen")} onPress={share} />
       </View>
-      <Text style={[styles.muted, { textAlign: 'center', marginBottom: 6, fontSize: fs(13) }]}>
-        {t("Die letzten 7 Tage als Text – z. B. für das Arztgespräch")}
+      <Text style={[styles.muted, { textAlign: 'center', marginBottom: 12, fontSize: fs(13) }]}>
+        {t("Die letzten 7 Tage als Text zum Teilen")}
       </Text>
+      {setDoctorQuestions && (
+        <>
+          <Pressable
+            onPress={() => setDoctorOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t("Arztgespräch vorbereiten")}
+            style={({ pressed }) => [styles.card, styles.row, { gap: 12, opacity: pressed ? 0.75 : 1 }]}
+          >
+            <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="medkit-outline" size={22} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.text, { fontWeight: '700' }]}>{t("Arztgespräch vorbereiten")}</Text>
+              <Text style={[styles.muted, { marginTop: 2 }]}>{t("Überblick über 14, 30 oder 90 Tage mit deinen Fragen – als PDF zum Mitnehmen")}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Pressable>
+          <DoctorPrep
+            visible={doctorOpen}
+            onClose={() => setDoctorOpen(false)}
+            diary={diary}
+            logs={logs}
+            questions={doctorQuestions}
+            setQuestions={setDoctorQuestions}
+          />
+        </>
+      )}
       <Section title={t("Pacing")} />
       <PacingChart logs={logs} range={range} setRange={setRange} />
       <SymptomSummary logs={logs} range={range} />

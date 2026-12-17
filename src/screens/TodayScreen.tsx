@@ -1,3 +1,4 @@
+import { BackupData } from '../backup';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme';
 import React, { useState } from 'react';
@@ -70,6 +71,7 @@ export function TodayScreen({
   setFavorites,
   footer,
   onOpenReminders,
+  getBackup,
 }: {
   day: Date;
   setDay: (d: Date) => void;
@@ -91,6 +93,7 @@ export function TodayScreen({
   setFavorites: (fn: (f: QuickItem[]) => QuickItem[]) => void;
   footer?: React.ReactNode;
   onOpenReminders?: () => void;
+  getBackup?: () => BackupData;
 }) {
   const { colors, styles, dark, fs, quiet } = useTheme();
   const tabSpace = useTabSpace();
@@ -143,6 +146,7 @@ export function TodayScreen({
           onOpenBefinden={onOpenBefinden}
           welcomeBack={welcomeBack}
           onDismissWelcomeBack={onDismissWelcomeBack}
+          getBackup={getBackup}
         />
 
         <Section title={t("Überblick")} />

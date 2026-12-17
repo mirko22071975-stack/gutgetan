@@ -136,3 +136,47 @@ export async function shareReport(text: string) {
     notify(t('Teilen nicht möglich'), t('Der Bericht konnte nicht geteilt werden.'));
   }
 }
+
+/**
+ * HTML als PDF teilen (Handy) bzw. Druckdialog öffnen – dort „Als PDF speichern“ (Browser).
+ * Gibt false zurück, wenn Teilen auf dem Gerät nicht geht.
+ */
+export async function exportPdf(html: string, fileName: string): Promise<boolean> {
+  if (Platform.OS === 'web') {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    Object.assign(frame.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' });
+    document.body.appendChild(frame);
+    const doc = frame.contentWindow?.document;
+    if (!doc || !frame.contentWindow) {
+      frame.remove();
+      return false;
+    }
+    doc.open();
+    doc.write(html);
+    doc.close();
+    const win = frame.contentWindow;
+    setTimeout(() => {
+      win.focus();
+      win.print();
+      setTimeout(() => frame.remove(), 60000);
+    }, 250);
+    return true;
+  }
+  const Print = require('expo-print') as typeof import('expo-print');
+  const Sharing = require('expo-sharing') as typeof import('expo-sharing');
+  const { uri } = await Print.printToFileAsync({ html });
+  let shareUri = uri;
+  try {
+    const { File, Paths } = require('expo-file-system') as typeof import('expo-file-system');
+    const dest = new File(Paths.cache, fileName);
+    if (dest.exists) dest.delete();
+    await new File(uri).copy(dest);
+    shareUri = dest.uri;
+  } catch {
+    /* dann eben mit dem vorläufigen Dateinamen */
+  }
+  if (!(await Sharing.isAvailableAsync())) return false;
+  await Sharing.shareAsync(shareUri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: fileName });
+  return true;
+}

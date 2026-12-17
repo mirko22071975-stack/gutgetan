@@ -116,6 +116,12 @@ export interface Profile {
   analyticsOff?: boolean;
   /** Erinnerung an bewusste Pausen */
   pauseReminder?: DrinkReminder;
+  /** Tag der letzten Datensicherung (YYYY-MM-DD) */
+  lastBackup?: string;
+  /** Sicherungs-Hinweis bis zu diesem Tag ausgeblendet (YYYY-MM-DD) */
+  backupSnooze?: string;
+  /** eigene Fragen fürs Arztgespräch */
+  doctorQuestions?: string[];
 }
 
 /** Wählbare Bausteine unter „Meine Beobachtungen“ */
