@@ -38,8 +38,8 @@ export function PlansCard({
 }) {
   const { colors, styles, fs } = useTheme();
   const [text, setText] = useState('');
-  // Ideen: anfangs (noch keine Vorhaben) sichtbar, danach hinter „Ideen zeigen“
-  const [showIdeas, setShowIdeas] = useState(plans.length === 0);
+  // Ideen liegen wie die anderen Auswahlen hinter „Ideen zeigen“
+  const [showIdeas, setShowIdeas] = useState(false);
   const done = log.plansDone ?? [];
   const start = weekStart(day);
   const calm = useCalm();
@@ -154,7 +154,7 @@ export function PlansCard({
           {showIdeas && (
             <View style={[styles.chips, { marginBottom: 0, marginTop: 8 }]}>
               {SUGGESTIONS.map((s) => t(s)).filter((s) => !plans.some((p) => p.text === s)).map((s) => (
-                <Pressable key={s} onPress={() => add(s)} style={[styles.chip, { paddingVertical: 6 }]}>
+                <Pressable key={s} onPress={() => { add(s); setShowIdeas(false); }} style={[styles.chip, { paddingVertical: 6 }]}>
                   <Text style={[styles.chipText, { fontSize: fs(13) }]}>+ {s}</Text>
                 </Pressable>
               ))}
