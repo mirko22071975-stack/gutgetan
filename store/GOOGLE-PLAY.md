@@ -117,7 +117,7 @@ Rückmeldungen sind herzlich willkommen – direkt in der App über „Feedback 
 |---|---|---|
 | App-Symbol | `play-icon-512.png` | 512 × 512 |
 | Vorstellungsgrafik | `play-feature-graphic.png` | 1024 × 500 |
-| Screenshots für Smartphones (2–8 Stück) | `play-screenshot-1.png` bis `play-screenshot-6.png` | 1080 × 1920 |
+| Screenshots für Smartphones (2–8 Stück) | `play-screenshot-1.png` bis `play-screenshot-7.png` | 1080 × 1920 |
 
 Die Screenshots zeigen **Beispieldaten**, keine echten Personen- oder Gesundheitsdaten.
 
