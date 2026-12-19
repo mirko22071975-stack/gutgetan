@@ -1,0 +1,5 @@
+# HTTPS automatisch über Let's Encrypt. DOMAIN kommt aus der .env.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
