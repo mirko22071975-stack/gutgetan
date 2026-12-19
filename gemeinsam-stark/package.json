@@ -1,0 +1,17 @@
+{
+  "name": "gemeinsam-stark",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Gemeinsam Stark – Dein Netzwerk. Dein Wissen. Deine Gemeinschaft.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:db": "node --test tests/db/*.test.js"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1"
+  }
+}
