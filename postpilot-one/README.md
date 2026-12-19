@@ -26,7 +26,8 @@ Weitere Anleitungen:
 |---|---|
 | [docs/INSTALLATION.md](docs/INSTALLATION.md) | Installation & Einrichtung Schritt für Schritt |
 | [docs/API-EINRICHTUNG.md](docs/API-EINRICHTUNG.md) | YouTube, Pinterest, Meta, TikTok, Anthropic einrichten |
-| [docs/ORACLE-ANLEITUNG.md](docs/ORACLE-ANLEITUNG.md) | **Kostenlos auf Oracle Cloud einrichten (Schritt für Schritt)** |
+| [docs/NETCUP-ANLEITUNG.md](docs/NETCUP-ANLEITUNG.md) | **Einrichtung auf netcup-Server (Schritt für Schritt)** |
+| [docs/ORACLE-ANLEITUNG.md](docs/ORACLE-ANLEITUNG.md) | Kostenlos auf Oracle Cloud einrichten |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Bereitstellung allgemein (Docker, EU-Server, Cron) |
 | [docs/MACHBARKEIT.md](docs/MACHBARKEIT.md) | Machbarkeit, Plattformfreigaben, Wettbewerb, Open Source & Lizenzen, PWA |
 | [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) | Systemarchitektur, Datenbank, Sicherheit |

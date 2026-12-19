@@ -10,9 +10,11 @@ ENV_FILE="$APP_DIR/.env"
 BACKUP_DIR="/var/backups/postpilot"
 COMPOSE=(docker compose --project-directory "$APP_DIR" -f "$APP_DIR/docker-compose.yml" -f "$SCRIPT_DIR/docker-compose.oracle.yml")
 
+# Hinweistexte: als root (z. B. netcup) ohne sudo, sonst mit sudo
+if [ -n "${SUDO_USER:-}" ]; then RUN="sudo bash"; else RUN=" bash"; fi
 info()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 fehler(){ printf '\n\033[1;31mFehler: %s\033[0m\n' "$*" >&2; exit 1; }
-need_root() { [ "$(id -u)" -eq 0 ] || fehler "Bitte mit sudo starten: sudo bash $0 $*"; }
+need_root() { [ "$(id -u)" -eq 0 ] || fehler "Bitte als root oder mit sudo starten: sudo bash $0 $*"; }
 env_get() { grep -E "^$1=" "$ENV_FILE" | tail -n1 | cut -d= -f2-; }
 env_set() {
   if grep -qE "^$1=" "$ENV_FILE"; then sed -i "s|^$1=.*|$1=$2|" "$ENV_FILE"; else echo "$1=$2" >> "$ENV_FILE"; fi
@@ -90,9 +92,9 @@ CRON
 
  1. Adresse auf dem Handy öffnen, Konto registrieren.
  2. Danach Registrierung für Fremde sperren:
-      sudo bash $SCRIPT_DIR/postpilot.sh registrierung-aus
+      $RUN $SCRIPT_DIR/postpilot.sh registrierung-aus
  3. WICHTIG: Inhalt der Datei $ENV_FILE sicher aufbewahren
-    (Passwortmanager). Anzeigen mit:  sudo cat $ENV_FILE
+    (Passwortmanager). Anzeigen mit:  ${RUN% bash} cat $ENV_FILE
 ==========================================================================
 TXT
 }
@@ -102,7 +104,7 @@ warte_auf_app() {
     if curl -fsS http://127.0.0.1:3000/api/health >/dev/null 2>&1; then echo "App antwortet."; return 0; fi
     sleep 5
   done
-  echo "Die App antwortet noch nicht. Protokoll ansehen mit: sudo bash $0 protokoll"
+  echo "Die App antwortet noch nicht. Protokoll ansehen mit: $RUN $0 protokoll"
 }
 
 cmd_aktualisieren() {
@@ -123,7 +125,7 @@ cmd_registrierung() {
 
 cmd_domain() {
   need_root domain
-  [ -n "${1:-}" ] || fehler "Bitte Adresse angeben, z. B.: sudo bash $0 domain meinname.duckdns.org"
+  [ -n "${1:-}" ] || fehler "Bitte Adresse angeben, z. B.: $RUN $0 domain meinname.duckdns.org"
   env_set DOMAIN "$1"; env_set APP_URL "https://$1"
   "${COMPOSE[@]}" up -d
   echo "Neue Adresse: https://$1 (Zertifikat wird beim ersten Aufruf geholt)"
