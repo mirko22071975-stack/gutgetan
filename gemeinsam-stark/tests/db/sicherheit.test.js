@@ -480,3 +480,27 @@ describe('TEST 22 – Sicherung und Wiederherstellung', () => {
     assert.deepEqual(b, a);
   });
 });
+
+describe('TEST 13 – Geschützter Dateispeicher (Richtlinien)', () => {
+  it('nur Berechtigte dürfen Gruppenlogos hochladen; Nicht-Freigeschaltete können nichts lesen', async () => {
+    await rejects(as(db, alice, (q) => q(`insert into storage.objects (bucket_id, name) values ('gruppenlogos', 'x/logo.png')`)), 'row-level security');
+    await admin(db, founder, (q) => q(`insert into storage.objects (bucket_id, name) values ('gruppenlogos', 'x/logo.png')`));
+    assert.equal((await as(db, alice, (q) => q(`select 1 from storage.objects where bucket_id = 'gruppenlogos'`))).rows.length, 1);
+    const neu = await createUser(db, 'Nicht frei Storage');
+    assert.equal((await as(db, neu, (q) => q(`select 1 from storage.objects`))).rows.length, 0);
+    assert.equal((await as(db, null, (q) => q(`select 1 from storage.objects`).catch(() => ({ rows: [] })))).rows.length, 0);
+  });
+});
+
+describe('Kontolöschung', () => {
+  it('entfernt eigene Nachrichtentexte; nur mit Service-Rolle ausführbar; Gründer geschützt', async () => {
+    const weg = await approvedMember(db, founder, 'Loeschen Test', { groups: [gB] });
+    const m = (await as(db, weg, (q) => q('select * from send_message($1, $2)', [gB, 'Bald gelöscht']))).rows[0];
+    await rejects(as(db, weg, (q) => q('select ops_delete_account_data($1)', [weg.id])), 'permission denied');
+    await db.query('select ops_delete_account_data($1)', [weg.id]);
+    await db.query('delete from auth.users where id = $1', [weg.id]);
+    const r = await db.query('select body, author_id from messages where id = $1', [m.message_id]);
+    assert.deepEqual(r.rows[0], { body: null, author_id: null });
+    await rejects(db.query('select ops_delete_account_data($1)', [founder.id]), 'gruender_muss_zuerst_uebertragen');
+  });
+});
