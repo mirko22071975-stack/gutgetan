@@ -5,10 +5,14 @@ import { addDays, dateKey, dayTitle } from '../calc';
 import { useTheme } from '../theme';
 import { t } from '../i18n';
 
-export function DayHeader({ day, setDay }: { day: Date; setDay: (d: Date) => void }) {
+/** Kopf mit Seitenname (z. B. „Befinden“) und dem gewählten Tag darunter; Pfeile wechseln den Tag. */
+export function DayHeader({ day, setDay, page }: { day: Date; setDay: (d: Date) => void; page?: string }) {
   const { colors, styles, fs } = useTheme();
   const isToday = dateKey(day) === dateKey(new Date());
-  const { title, subtitle } = dayTitle(day);
+  const d = dayTitle(day);
+  const near = dateKey(day) === dateKey(new Date()) || dateKey(day) === dateKey(addDays(new Date(), -1));
+  const title = page ?? d.title;
+  const subtitle = page ? (near ? `${d.title} · ${d.subtitle}` : `${d.title}, ${d.subtitle}`) : d.subtitle;
   return (
     <View style={[styles.row, { justifyContent: 'space-between', marginBottom: 8 }]}>
       <Pressable onPress={() => setDay(addDays(day, -1))} hitSlop={12} accessibilityLabel={t("Vorheriger Tag")}>

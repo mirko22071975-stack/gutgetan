@@ -17,6 +17,8 @@ kannst du direkt kopieren.
    - Erinnerungen
    - Sicherung erstellen und einlesen
    - Wochenbericht teilen
+   - Arztgespräch vorbereiten (PDF teilen)
+   - Alle Daten löschen
 3. **Google-Play-Entwicklerkonto** anlegen: <https://play.google.com/console>. Es kostet einmalig 25 US-Dollar,
    dazu kommt die Bestätigung deiner Identität.
 4. **App anlegen** in der Play Console:
@@ -71,9 +73,11 @@ ENERGIE IM EIGENEN RAHMEN
 Deine 10 ist die volle Energie, die dir mit deiner Erkrankung im Moment zur Verfügung steht – nicht die Energie von früher. Das hilft beim Pacing, ohne ständigen Vergleich mit der Zeit vor der Erkrankung.
 
 MUSTER ERKENNEN
-• Verlauf über 14 Tage: Energie, Belastung und Crash-Tage auf einen Blick
+• Verlauf über 14 oder 30 Tage: Energie, Belastung, Befinden, Schlaf und Crash-Tage auf einen Blick
+• Übersicht der häufigsten Beschwerden
 • Wöchentlicher Rückblick mit dem, was gut lief
-• Wochenbericht als Text zum Teilen – z. B. zur Vorbereitung auf ein Arzt- oder Coaching-Gespräch
+• Arztgespräch vorbereiten: Überblick über 14, 30 oder 90 Tage mit deinen eigenen Fragen – als PDF zum Mitnehmen oder Ausdrucken
+• Wochenbericht als Text zum Teilen
 
 RUHIGER MODUS
 Kalorienzahlen und Kalorienziele lassen sich komplett ausblenden – für alle, die vor allem Befinden, Energie und Pacing festhalten möchten oder sich von Zahlen unter Druck gesetzt fühlen.
@@ -81,7 +85,8 @@ Kalorienzahlen und Kalorienziele lassen sich komplett ausblenden – für alle, 
 DEINE DATEN BLEIBEN BEI DIR
 • Kein Konto, keine Werbung, kein Tracking
 • Alle Einträge bleiben auf deinem Handy
-• Sicherung als Datei – zum Aufbewahren oder für ein neues Handy
+• Sicherung als Datei – zum Aufbewahren oder für ein neues Handy, mit sanfter Erinnerung
+• Alle Daten jederzeit mit einem Tipp löschen
 
 ANGENEHM ZU BEDIENEN
 • Heller und dunkler Modus, einstellbare Schriftgröße
@@ -156,7 +161,7 @@ Begründung, falls Google nachfragt:
 - **Gesundheits-, Ernährungs- und Profildaten** werden nur lokal gespeichert, es gibt keinen Server.
 - **Barcode-Suche:** Nur die Barcode-Nummer eines Produkts wird an die öffentliche Datenbank Open Food Facts
   geschickt, um Nährwerte abzurufen. Das ist eine Produktnummer und keine Angabe über die Person.
-- **Wochenbericht, Sicherung und Feedback** gehen nur über die Teilen-Funktion bzw. das Mailprogramm des
+- **Wochenbericht, Arztgespräch-PDF, Sicherung und Feedback** gehen nur über die Teilen-Funktion bzw. das Mailprogramm des
   Handys, und nur, wenn die Person das selbst auslöst.
 - **Absturzberichte** erfasst Google selbst (Android Vitals). Die App enthält kein eigenes Analyse- oder
   Absturz-SDK.

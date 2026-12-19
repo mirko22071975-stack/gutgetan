@@ -49,6 +49,8 @@ export function ProfileScreen({
   onRestore,
   getReport,
   focus,
+  onOpenDoctor,
+  onDeleteAll,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
@@ -65,6 +67,10 @@ export function ProfileScreen({
   getReport?: () => string;
   /** beim Öffnen direkt zu diesem Bereich springen */
   focus?: 'reminders';
+  /** „Arztgespräch vorbereiten“ öffnen */
+  onOpenDoctor?: () => void;
+  /** alle Einträge und persönlichen Angaben löschen */
+  onDeleteAll?: () => void;
 }) {
   const isMenu = part === 'menu';
   const { colors, styles, fs, quiet } = useTheme();
@@ -77,6 +83,9 @@ export function ProfileScreen({
   const [manual, setManual] = useState(profile.manualGoal?.toString() ?? '');
   const [water, setWater] = useState(profile.waterGoal?.toString() ?? '');
   const [showAbout, setShowAbout] = useState(false);
+  // Angaben einmal ausgefüllt → auf der Startseite nur noch als kurze Zusammenfassung
+  const goalsComplete = !!(profile.sex && profile.age && profile.heightCm && profile.weightKg);
+  const [editGoals, setEditGoals] = useState(!goalsComplete);
   const [showPrivacy, setShowPrivacy] = useState(false);
 
   const shareReport = async () => {
@@ -218,7 +227,38 @@ export function ProfileScreen({
           {top}
         </>
       )}
-      <Section title={t("Ziele")} />
+      <Section title={t("Meine Ziele")} />
+      {!editGoals ? (
+        <Pressable
+          onPress={() => setEditGoals(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t("Angaben und Ziele anpassen")}
+          style={({ pressed }) => [styles.card, { opacity: pressed ? 0.8 : 1 }]}
+        >
+          <View style={[styles.row, { gap: 12 }]}>
+            {!quiet && (
+              <View style={{ flex: 1 }}>
+                <Text style={styles.muted}>{t("Tagesziel")}</Text>
+                <Text style={[styles.h2, { marginTop: 2 }]}>{t("{0} kcal", dailyGoal(profile))}</Text>
+                <Text style={[styles.muted, { fontSize: fs(12) }]}>{profile.manualGoal ? t("eigenes Ziel") : t("Vorschlag aus deinen Angaben")}</Text>
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.muted}>{t("Trinkziel")}</Text>
+              <Text style={[styles.h2, { marginTop: 2 }]}>
+                {t("{0} l", ((profile.waterGoal ?? DEFAULT_WATER_GOAL) / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 }))}
+              </Text>
+              <Text style={[styles.muted, { fontSize: fs(12) }]}>{t("pro Tag")}</Text>
+            </View>
+          </View>
+          <View style={[styles.row, { gap: 6, marginTop: 12 }]}>
+            <Ionicons name="create-outline" size={17} color={colors.primary} />
+            <Text style={{ color: colors.primary, fontWeight: '600', flex: 1 }}>{t("Angaben und Ziele anpassen")}</Text>
+            <Ionicons name="chevron-down" size={17} color={colors.primary} />
+          </View>
+        </Pressable>
+      ) : (
+        <>
       <Card title={t("Angaben")} icon="person">
         <Text style={styles.label}>{t("Geschlecht (für die Formel)")}</Text>
         <Chips<Sex>
@@ -352,6 +392,18 @@ export function ProfileScreen({
           }}
         />
       </Card>
+      {goalsComplete && (
+        <Pressable
+          onPress={() => setEditGoals(false)}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.row, { gap: 6, justifyContent: 'center', paddingVertical: 10, marginBottom: 8, opacity: pressed ? 0.6 : 1 }]}
+        >
+          <Ionicons name="checkmark" size={18} color={colors.primary} />
+          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: fs(15) }}>{t("Fertig")}</Text>
+        </Pressable>
+      )}
+        </>
+      )}
           {footer}
         </>
       )}
@@ -683,7 +735,8 @@ export function ProfileScreen({
       </Card>
 
       <Section title={t("Meine Daten")} />
-      {getReport && menuRow('share-outline', t("Wochenbericht teilen"), t("Die letzten 7 Tage als Text – z. B. für das Arztgespräch"), shareReport)}
+      {onOpenDoctor && menuRow('medkit-outline', t("Arztgespräch vorbereiten"), t("Überblick über 14, 30 oder 90 Tage mit deinen Fragen – als PDF zum Mitnehmen"), onOpenDoctor)}
+      {getReport && menuRow('share-outline', t("Wochenbericht teilen"), t("Die letzten 7 Tage als Text zum Teilen"), shareReport)}
       {getBackup && menuRow('download-outline', t("Sicherung erstellen"), t("Alle Daten als Datei speichern oder auf ein neues Handy übertragen") + (profile.lastBackup ? '\n' + t("Letzte Sicherung: {0}", new Date(profile.lastBackup + 'T12:00').toLocaleDateString(locale())) : ''), makeBackup)}
       {onRestore && menuRow('push-outline', t("Sicherung einlesen"), t("Daten aus einer Gutgetan-Sicherungsdatei wiederherstellen"), restoreBackup)}
       <Text style={[styles.muted, { marginBottom: 12, lineHeight: fs(19) }]}>
@@ -700,6 +753,25 @@ export function ProfileScreen({
           )
         }
       />
+      {onDeleteAll && (
+        <View style={{ marginTop: 10 }}>
+          <Button
+            title={t("Alle Daten löschen")}
+            variant="secondary"
+            onPress={() =>
+              confirmDelete(
+                t("Alle Daten löschen?"),
+                t("Alle Einträge (Mahlzeiten, Befinden, Beschwerden, Vorhaben, Fragen) und deine Angaben werden von diesem Gerät gelöscht. Erinnerungen werden ausgeschaltet. Sprache und Darstellung bleiben. Das lässt sich nicht rückgängig machen – erstelle vorher eine Sicherung, wenn du die Daten behalten möchtest."),
+                () => {
+                  onDeleteAll();
+                  notify(t("Fertig"), t("Alle Daten wurden gelöscht."));
+                },
+                t("Alles löschen"),
+              )
+            }
+          />
+        </View>
+      )}
 
       <Section title={t("Info")} />
       {menuRow('hand-right-outline', t("Ich teste mit"), t("Kurze Mail an Mirko – so weiß er, wer dabei ist"), sendJoin)}

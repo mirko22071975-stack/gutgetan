@@ -33,7 +33,7 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
   const showEvening = showRoutine || caffeine;
   if (!showBed && !showPauses && !showEvening) return null;
   const insights = sleepInsights(logs, diary, today, caffeine);
-  const title = showBed || showPauses ? t("Schlaf & Pausen – 7 Tage") : t("Meine Beobachtungen – 7 Tage");
+  const title = showBed && showPauses ? t("Schlaf & Pausen – 7 Tage") : showBed ? t("Schlafzeiten – 7 Tage") : showPauses ? t("Pausen – 7 Tage") : t("Meine Beobachtungen – 7 Tage");
 
   return (
     <Card title={title} icon="moon">
