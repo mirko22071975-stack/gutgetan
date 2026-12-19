@@ -9,6 +9,12 @@ const base: CheckInput = {
 const find = (items: ReturnType<typeof runContentCheck>, id: string) => items.find((i) => i.id.startsWith(id));
 
 describe("Content-Check", () => {
+  it("meldet bei bekannter Auflösung keine „Auflösung unbekannt“", () => {
+    const r = runContentCheck(base);
+    expect(find(r, "tech-dim")).toBeUndefined();
+    const unknown = runContentCheck({ ...base, media: [{ ...base.media[0], width: null, height: null }] });
+    expect(find(unknown, "tech-dim")?.level).toBe("yellow");
+  });
   it("meldet Heilversprechen rot", () => {
     const r = runContentCheck({ ...base, caption: "Dieser Tee heilt Long COVID garantiert." });
     expect(r.filter((i) => i.category === "health" && i.level === "red").length).toBeGreaterThan(0);

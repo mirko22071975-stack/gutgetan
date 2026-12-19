@@ -205,7 +205,7 @@ function checkTechnical(f: FormatDef, media: CheckMedia[]): CheckItem[] {
       if ((r.minAspect && a < r.minAspect - 0.01) || (r.maxAspect && a > r.maxAspect + 0.01)) {
         out.push({ id: `tech-aspect-${i}`, category: "technical", level: soft("red"), title: `Seitenverhältnis passt nicht${label}`, detail: `${m.width}×${m.height} (${a.toFixed(2)}). Empfohlen: ${r.recommendedAspect ?? "siehe Plattform"}. Es wird nichts automatisch zugeschnitten.`, acknowledgeable: !r.verified });
       }
-    } else if (m.kind !== "image" || !m.width) {
+    } else if (!m.width || !m.height) {
       out.push({ id: `tech-dim-${i}`, category: "technical", level: "yellow", title: `Auflösung unbekannt${label}`, detail: "Die Abmessungen konnten nicht ermittelt werden (ffprobe nicht verfügbar?).", acknowledgeable: true });
     }
     if (m.kind === "video") {
@@ -235,7 +235,7 @@ function checkLength(f: FormatDef, input: CheckInput, text: string): CheckItem[]
   if (t.titleMax && countChars(input.title) > t.titleMax) {
     out.push({ id: "len-title", category: "length", level: soft("red"), title: "Titel zu lang", detail: `${countChars(input.title)} von höchstens ${t.titleMax} Zeichen.`, acknowledgeable: !t.verified });
   }
-  const used = t.captionUnit === "bytes" ? Buffer.byteLength(text, "utf8") : countChars(text);
+  const used = t.captionUnit === "bytes" ? new TextEncoder().encode(text).length : countChars(text);
   if (t.captionMax > 0 && used > t.captionMax) {
     out.push({ id: "len-caption", category: "length", level: soft("red"), title: "Text zu lang", detail: `${used} von höchstens ${t.captionMax} ${t.captionUnit === "bytes" ? "Bytes" : "Zeichen"}. Bitte selbst kürzen – PostPilot kürzt nicht automatisch.`, acknowledgeable: !t.verified });
   }
