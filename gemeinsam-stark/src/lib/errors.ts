@@ -40,6 +40,8 @@ export function fehlertext(e: unknown): string {
   if (/Email not confirmed/i.test(msg)) return 'Bitte bestätige zuerst deine E-Mail-Adresse.';
   if (/rate limit|too many/i.test(msg)) return 'Zu viele Versuche. Bitte warte einige Minuten.';
   if (/Password should|weak password/i.test(msg)) return 'Das Passwort ist zu schwach. Bitte mindestens 10 Zeichen, gemischt.';
+  if (/validate email|invalid format|Email address .* is invalid/i.test(msg)) return 'Bitte prüfe die E-Mail-Adresse. Sie scheint nicht gültig zu sein.';
+  if (/Token has expired|otp_expired|link is invalid/i.test(msg)) return 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.';
   if (/Failed to fetch|NetworkError/i.test(msg)) return 'Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung.';
   return 'Das hat leider nicht geklappt. Bitte versuche es erneut.';
 }

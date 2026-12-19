@@ -3,7 +3,11 @@
 > Keine Passwörter, Schlüssel oder Zugangsdaten in den Code oder ins Repository schreiben.
 > Der **service_role**-Schlüssel gehört niemals in die App oder in `.env` der App.
 
-## 5.1 Supabase-Projekt anlegen (einmalig)
+> **Gewählte Betriebsform: eigener Server in Deutschland.** Die vollständige, getestete Anleitung dafür steht in
+> [Kapitel 11](11-eigener-server.md). Die Abschnitte 5.1–5.3 beschreiben die Alternative Supabase Cloud und bleiben
+> zur Information erhalten. Die übrigen Abschnitte (Gründerkonto, Sicherheits-Kopfzeilen, App-Stores) gelten für beide Varianten.
+
+## 5.1 Supabase-Projekt anlegen (einmalig, nur Cloud-Variante)
 1. Auf supabase.com ein Konto anlegen, am besten mit einer Community-Adresse statt einer privaten. 2FA für das Supabase-Konto aktivieren.
 2. **New project** → Region **Central EU (Frankfurt)** → ein starkes Datenbankpasswort im Passwort-Manager speichern.
 3. Unter *Settings → Legal* bzw. per Anfrage den **Auftragsverarbeitungsvertrag (DPA)** abschließen.

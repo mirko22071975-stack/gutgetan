@@ -60,7 +60,7 @@ App-Store-Vorbereitung, Produktivbetrieb.
 
 ## 1.3 Nächster Entwicklungsschritt
 
-1. Gründer entscheidet über Hosting (Supabase Cloud EU oder Selbstbetrieb) und E-Mail-Dienst.
-2. Supabase-Projekt anlegen, Migrationen einspielen, Gründer-Account einrichten (Anleitung in Kapitel 5).
-3. Echtzeit-Chat, E-Mail-Bestätigung und 2FA am echten System testen und das Ergebnis dokumentieren.
+1. ✅ Entscheidung des Gründers: **eigener Server in Deutschland** (Supabase im Selbstbetrieb). Einrichtung in Skripten festgehalten und im Test vollständig durchgespielt ([Kapitel 11](11-eigener-server.md)).
+2. Betreuende Person benennen, Server und Domain bestellen, Einrichtung nach Kapitel 11 durchführen.
+3. Ende-zu-Ende-Test auf dem echten Server mit echter Domain, echtem Postfach und zwei Handys.
 4. Beginn Phase 2: Datei-Upload mit Virenscan und Medienübersicht.

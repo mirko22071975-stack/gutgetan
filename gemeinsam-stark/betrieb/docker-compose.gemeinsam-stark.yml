@@ -1,0 +1,80 @@
+# Gemeinsam Stark – Ergänzung zur offiziellen Supabase-Docker-Einrichtung.
+# Wird von installieren.sh neben die offizielle docker-compose.yml kopiert und
+# über COMPOSE_FILE in der .env eingebunden. Ziel: so wenig offene Türen wie möglich.
+#
+# - Nach außen sind NUR Port 80 und 443 (Caddy) offen.
+# - Datenbank, Pooler, API-Gateway und Verwaltungsoberfläche sind von außen nicht erreichbar.
+# - Die Verwaltungsoberfläche (Studio) ist nur über einen SSH-Tunnel auf 127.0.0.1:3000 erreichbar.
+
+services:
+  api-gw:
+    ports: !reset []
+
+  studio:
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  # Verbindungs-Pooler wird nicht gebraucht (die App spricht nur über die API).
+  # Abgeschaltet, damit Port 5432/6543 nicht öffentlich erreichbar sind.
+  supavisor:
+    profiles: ["abgeschaltet"]
+
+  # Bildbearbeitung wird nicht gebraucht – weniger Dienste, weniger Angriffsfläche.
+  imgproxy:
+    profiles: ["abgeschaltet"]
+
+  storage:
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+      FILE_SIZE_LIMIT: 10485760
+
+  auth:
+    environment:
+      GOTRUE_PASSWORD_MIN_LENGTH: 10
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_MFA_PHONE_ENROLL_ENABLED: "false"
+      GOTRUE_MFA_PHONE_VERIFY_ENABLED: "false"
+      GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: "true"
+      # Echte Absender-IP für die eingebauten Anmelde-Ratenbegrenzungen.
+      # Caddy setzt diesen Kopf selbst und überschreibt Werte von außen.
+      GOTRUE_RATE_LIMIT_HEADER: X-Gs-Client-Ip
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: ${GS_MAILS_PRO_STUNDE:-30}
+      GOTRUE_SMTP_MAX_FREQUENCY: 60s
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: "Gemeinsam Stark: Bitte bestätige deine E-Mail-Adresse"
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "Gemeinsam Stark: Passwort zurücksetzen"
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: "Gemeinsam Stark: Dein Anmeldelink"
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: "Gemeinsam Stark: Neue E-Mail-Adresse bestätigen"
+
+  functions:
+    environment:
+      APP_ORIGIN: https://${PROXY_DOMAIN}
+
+  caddy:
+    container_name: gemeinsam-stark-caddy
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      api-gw:
+        condition: service_healthy
+    environment:
+      PROXY_DOMAIN: ${PROXY_DOMAIN}
+    # Der ganze Ordner wird eingebunden (nicht einzelne Dateien), damit eine neu gebaute App
+    # ohne Neustart sichtbar wird.
+    command: ["caddy", "run", "--config", "/srv/gs/Caddyfile", "--adapter", "caddyfile"]
+    volumes:
+      - ./gemeinsam-stark:/srv/gs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

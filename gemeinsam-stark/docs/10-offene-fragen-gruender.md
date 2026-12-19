@@ -1,13 +1,17 @@
 # 10. Offene Fragen, benötigte Angaben und Risiken
 
 ## A. Entscheidungen des Gründers (Datenschutz, Sicherheit, Kosten, Betrieb)
-1. **Hosting:** Supabase Cloud, Region Frankfurt (ca. 25 USD pro Monat, US-Anbieter mit EU-Speicherort), oder Selbstbetrieb bei einem deutschen Hoster (mehr Aufwand)? → Kapitel 1 und 7
-2. **Betreiberstruktur:** Wer ist rechtlich verantwortlich (Privatperson, Verein, gemeinnützige Gesellschaft)? Ohne diese Festlegung gibt es weder Impressum noch Datenschutzerklärung und keinen Start.
-3. **E-Mail-Dienst** für Bestätigungs-Mails (EU-Anbieter empfohlen).
-4. **CAPTCHA:** Keines (derzeit: E-Mail-Bestätigung, persönliche Freischaltung und Erkennungsregeln), hCaptcha oder Cloudflare Turnstile (beide mit US-Bezug)? Empfehlung: zunächst ohne und nur bei Problemen nachrüsten.
-5. **Registrierungsmodus zum Start:** „offen mit Freischaltung“ oder „nur mit Einladungslink“? Empfehlung für den Umzug: nur mit Einladung.
-6. **Löschfristen** (Vorschlag in Kapitel 4).
-7. **Domain**, z. B. `gemeinsam-stark.de`: Verfügbarkeit prüfen, Markenrechte beachten.
+1. ✅ **Hosting:** eigener Server bei einem deutschen Hoster (Entscheidung vom 19.12.2026, Kapitel 11).
+2. **Wer betreut den Server?** Eine feste, technisch versierte Person und eine Vertretung, mit SSH-Zugang.
+   Ohne diese Personen sollte die App nicht mit echten Mitgliedern starten.
+3. **Welcher Hoster?** Rechenzentrum in Deutschland, AVV, Mail-Paket. Ich kann Angebote anhand der Kriterien in 11.1 vergleichen.
+4. **Betreiberstruktur:** Wer ist rechtlich verantwortlich (Privatperson, Verein, gemeinnützige Gesellschaft)? Ohne diese Festlegung gibt es weder Impressum noch Datenschutzerklärung und keinen Start.
+5. ✅ **E-Mail-Dienst:** Postfach beim Hoster (SMTP), kein zusätzlicher Anbieter nötig.
+6. ✅ **CAPTCHA:** vorerst keines (E-Mail-Bestätigung, persönliche Freischaltung, Erkennungsregeln). Bei Problemen ist eine Nachrüstung möglich.
+7. **Registrierungsmodus zum Start:** „offen mit Freischaltung“ oder „nur mit Einladungslink“? Empfehlung für den Umzug: nur mit Einladung.
+8. **Löschfristen** (Vorschlag in Kapitel 4).
+9. **Domain**, z. B. `gemeinsam-stark.de`: Verfügbarkeit prüfen, Markenrechte beachten.
+10. **Wer verwahrt den geheimen Sicherungsschlüssel?** Zwei Kopien offline, z. B. Gründer und Vertretung.
 
 ## B. Benötigte Angaben und Materialien
 - Logo „Gemeinsam Stark“ (SVG oder PNG, mindestens 512 × 512 px). Das aktuelle Symbol ist ein Platzhalter.
@@ -25,8 +29,9 @@
 | Gesundheitsdaten in Gruppenchats | hoch (Art. 9 DSGVO) | DSFA, klare Hinweise, Datensparsamkeit, Zugriff nur für Mitglieder, rechtliche Prüfung |
 | Neue Spam-Muster, die die Regeln nicht erkennen | mittel | Meldefunktion, Duplikaterkennung, persönliche Freischaltung, Regeln laufend pflegen |
 | Ausfall oder Kompromittierung des Gründer-Accounts | mittel | 2FA, zweiter Community-Admin, Wartezeit bei Übertragung, Notfallprozess |
-| Abhängigkeit von einem Anbieter | gering bis mittel | quelloffener Standard (PostgreSQL), Selbstbetrieb möglich, eigene Backups |
-| Echtzeit und E-Mail noch nicht am echten System getestet | mittel | erster Schritt nach Einrichtung des Projekts |
+| Abhängigkeit von einem Anbieter | gering | Selbstbetrieb mit quelloffener Software; Umzug zu einem anderen Hoster per Sicherung und Wiederherstellung (getestet) |
+| Server wird nicht gepflegt (Updates, Sicherungen) | **hoch** bei Eigenbetrieb | benannte betreuende Person mit Vertretung, automatische Sicherheitsupdates, `zustand.sh`, Wartungsplan (Kapitel 11.7) |
+| Echter Server, echtes Postfach und Firewall-Skript noch nicht in Echtbetrieb geprüft | mittel | gemeinsamer Ende-zu-Ende-Test bei der Einrichtung (Kapitel 11.10) |
 | Überlastung des Moderationsteams | mittel | klare Zuständigkeit je Gruppe, Dringlichkeitsstufen, Pacing auch für das Team |
 
 ## D. Nicht umgesetzt (bewusst und ehrlich gekennzeichnet)

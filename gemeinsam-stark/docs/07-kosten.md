@@ -4,7 +4,29 @@
 > müssen vor einer Entscheidung auf supabase.com/pricing geprüft werden. Supabase rechnet in US-Dollar ab
 > (Umrechnung hier grob 1 USD ≈ 0,92 €). Es gibt keine Werbung, keine In-App-Käufe und kein Pflicht-Abo für Mitglieder.
 
-## 7.1 Grundlagen (Supabase Pro, laut Quellen)
+## 7.0 Gewählt: eigener Server in Deutschland (Stand 19.12.2026)
+
+| Posten | pro Monat (Schätzung) |
+|---|---|
+| Server 4 vCPU / 8 GB RAM / 80 GB SSD, Rechenzentrum in Deutschland | ca. 10–40 € |
+| Speicherplatz für eine zweite Sicherungskopie | ca. 3–5 € |
+| Domain und Mail-Paket (SMTP für Bestätigungs-Mails) | ca. 1–5 € |
+| **Summe** | **ca. 15–50 €** |
+
+- Bis einige tausend Mitglieder reicht voraussichtlich derselbe Server. Gemessen wurden ca. 1,1 GB RAM im Ruhezustand.
+  Bei 5.000–10.000 aktiven Mitgliedern ist ein größerer Server nötig (grob das Doppelte).
+- **Serverpreise sind 2026 bei mehreren Anbietern deutlich gestiegen** (u. a. wegen der Speicherpreise). Einzelne
+  kleine Tarife wurden eingestellt. Deshalb vor der Bestellung aktuelle Angebote vergleichen; die Spanne ist bewusst weit.
+- **Kein eigener E-Mail-Dienst und kein CAPTCHA-Dienst nötig.** Das Postfach des Hosters genügt.
+- **Nicht in Euro sichtbar, aber entscheidend:** ca. 1 Stunde pro Woche Betreuung durch eine technisch versierte Person.
+- Quellen zur Preisentwicklung (Sekundärquellen, vor Entscheidung beim Anbieter prüfen):
+  [Cloudtally – Hetzner-Preise](https://cloudtally.eu/hetzner-cloud-prices),
+  [Northflank – Preiserhöhungen 2026](https://northflank.com/blog/hetzner-cloud-server-price-increases),
+  [hosting-tutorials – Preiserhöhungen 2026](https://www.hosting-tutorials.com/articles/hosting-price-increase-2026).
+
+Die folgenden Abschnitte beschreiben zum Vergleich die Alternative **Supabase Cloud**.
+
+## 7.1 Grundlagen der Alternative (Supabase Pro, laut Quellen)
 - 25 USD pro Monat und Organisation, darin 10 USD Guthaben für Rechenleistung (eine „Micro“-Instanz)
 - enthalten: 100.000 aktive Nutzer pro Monat, 8 GB Datenbank pro Projekt, 250 GB Datenübertragung
 - darüber: Datenbank ca. 0,125 USD pro GB und Monat, Datenübertragung ca. 0,09 USD pro GB

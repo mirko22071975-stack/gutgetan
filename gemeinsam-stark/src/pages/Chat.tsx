@@ -74,6 +74,32 @@ export default function Chat() {
     reaktionenLaden(liste.map((m) => m.id));
   }, [id, namenLaden, reaktionenLaden]);
 
+  // Verpasste Nachrichten nachholen: nach jedem (Wieder-)Verbinden der Echtzeit-Verbindung und wenn
+  // die App wieder in den Vordergrund kommt (Handys trennen Verbindungen im Hintergrund).
+  const nachholen = useCallback(async () => {
+    const { data, error } = await supabase.from('messages').select('*').eq('group_id', id)
+      .order('created_at', { ascending: false }).limit(SEITE);
+    if (error || !data?.length) return;
+    const neu = (data as Message[]).reverse();
+    setNachrichten((alt) => {
+      if (!alt) return neu;
+      const alle = new Map(alt.map((m) => [m.id, m]));
+      neu.forEach((m) => alle.set(m.id, m));
+      return [...alle.values()].filter((m) => !m.deleted_at)
+        .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    });
+    namenLaden(neu.map((m) => m.author_id));
+    reaktionenLaden(neu.map((m) => m.id));
+  }, [id, namenLaden, reaktionenLaden]);
+  const nachholenRef = useRef(nachholen);
+  nachholenRef.current = nachholen;
+
+  useEffect(() => {
+    const sichtbar = () => { if (document.visibilityState === 'visible') nachholenRef.current(); };
+    document.addEventListener('visibilitychange', sichtbar);
+    return () => document.removeEventListener('visibilitychange', sichtbar);
+  }, []);
+
   useEffect(() => {
     setNachrichten(null); setGruppe(null); setAntwortAuf(null);
     supabase.from('groups').select('id,name,short_description,info_text,rules,posting,status,texts_are_placeholders,is_announcement_channel')
@@ -101,7 +127,12 @@ export default function Chat() {
         const mid = ((p.new as Reaktion)?.message_id ?? (p.old as Reaktion)?.message_id);
         if (mid) reaktionenLaden([mid]);
       })
-      .subscribe();
+      // Der Server bestätigt separat, ab wann Datenbank-Änderungen wirklich geliefert werden.
+      // Erst dann nachholen – sonst könnte eine Nachricht genau in dieser Lücke verloren gehen.
+      .on('system', {}, (p: { extension?: string; status?: string }) => {
+        if (p?.extension === 'postgres_changes' && p?.status === 'ok') nachholenRef.current();
+      })
+      .subscribe((status) => { if (status === 'SUBSCRIBED') nachholenRef.current(); });
     return () => { supabase.removeChannel(kanal); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);

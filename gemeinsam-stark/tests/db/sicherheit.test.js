@@ -280,6 +280,38 @@ describe('TEST 5 & 6 – Zentrale Ankündigungen', () => {
     await rejects(admin(db, alice, (q) => q(`select save_announcement(null, 'x', 'y', false, false, '{}')`)), 'keine_berechtigung');
   });
 
+  it('Zeitsteuerung veröffentlicht geplante Ankündigungen ohne angemeldete Person', async () => {
+    const id = (await admin(db, founder, (q) => q(
+      `select save_announcement(null, 'Geplant', 'Synthetischer Text', false, false, $1, now() + interval '1 hour') id`,
+      [{ groups: [me] }]))).rows[0].id;
+    assert.equal((await admin(db, founder, (q) => q('select publish_announcement($1) n', [id]))).rows[0].n, 0);
+    await db.query(`update announcements set scheduled_at = now() - interval '1 minute' where id = $1`, [id]);
+    // wie pg_cron: ohne JWT / ohne angemeldete Person
+    const n = (await db.query('select private.ops_publish_due_announcements() n')).rows[0].n;
+    assert.equal(n, 1);
+    const s = await db.query(`select status from announcements where id = $1`, [id]);
+    assert.equal(s.rows[0].status, 'published');
+    const m = await db.query(`select count(*)::int n from messages where announcement_id = $1`, [id]);
+    assert.equal(m.rows[0].n, 1);
+  });
+
+  it('Zeitsteuerung veröffentlicht nicht, wenn das Recht inzwischen entzogen wurde', async () => {
+    const ca = await approvedMember(db, founder, 'Carla Admin');
+    await db.query(`update profiles set community_role = 'community_admin' where id = $1`, [ca.id]);
+    await db.query(`insert into admin_permissions (user_id, permission) values ($1, 'announcements.publish')`, [ca.id]);
+    const id = (await admin(db, ca, (q) => q(
+      `select save_announcement(null, 'Geplant 2', 'Text', false, false, $1, now() + interval '1 hour') id`,
+      [{ groups: [me] }]))).rows[0].id;
+    await admin(db, ca, (q) => q('select publish_announcement($1)', [id]));
+    await db.query(`delete from admin_permissions where user_id = $1`, [ca.id]);
+    await db.query(`update announcements set scheduled_at = now() - interval '1 minute' where id = $1`, [id]);
+    await db.query('select private.ops_publish_due_announcements()');
+    const s = await db.query(`select status from announcements where id = $1`, [id]);
+    assert.equal(s.rows[0].status, 'draft');
+    const m = await db.query(`select count(*)::int n from messages where announcement_id = $1`, [id]);
+    assert.equal(m.rows[0].n, 0);
+  });
+
   it('in der Ankündigungsgruppe dürfen nur Admins schreiben', async () => {
     const ag = await groupId(db, 'Ankündigungen');
     await rejects(as(db, alice, (q) => q('select send_message($1, $2)', [ag, 'Hallo'])), 'nur_admins_duerfen_schreiben');

@@ -1,7 +1,8 @@
 // Supabase Edge Function: Konto auf Wunsch der Person endgültig löschen.
 // Läuft in der Supabase-Umgebung (EU-Region des Projekts). Die Service-Rolle
 // ist dort als Umgebungsvariable hinterlegt und verlässt den Server nie.
-// Bereitstellen: npx supabase functions deploy konto-loeschen
+// Bereitstellen: eigener Server → betrieb/installieren.sh kopiert sie automatisch;
+// Supabase Cloud → npx supabase functions deploy konto-loeschen
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const ORIGIN = Deno.env.get('APP_ORIGIN') ?? '*';

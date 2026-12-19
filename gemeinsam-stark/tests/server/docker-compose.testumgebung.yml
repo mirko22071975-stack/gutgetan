@@ -1,0 +1,9 @@
+# Nur für die Testumgebung von Claude Code: Dort läuft der Internetzugang über einen Proxy mit
+# eigenem Zertifikat. Die Edge Functions brauchen dieses Zertifikat, um Pakete zu laden.
+# Auf einem normalen Server wird diese Datei NICHT verwendet.
+services:
+  functions:
+    environment:
+      DENO_TLS_CA_STORE: system
+    volumes:
+      - /root/.ccr/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt:ro

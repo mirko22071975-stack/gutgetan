@@ -9,9 +9,14 @@
   Diese Tests prüfen die **gesamte Sicherheits- und Berechtigungslogik**.
 - **Oberflächentests** (`npm run test:ui`): Sie laufen in einem echten Chromium, die Serverantworten sind aber
   **simuliert**. Sie prüfen Darstellung und Bedienbarkeit, **nicht** das Zusammenspiel mit dem echten Server.
-- **Noch nicht geprüft** (es gibt hier noch kein Supabase-Projekt): E-Mail-Versand und -Bestätigung,
-  Supabase-Rate-Limits, Echtzeit-Übertragung (Realtime + RLS), 2FA-Einrichtung mit einer echten Authenticator-App,
-  Datei-Upload in den Storage, Edge Function zur Kontolöschung.
+- **Servertests** (`tests/server/`, Stand 19.12.2026): Sie laufen gegen eine **vollständige, selbst betriebene
+  Supabase-Installation** (Docker, eingerichtet mit `betrieb/installieren.sh`) in einem echten Browser. Geprüft werden:
+  echte Bestätigungs-Mails über ein Test-Postfach, Zwei-Faktor-Anmeldung, Live-Chat zwischen zwei Browsern,
+  Zeitsteuerung, Konto-Löschung, gesperrte Schnittstellen sowie Sicherung und Wiederherstellung.
+  Einzelheiten in [Kapitel 11.10](11-eigener-server.md#1110-was-getestet-wurde-und-was-nicht).
+- **Noch nicht geprüft:** Zustellung über das echte Mail-Postfach, echtes HTTPS-Zertifikat, Absicherung eines echten
+  Ubuntu-Servers (Firewall, SSH), Datei-Upload in den Storage, Zwei-Faktor mit einer echten Authenticator-App
+  (im Test wurde der Code programmgesteuert berechnet).
 
 ## 6.2 Ergebnisse nach Testkatalog
 
@@ -38,13 +43,13 @@
 | 19 | Verdächtige Datei nicht ungeprüft freigegeben | ✅ auf Datenbankebene (nur `scan_status = clean` sichtbar). ⏳ Der Virenscanner selbst folgt in Phase 2 | DB |
 | 20 | Kleiner Bildschirm ohne Darstellungsfehler | ✅ bestanden bei 320 px auf 8 Seiten. Der Test fand und behob 4 echte Überlauf-Fehler | UI |
 | 21 | U18-Gruppe nicht aktivierbar | ✅ bestanden (auch nicht per direkter Datenbankänderung) | DB |
-| 22 | Wiederherstellung aus Backup | ✅ bestanden mit `pg_dump`/`pg_restore`. ⚠️ Die Wiederherstellung aus dem Supabase-Backup ist noch nicht geprüft | DB |
+| 22 | Wiederherstellung aus Backup | ✅ bestanden: verschlüsselte Sicherung → Server komplett gelöscht → Neuinstallation → Wiederherstellung; alle Zahlen identisch, Anmeldung und Live-Chat funktionieren | DB + Server |
 
 **Zusätzlich getestet:** 2FA-Pflicht für Verwaltung; Rückfrage-Ablauf bei Anträgen; Einladungslinks; Profile nur bei
 gemeinsamer Gruppe; E-Mails für Mitglieder nicht abrufbar; Datenexport; keine Nachrichtentexte in Sicherheitsprotokollen;
 Kontolöschung entfernt eigene Texte; interne Prüffunktionen nicht über die API erreichbar.
 
-**Gesamt:** 48 von 48 Datenbanktests und 8 von 8 Oberflächentests bestanden.
+**Gesamt:** 50 von 50 Datenbanktests, 8 von 8 Oberflächentests und 7 von 7 Servertests bestanden (Servertests dreimal hintereinander).
 
 ## 6.3 Während der Tests gefundene und behobene Fehler
 1. Wer eine Gruppe verlassen hatte, sah dort noch die eigenen zurückgehaltenen Beiträge. → behoben
@@ -53,11 +58,16 @@ Kontolöschung entfernt eigene Texte; interne Prüffunktionen nicht über die AP
 4. Prüffunktionen wie „Ist Person X in Gruppe Y?“ wären über die API abfragbar gewesen. → ins nicht veröffentlichte Schema `private` verschoben
 5. Kopfzeile, Formulargruppen, Kontrollkästchen-Texte und lange Überschriften liefen bei 320 px über. → behoben
 6. Der Link „Verwaltung“ hatte zu wenig Kontrast in der Kopfzeile. → behoben
+7. **Geplante Ankündigungen wurden nie veröffentlicht** (Zeitsteuerung scheiterte an der Rechteprüfung). Erst der Servertest
+   hat das aufgedeckt. → behoben in Migration `…05`; zusätzlich wird nicht veröffentlicht, wenn das Recht inzwischen entzogen wurde
+8. Chat-Nachrichten konnten beim Verbindungsaufbau oder nach einem Verbindungsabbruch verloren gehen. → Der Chat holt sie jetzt nach
+9. Bei einer ungültigen E-Mail-Adresse erschien nur eine allgemeine Fehlermeldung. → verständlicher Hinweis
+10. Installationsskript: Dateirechte und Webserver-Ordner nach Aktualisierung. → behoben (siehe Kapitel 11.10)
 
 ## 6.4 Manuelle Prüfungen vor dem Start (offen)
 - Screenreader-Test (TalkBack, VoiceOver, NVDA) und Tastaturbedienung aller Verwaltungsseiten
 - WCAG-2.2-AA-Prüfung, idealerweise mit betroffenen Personen (Fatigue, Brain Fog)
-- Ende-zu-Ende-Ablauf am echten Supabase-Projekt: Registrierung → Mail → Antrag → Freischaltung → Chat in Echtzeit auf zwei Geräten
+- Ende-zu-Ende-Ablauf auf dem **echten** Server mit echter Domain und echtem Postfach, auf zwei echten Handys
 - Penetrationstest bzw. externes Sicherheits-Review
 
 Bildschirmfotos der Oberflächentests: [`docs/bilder/`](bilder/).

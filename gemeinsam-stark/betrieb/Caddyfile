@@ -1,0 +1,47 @@
+# Gemeinsam Stark – Webserver (HTTPS-Zertifikat kommt automatisch von Let's Encrypt).
+# Die App und die Schnittstelle laufen unter derselben Adresse.
+# Nach außen werden nur die Teile der Schnittstelle durchgereicht, die die App wirklich braucht.
+
+{$PROXY_DOMAIN} {
+	encode zstd gzip
+
+	# Reihenfolge zählt: Sperren zuerst, dann die erlaubte Schnittstelle, dann die App.
+	# Verwaltungs-Endpunkte der Anmeldung und die API-Selbstbeschreibung sind gesperrt.
+	@gesperrt path /auth/v1/admin* /auth/v1/invite* /rest/v1/ /rest/v1
+	handle @gesperrt {
+		respond 404
+	}
+
+	@schnittstelle path /auth/v1/* /rest/v1/* /realtime/v1/websocket* /storage/v1/object/* /functions/v1/konto-loeschen
+	handle @schnittstelle {
+		reverse_proxy api-gw:8000 {
+			header_up X-Gs-Client-Ip {remote_host}
+		}
+	}
+
+	# Alle übrigen Schnittstellen-Pfade bleiben zu.
+	@restschnittstelle path /auth/* /rest/* /realtime/* /storage/* /functions/* /graphql/* /pg/* /mcp*
+	handle @restschnittstelle {
+		respond 404
+	}
+
+	handle {
+		root * /srv/gs/app
+		try_files {path} /index.html
+		file_server
+	}
+
+	@immer_neu path / /index.html /sw.js /registerSW.js /manifest.webmanifest
+	header @immer_neu Cache-Control "no-cache"
+	@dateien path /assets/*
+	header @dateien Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+		Content-Security-Policy "default-src 'self'; connect-src 'self' wss://{$PROXY_DOMAIN}; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+}

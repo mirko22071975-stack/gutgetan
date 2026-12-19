@@ -38,7 +38,7 @@ cd gemeinsam-stark
 npm install
 cp .env.example .env      # Supabase-URL und öffentlichen anon-Schlüssel eintragen
 npm run dev               # http://localhost:5173
-npm run test:db           # 48 Datenbank- und Sicherheitstests (lokales PostgreSQL nötig)
+npm run test:db           # 50 Datenbank- und Sicherheitstests (lokales PostgreSQL nötig)
 npm run test:ui           # Oberflächentests im Browser (simuliertes Backend)
 ```
 
@@ -53,6 +53,7 @@ npm run test:ui           # Oberflächentests im Browser (simuliertes Backend)
 7. [Kosten und Betrieb](docs/07-kosten.md)
 8. [Umzug von WhatsApp](docs/08-whatsapp-umzug.md)
 9. [Offene Fragen und benötigte Angaben des Gründers](docs/10-offene-fragen-gruender.md)
+10. [**Betrieb auf eigenem Server in Deutschland** (gewählte Betriebsform)](docs/11-eigener-server.md)
 
 ## Projektstruktur
 
@@ -68,7 +69,9 @@ gemeinsam-stark/
 │   └── pages/           Bildschirme (Start, Chats, Suche, Wissen, Profil, Verwaltung …)
 ├── tests/
 │   ├── db/              Sicherheits- und Berechtigungstests gegen echtes PostgreSQL
-│   └── ui/              Oberflächentests (Playwright)
+│   ├── ui/              Oberflächentests (Playwright)
+│   └── server/          Ende-zu-Ende-Tests gegen einen echten, selbst betriebenen Server
+├── betrieb/            Eigener Server: Installation, Absicherung, Sicherung, Wiederherstellung, Zustandsprüfung
 ├── public/              PWA-Symbole (vorläufig – Originallogo folgt)
 └── docs/                Dokumentation und Bildschirmfotos
 ```
