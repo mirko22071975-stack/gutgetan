@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* PostPilot One – Designsystem (siehe docs/DESIGNSYSTEM.md)
+   Hauptfarben: Dunkelblau + Petrol, Akzent: Türkis. Helle und dunkle Darstellung. */
+:root {
+  --pp-bg: #f2f7f8;
+  --pp-surface: #ffffff;
+  --pp-surface-2: #e8f1f3;
+  --pp-text: #0b1f2a;
+  --pp-muted: #46616c;
+  --pp-border: #d2e1e5;
+  --pp-navy: #0b2545;
+  --pp-petrol: #0f4c5c;
+  --pp-accent: #0d9488;
+  --pp-accent-contrast: #ffffff;
+  --pp-ring: #14b8a6;
+  --pp-green: #15803d;
+  --pp-yellow: #a16207;
+  --pp-red: #b91c1c;
+  --pp-green-bg: #dcfce7;
+  --pp-yellow-bg: #fef3c7;
+  --pp-red-bg: #fee2e2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pp-bg: #061420; --pp-surface: #0c2131; --pp-surface-2: #12303f; --pp-text: #e5f2f5; --pp-muted: #9fbac4;
+    --pp-border: #1d3a4b; --pp-navy: #dbeafe; --pp-petrol: #5eead4; --pp-accent: #2dd4bf; --pp-accent-contrast: #062029;
+    --pp-ring: #5eead4; --pp-green: #4ade80; --pp-yellow: #facc15; --pp-red: #f87171;
+    --pp-green-bg: #0f2e1d; --pp-yellow-bg: #33290a; --pp-red-bg: #3a1414; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --pp-bg: #061420; --pp-surface: #0c2131; --pp-surface-2: #12303f; --pp-text: #e5f2f5; --pp-muted: #9fbac4;
+  --pp-border: #1d3a4b; --pp-navy: #dbeafe; --pp-petrol: #5eead4; --pp-accent: #2dd4bf; --pp-accent-contrast: #062029;
+  --pp-ring: #5eead4; --pp-green: #4ade80; --pp-yellow: #facc15; --pp-red: #f87171;
+  --pp-green-bg: #0f2e1d; --pp-yellow-bg: #33290a; --pp-red-bg: #3a1414; color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--pp-bg);
+  --color-surface: var(--pp-surface);
+  --color-surface-2: var(--pp-surface-2);
+  --color-text: var(--pp-text);
+  --color-muted: var(--pp-muted);
+  --color-border: var(--pp-border);
+  --color-navy: var(--pp-navy);
+  --color-petrol: var(--pp-petrol);
+  --color-accent: var(--pp-accent);
+  --color-accent-contrast: var(--pp-accent-contrast);
+  --color-ok: var(--pp-green);
+  --color-warn: var(--pp-yellow);
+  --color-bad: var(--pp-red);
+  --color-ok-bg: var(--pp-green-bg);
+  --color-warn-bg: var(--pp-yellow-bg);
+  --color-bad-bg: var(--pp-red-bg);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+html { font-size: 17px; }
+body { background: var(--pp-bg); color: var(--pp-text); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--pp-ring); outline-offset: 2px; border-radius: 0.5rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+@layer components {
+  .card { @apply rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-sm; }
+  .card-title { @apply text-lg font-semibold text-text; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-5 py-2.5 font-semibold text-text transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply border-transparent bg-accent text-accent-contrast hover:opacity-90 hover:bg-accent; }
+  .btn-danger { @apply border-bad text-bad hover:bg-bad-bg; }
+  .btn-small { @apply min-h-10 rounded-xl px-3 py-1.5 text-sm; }
+  .input { @apply w-full min-h-12 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-text placeholder:text-muted; }
+  textarea.input { @apply min-h-28; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-text; }
+  .hint { @apply mt-1 text-sm text-muted; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .badge-green { @apply bg-ok-bg text-ok; }
+  .badge-yellow { @apply bg-warn-bg text-warn; }
+  .badge-red { @apply bg-bad-bg text-bad; }
+  .badge-grey { @apply bg-surface-2 text-muted; }
+  .page-title { @apply text-2xl font-bold tracking-tight text-text sm:text-3xl; }
+  .section-title { @apply mb-3 text-lg font-semibold; }
+  .link { @apply font-semibold text-accent underline-offset-4 hover:underline; }
+  .chip { @apply inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-2xl border border-border bg-surface px-3.5 py-2 text-sm font-semibold; }
+  .chip:has(input:checked) { @apply border-accent bg-surface-2 ring-2 ring-accent; }
+}

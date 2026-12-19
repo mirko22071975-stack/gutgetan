@@ -1,0 +1,32 @@
+name: PostPilot One – Prüfung
+
+# Prüft nur das Unterprojekt postpilot-one (Typen, Tests, Build). Veröffentlicht nichts.
+on:
+  push:
+    paths: ["postpilot-one/**", ".github/workflows/postpilot-ci.yml"]
+  pull_request:
+    paths: ["postpilot-one/**", ".github/workflows/postpilot-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: postpilot-one
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: postpilot-one/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx next build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
