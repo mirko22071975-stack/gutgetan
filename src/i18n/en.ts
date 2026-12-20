@@ -1040,5 +1040,9 @@ const d: Record<string, string> = {
   "Koffein spät am Tag": "Caffeine late in the day",
   "nichts spät am Tag": "nothing late in the day",
   "an keinem Tag": "on no day",
+  "Eiweiß {0} g · Kohlenhydrate {1} g · Fett {2} g": "Protein {0} g · Carbs {1} g · Fat {2} g",
+  "Weniger anzeigen": "Show less",
+  "Alle {0} Tage anzeigen": "Show all {0} days",
+  "Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.": "The bar shows the share of your daily goal of {0} kcal.",
 };
 export default d;

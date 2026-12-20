@@ -87,11 +87,13 @@ export function HistoryScreen({
   const max = Math.max(goal * 1.25, ...days.map((x) => x.kcal));
   const goalY = (goal / max) * CHART_H;
 
+  const [showAllDays, setShowAllDays] = useState(false);
   const recent = useMemo(
     () =>
       Object.keys(diary)
         .sort()
         .reverse()
+        .filter((k) => (diary[k] ?? []).length > 0)
         .slice(0, 30)
         .map((k) => ({ k, t: sum(diary[k]) })),
     [diary],
@@ -271,26 +273,48 @@ export function HistoryScreen({
 
       <Card title={t("Tage mit Mahlzeiten")} icon="calendar">
         {recent.length === 0 && <Text style={styles.muted}>{t("Noch keine Mahlzeiten eingetragen.")}</Text>}
-        {recent.map(({ k, t: it }) => {
+        {recent.slice(0, showAllDays ? recent.length : 7).map(({ k, t: it }, i, arr) => {
           const [y, m, d] = k.split('-');
+          const date = new Date(Number(y), Number(m) - 1, Number(d));
+          const label =
+            k === dateKey(new Date())
+              ? t("Heute")
+              : k === dateKey(addDays(new Date(), -1))
+                ? t("Gestern")
+                : date.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
+          const share = goal > 0 ? Math.min(1, it.kcal / goal) : 0;
           return (
             <Pressable
               key={k}
-              onPress={onOpenDay ? () => onOpenDay(new Date(Number(y), Number(m) - 1, Number(d))) : undefined}
+              onPress={onOpenDay ? () => onOpenDay(date) : undefined}
               disabled={!onOpenDay}
               accessibilityRole="button"
-              accessibilityLabel={t("{0} im Tagebuch öffnen", `${d}.${m}.${y}`)}
-              style={({ pressed }) => [styles.row, { gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border, opacity: pressed ? 0.6 : 1 }]}
+              accessibilityLabel={`${t("{0} im Tagebuch öffnen", label)}, ${t("{0} kcal", Math.round(it.kcal))}`}
+              style={({ pressed }) => [
+                { paddingVertical: 10, gap: 6, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: colors.border, opacity: pressed ? 0.6 : 1 },
+              ]}
             >
-              <Text style={styles.text}>{`${d}.${m}.${y}`}</Text>
-              <Text style={[styles.muted, { flex: 1, textAlign: 'center' }]} numberOfLines={1}>
-                {t("E {0} · KH {1} · F {2} g", it.protein.toFixed(0), it.carbs.toFixed(0), it.fat.toFixed(0))}
-              </Text>
-              <Text style={[styles.text, { fontWeight: '600', marginLeft: 'auto' }]}>{t("{0} kcal", Math.round(it.kcal))}</Text>
-              {onOpenDay && <Ionicons name="chevron-forward" size={16} color={colors.muted} />}
+              <View style={[styles.row, { gap: 8 }]}>
+                <Text style={[styles.text, { fontWeight: '600', flex: 1 }]}>{label}</Text>
+                <Text style={[styles.text, { fontWeight: '700' }]}>{t("{0} kcal", Math.round(it.kcal))}</Text>
+                {onOpenDay && <Ionicons name="chevron-forward" size={16} color={colors.muted} />}
+              </View>
+              {/* dünner Balken: Anteil am Tagesziel */}
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' }}>
+                <View style={{ width: `${share * 100}%`, height: 6, borderRadius: 3, backgroundColor: it.kcal > goal ? colors.over : colors.primary }} />
+              </View>
+              <Text style={styles.muted}>{t("Eiweiß {0} g · Kohlenhydrate {1} g · Fett {2} g", it.protein.toFixed(0), it.carbs.toFixed(0), it.fat.toFixed(0))}</Text>
             </Pressable>
           );
         })}
+        {recent.length > 7 && (
+          <Pressable onPress={() => setShowAllDays((v) => !v)} accessibilityRole="button" style={{ paddingTop: 10, alignItems: 'center' }}>
+            <Text style={[styles.text, { color: colors.accent, fontWeight: '600' }]}>
+              {showAllDays ? t("Weniger anzeigen") : t("Alle {0} Tage anzeigen", recent.length)}
+            </Text>
+          </Pressable>
+        )}
+        {recent.length > 0 && goal > 0 && <Text style={[styles.muted, { marginTop: 8 }]}>{t("Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.", goal)}</Text>}
       </Card>
       </>)}
       <Text style={[styles.muted, { textAlign: 'center' }]}>
