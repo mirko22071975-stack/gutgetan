@@ -1041,5 +1041,6 @@ const d: Record<string, string> = {
   "{0} l pro Tag": "{0} л в день",
   "Standardwert": "стандартное значение",
   "{0} Jahre": "{0} лет",
+  "Zuletzt gegessen – {0}": "Недавно съедено – {0}",
 };
 export default d;

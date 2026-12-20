@@ -40,15 +40,15 @@ const grouped = (group: FoodGroup, list: Food[]): Food[] => list.map((x) => ({ .
 export const BASE_FOODS: Food[] = [
   // ── Frühstück, Brot & Aufschnitt ──
   ...grouped('brot', [
-    f('haferflocken', tk("Haferflocken"), 370, 13.5, 58.7, 7.0, [F], 10, tk("1 EL")),
-    f('muesli', tk("Früchtemüsli"), 360, 9.0, 62.0, 6.0, [F], 50, tk("1 Portion")),
-    f('cornflakes', tk("Cornflakes"), 380, 7.0, 84.0, 1.0, [F], 30, tk("1 Portion")),
     f('vollkornbrot', tk("Vollkornbrot"), 220, 7.0, 40.0, 1.5, [F, A], 50, tk("1 Scheibe")),
     f('dinkelbrot', tk("Dinkelbrot"), 235, 8.5, 42.0, 2.5, [F, A], 50, tk("1 Scheibe")),
     f('broetchen', tk("Weizenbrötchen"), 270, 9.0, 53.0, 1.5, [F], 55, tk("1 Stück")),
     f('vkbroetchen', tk("Vollkornbrötchen"), 240, 9.0, 43.0, 2.5, [F], 60, tk("1 Stück")),
     f('toast', tk("Toastbrot"), 260, 8.0, 48.0, 3.5, [F, A], 25, tk("1 Scheibe")),
     f('croissant', tk("Croissant"), 406, 8.0, 45.0, 21.0, [F, N], 60, tk("1 Stück")),
+    f('haferflocken', tk("Haferflocken"), 370, 13.5, 58.7, 7.0, [F], 10, tk("1 EL")),
+    f('muesli', tk("Früchtemüsli"), 360, 9.0, 62.0, 6.0, [F], 50, tk("1 Portion")),
+    f('cornflakes', tk("Cornflakes"), 380, 7.0, 84.0, 1.0, [F], 30, tk("1 Portion")),
     f('butter', tk("Butter"), 741, 0.7, 0.6, 83.0, [F, A], 10, tk("1 TL")),
     f('marmelade', tk("Konfitüre / Marmelade"), 250, 0.4, 60.0, 0.1, [F], 20, tk("1 EL")),
     f('honig', tk("Honig"), 304, 0.3, 82.0, 0, [F], 20, tk("1 EL")),

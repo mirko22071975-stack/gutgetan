@@ -94,7 +94,8 @@ export function TodayScreen({
   const total = sum(entries);
   const remaining = goal - total.kcal;
 
-  const recent = recentItems(diary);
+  // „Zuletzt gegessen“ passend zur Mahlzeit: beim Frühstück, was du sonst zum Frühstück einträgst
+  const recent = recentItems(diary, 8, modalMeal ?? 'fruehstueck');
   const favKeys = new Set(favorites.map(quickKey));
   const toggleFavorite = (q: QuickItem) =>
     setFavorites((list) =>
