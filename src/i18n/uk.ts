@@ -1056,5 +1056,12 @@ const d: Record<string, string> = {
   "Weniger anzeigen": "Показати менше",
   "Alle {0} Tage anzeigen": "Показати всі {0} днів",
   "Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.": "Смужка показує частку твоєї денної цілі {0} ккал.",
+  "Was kommt heute in meine Schatzkiste? Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.": "Що сьогодні потрапить до моєї скриньки скарбів? Дрібниці важать – перерва, розмова, їжа.",
+  "Schatzkiste öffnen, {0} Schätze": "Відкрити скриньку скарбів, скарбів: {0}",
+  "Heute in deiner Schatzkiste": "Сьогодні у твоїй скриньці скарбів",
+  "Noch etwas dazulegen …": "Додати ще щось …",
+  "Speichern": "Зберегти",
+  "In die Schatzkiste legen": "Покласти до скриньки скарбів",
+  "Meine Schatzkiste ansehen": "Переглянути мою скриньку скарбів",
 };
 export default d;

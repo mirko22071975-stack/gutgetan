@@ -1056,5 +1056,12 @@ const d: Record<string, string> = {
   "Weniger anzeigen": "Показать меньше",
   "Alle {0} Tage anzeigen": "Показать все {0} дней",
   "Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.": "Полоска показывает долю твоей дневной цели {0} ккал.",
+  "Was kommt heute in meine Schatzkiste? Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.": "Что сегодня попадёт в мою шкатулку сокровищ? Мелочи важны – перерыв, разговор, еда.",
+  "Schatzkiste öffnen, {0} Schätze": "Открыть шкатулку сокровищ, сокровищ: {0}",
+  "Heute in deiner Schatzkiste": "Сегодня в твоей шкатулке сокровищ",
+  "Noch etwas dazulegen …": "Добавить что-то ещё …",
+  "Speichern": "Сохранить",
+  "In die Schatzkiste legen": "Положить в шкатулку сокровищ",
+  "Meine Schatzkiste ansehen": "Посмотреть мою шкатулку сокровищ",
 };
 export default d;

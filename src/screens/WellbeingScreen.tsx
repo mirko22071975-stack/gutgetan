@@ -7,11 +7,12 @@ import { HealthCard } from '../components/HealthCard';
 import { Card, Section } from '../components/ui';
 import { DayGuide, SpecialDayCard } from '../components/SpecialDay';
 import { EnergyMeter, IconScale, LevelRow, YesNo, useScale } from '../components/Scales';
-import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
+import { LEVEL_LABEL, MOOD_LABEL, dateKey } from '../calc';
 import { DayLog, Entry, Level, Logs, ObsModule, Plan } from '../types';
 import { Observations } from '../components/Observations';
 import { SymptomsCard } from '../components/SymptomsCard';
 import { PlansCard } from '../components/PlansCard';
+import { GoodCard } from '../components/GoodCard';
 import { TreasureHint } from '../components/TreasureHint';
 import { treasures } from '../insights';
 import { TreasureScreen } from './TreasureScreen';
@@ -168,31 +169,7 @@ export function WellbeingScreen({
 
       <Section title={t("Für mich")} />
       <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
-      <Card title={t("Was hat mir heute gutgetan?")} icon="leaf" accent="gold">
-        <Text style={[styles.muted, { marginBottom: 8 }]}>{t("Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.")}</Text>
-        <TextInput
-          value={log.good ?? ''}
-          onChangeText={(good) => updateLog({ good })}
-          multiline
-          placeholder={t("z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester")}
-          placeholderTextColor={colors.muted}
-          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
-        />
-        <Pressable
-          onPress={() => setShowTreasure(true)}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.row,
-            { gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Ionicons name="leaf" size={18} color={colors.gold} />
-          <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
-            {t("Meine Schatzkiste{0}", treasureCount ? ` (${treasureCount})` : '')}
-          </Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-      </Card>
+      <GoodCard key={dateKey(day)} log={log} updateLog={updateLog} treasureCount={treasureCount} onOpenTreasure={() => setShowTreasure(true)} />
       <Text style={[styles.muted, { textAlign: 'center' }]}>
         {t("Die Einträge dienen der Selbstbeobachtung. Im Verlauf kannst du sie als Wochenbericht teilen oder ein Arztgespräch vorbereiten.")}
       </Text>
@@ -260,31 +237,7 @@ export function WellbeingScreen({
 
       <Section title={t("Für mich")} />
       <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
-      <Card title={t("Was hat mir heute gutgetan?")} icon="leaf" accent="gold">
-        <Text style={[styles.muted, { marginBottom: 8 }]}>{t("Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.")}</Text>
-        <TextInput
-          value={log.good ?? ''}
-          onChangeText={(good) => updateLog({ good })}
-          multiline
-          placeholder={t("z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester")}
-          placeholderTextColor={colors.muted}
-          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
-        />
-        <Pressable
-          onPress={() => setShowTreasure(true)}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.row,
-            { gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Ionicons name="leaf" size={18} color={colors.gold} />
-          <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
-            {t("Meine Schatzkiste{0}", treasureCount ? ` (${treasureCount})` : '')}
-          </Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-      </Card>
+      <GoodCard key={dateKey(day)} log={log} updateLog={updateLog} treasureCount={treasureCount} onOpenTreasure={() => setShowTreasure(true)} />
       <Text style={[styles.muted, { textAlign: 'center' }]}>
         {t("Die Einträge dienen der Selbstbeobachtung. Im Verlauf kannst du sie als Wochenbericht teilen oder ein Arztgespräch vorbereiten.")}
       </Text>

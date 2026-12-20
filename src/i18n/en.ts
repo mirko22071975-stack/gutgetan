@@ -1044,5 +1044,12 @@ const d: Record<string, string> = {
   "Weniger anzeigen": "Show less",
   "Alle {0} Tage anzeigen": "Show all {0} days",
   "Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.": "The bar shows the share of your daily goal of {0} kcal.",
+  "Was kommt heute in meine Schatzkiste? Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.": "What goes into my treasure chest today? Small things count – a break, a conversation, a meal.",
+  "Schatzkiste öffnen, {0} Schätze": "Open treasure chest, {0} treasures",
+  "Heute in deiner Schatzkiste": "In your treasure chest today",
+  "Noch etwas dazulegen …": "Add something else …",
+  "Speichern": "Save",
+  "In die Schatzkiste legen": "Put it in the treasure chest",
+  "Meine Schatzkiste ansehen": "View my treasure chest",
 };
 export default d;
