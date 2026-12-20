@@ -1021,5 +1021,13 @@ const d: Record<string, string> = {
   "Alle Daten wurden gelöscht.": "All data has been deleted.",
   "Alles löschen": "Delete everything",
   "Die Einträge dienen der Selbstbeobachtung. Im Verlauf kannst du sie als Wochenbericht teilen oder ein Arztgespräch vorbereiten.": "The entries are for self-observation. In History you can share them as a weekly report or prepare for a doctor's visit.",
+  "Meine Angaben": "My details",
+  "Antippen zum Eintragen – für einen persönlichen Vorschlag": "Tap to enter – for a personal suggestion",
+  "Kalorienziel": "Calorie goal",
+  "{0} kcal pro Tag": "{0} kcal per day",
+  "Standardwert, bis deine Angaben eingetragen sind": "default until your details are entered",
+  "{0} l pro Tag": "{0} l per day",
+  "Standardwert": "default",
+  "{0} Jahre": "{0} years",
 };
 export default d;

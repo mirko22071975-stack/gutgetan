@@ -10,6 +10,7 @@ import { PrivacyScreen } from './PrivacyScreen';
 import { FEEDBACK_EMAIL, sendFeedback, sendJoin } from '../feedback';
 import { ANALYTICS_AVAILABLE } from '../analytics';
 import { runBackup } from '../components/BackupHint';
+import { CollapsibleCard } from '../components/Observations';
 import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareReport as shareReportText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
@@ -83,9 +84,6 @@ export function ProfileScreen({
   const [manual, setManual] = useState(profile.manualGoal?.toString() ?? '');
   const [water, setWater] = useState(profile.waterGoal?.toString() ?? '');
   const [showAbout, setShowAbout] = useState(false);
-  // Angaben einmal ausgefüllt → auf der Startseite nur noch als kurze Zusammenfassung
-  const goalsComplete = !!(profile.sex && profile.age && profile.heightCm && profile.weightKg);
-  const [editGoals, setEditGoals] = useState(!goalsComplete);
   const [showPrivacy, setShowPrivacy] = useState(false);
 
   const shareReport = async () => {
@@ -179,6 +177,17 @@ export function ProfileScreen({
             ? { label: t("25–29,9 (WHO: Übergewicht)") }
             : { label: t("ab 30 (WHO: Adipositas)") };
   const activityHint = ACTIVITY.find((a) => a.value === profile.activity)?.hint;
+  const sexLabel = profile.sex === 'w' ? t('weiblich') : profile.sex === 'm' ? t("männlich") : profile.sex === 'd' ? t("divers / k. A.") : undefined;
+  const goalModeLabel = { halten: t("Gewicht halten"), reduzieren: t("Sanft reduzieren"), aufbauen: t("Sanft aufbauen") }[profile.goalMode];
+  const angabenParts = [
+    sexLabel,
+    profile.age ? t("{0} Jahre", profile.age) : undefined,
+    profile.heightCm ? `${profile.heightCm} cm` : undefined,
+    profile.weightKg ? `${de(profile.weightKg, 1)} kg` : undefined,
+  ].filter(Boolean) as string[];
+  const angabenSummary = angabenParts.length
+    ? [...angabenParts, t(ACTIVITY.find((a) => a.value === profile.activity)?.label ?? ''), quiet ? '' : goalModeLabel].filter(Boolean).join(' · ')
+    : undefined;
 
   return (
     <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 32 + (isMenu ? 0 : tabSpace) }} keyboardShouldPersistTaps="handled">
@@ -228,38 +237,13 @@ export function ProfileScreen({
         </>
       )}
       <Section title={t("Meine Ziele")} />
-      {!editGoals ? (
-        <Pressable
-          onPress={() => setEditGoals(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t("Angaben und Ziele anpassen")}
-          style={({ pressed }) => [styles.card, { opacity: pressed ? 0.8 : 1 }]}
-        >
-          <View style={[styles.row, { gap: 12 }]}>
-            {!quiet && (
-              <View style={{ flex: 1 }}>
-                <Text style={styles.muted}>{t("Tagesziel")}</Text>
-                <Text style={[styles.h2, { marginTop: 2 }]}>{t("{0} kcal", dailyGoal(profile))}</Text>
-                <Text style={[styles.muted, { fontSize: fs(12) }]}>{profile.manualGoal ? t("eigenes Ziel") : t("Vorschlag aus deinen Angaben")}</Text>
-              </View>
-            )}
-            <View style={{ flex: 1 }}>
-              <Text style={styles.muted}>{t("Trinkziel")}</Text>
-              <Text style={[styles.h2, { marginTop: 2 }]}>
-                {t("{0} l", ((profile.waterGoal ?? DEFAULT_WATER_GOAL) / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 }))}
-              </Text>
-              <Text style={[styles.muted, { fontSize: fs(12) }]}>{t("pro Tag")}</Text>
-            </View>
-          </View>
-          <View style={[styles.row, { gap: 6, marginTop: 12 }]}>
-            <Ionicons name="create-outline" size={17} color={colors.primary} />
-            <Text style={{ color: colors.primary, fontWeight: '600', flex: 1 }}>{t("Angaben und Ziele anpassen")}</Text>
-            <Ionicons name="chevron-down" size={17} color={colors.primary} />
-          </View>
-        </Pressable>
-      ) : (
-        <>
-      <Card title={t("Angaben")} icon="person">
+      <CollapsibleCard
+        title={t("Meine Angaben")}
+        icon="person"
+        summary={angabenSummary}
+        summaryIcon="person-circle-outline"
+        emptyLabel={t("Antippen zum Eintragen – für einen persönlichen Vorschlag")}
+      >
         <Text style={styles.label}>{t("Geschlecht (für die Formel)")}</Text>
         <Chips<Sex>
           options={[
@@ -337,11 +321,17 @@ export function ProfileScreen({
         />
           </>
         )}
-      </Card>
+      </CollapsibleCard>
 
       {!quiet && (
-        <>
-      <Card title={t("Dein Tagesziel")} icon="flag" accent="gold">
+      <CollapsibleCard
+        title={t("Kalorienziel")}
+        icon="flag"
+        tint={colors.gold}
+        summaryIcon="flag-outline"
+        summary={t("{0} kcal pro Tag", dailyGoal(profile)) + ' · ' + (profile.manualGoal ? t("eigenes Ziel") : s ? t("Vorschlag aus deinen Angaben") : t("Standardwert, bis deine Angaben eingetragen sind"))}
+        emptyLabel=""
+      >
         <Text style={styles.h2}>{t("{0} kcal", dailyGoal(profile))}</Text>
         {b !== undefined && it !== undefined ? (
           <Text style={[styles.muted, { marginTop: 6 }]}>
@@ -355,9 +345,7 @@ export function ProfileScreen({
         <Text style={[styles.muted, { marginTop: 8 }]}>
           {t("Berechnung nach Mifflin-St Jeor – eine Schätzung, kein Messwert. Der Vorschlag liegt nie unter dem Grundumsatz.")}
         </Text>
-      </Card>
-
-      <Card title={t("Eigenes Ziel (optional)")} icon="create">
+        <Text style={[styles.label, { marginTop: 14 }]}>{t("Eigenes Ziel (optional)")}</Text>
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           {t("Z. B. wenn du mit Ärztin, Arzt oder Ernährungsberatung einen Wert vereinbart hast.")}
         </Text>
@@ -372,11 +360,16 @@ export function ProfileScreen({
             update({ manualGoal: n && n > 0 ? Math.round(n) : undefined });
           }}
         />
-      </Card>
-        </>
+      </CollapsibleCard>
       )}
 
-      <Card title={t("Trinkziel")} icon="water">
+      <CollapsibleCard
+        title={t("Trinkziel")}
+        icon="water"
+        summaryIcon="water-outline"
+        summary={t("{0} l pro Tag", ((profile.waterGoal ?? DEFAULT_WATER_GOAL) / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 })) + (profile.waterGoal ? '' : ' · ' + t("Standardwert"))}
+        emptyLabel=""
+      >
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           {t("Als Orientierung gelten für Erwachsene etwa 1,5 Liter Getränke pro Tag; bei Hitze, Fieber oder Bewegung mehr. Bei Herz- oder Nierenerkrankungen – oder wenn ärztlich mehr Flüssigkeit empfohlen wurde (z. B. bei Kreislaufproblemen) – den Wert bitte ärztlich abstimmen.")}
         </Text>
@@ -391,19 +384,7 @@ export function ProfileScreen({
             update({ waterGoal: n && n > 0 ? Math.round(n) : undefined });
           }}
         />
-      </Card>
-      {goalsComplete && (
-        <Pressable
-          onPress={() => setEditGoals(false)}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.row, { gap: 6, justifyContent: 'center', paddingVertical: 10, marginBottom: 8, opacity: pressed ? 0.6 : 1 }]}
-        >
-          <Ionicons name="checkmark" size={18} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: fs(15) }}>{t("Fertig")}</Text>
-        </Pressable>
-      )}
-        </>
-      )}
+      </CollapsibleCard>
           {footer}
         </>
       )}

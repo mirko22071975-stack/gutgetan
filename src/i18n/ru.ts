@@ -1033,5 +1033,13 @@ const d: Record<string, string> = {
   "Alle Daten wurden gelöscht.": "Все данные удалены.",
   "Alles löschen": "Удалить всё",
   "Die Einträge dienen der Selbstbeobachtung. Im Verlauf kannst du sie als Wochenbericht teilen oder ein Arztgespräch vorbereiten.": "Записи предназначены для самонаблюдения. В истории можно поделиться ими как недельным отчётом или подготовиться к разговору с врачом.",
+  "Meine Angaben": "Мои данные",
+  "Antippen zum Eintragen – für einen persönlichen Vorschlag": "Нажми, чтобы внести – для личного предложения",
+  "Kalorienziel": "Цель калорий",
+  "{0} kcal pro Tag": "{0} ккал в день",
+  "Standardwert, bis deine Angaben eingetragen sind": "стандартное значение, пока не внесены твои данные",
+  "{0} l pro Tag": "{0} л в день",
+  "Standardwert": "стандартное значение",
+  "{0} Jahre": "{0} лет",
 };
 export default d;
