@@ -1051,5 +1051,6 @@ const d: Record<string, string> = {
   "Speichern": "Save",
   "In die Schatzkiste legen": "Put it in the treasure chest",
   "Meine Schatzkiste ansehen": "View my treasure chest",
+  "Antippen zum Öffnen": "Tap to open",
 };
 export default d;

@@ -124,10 +124,10 @@ export function GoodCard({
           </Animated.View>
         ) : null}
         {[
-          [-56, -26, 'sparkles'],
-          [56, -30, 'sparkles'],
-          [-62, 14, 'star'],
-          [62, 14, 'star'],
+          [-62, -8, 'sparkles'],
+          [64, -4, 'sparkles'],
+          [-58, 26, 'star'],
+          [60, 28, 'star'],
         ].map(([dx, dy, n], i) => (
           <Animated.View key={i} style={[{ position: 'absolute', top: 58, zIndex: 4 }, burst(dx as number, dy as number)]}>
             <Ionicons name={n as 'star'} size={i < 2 ? 20 : 14} color={colors.gold} />
@@ -199,6 +199,7 @@ export function GoodCard({
             <Text style={{ color: colors.text, fontWeight: '800', fontSize: fs(13) }}>{treasureCount}</Text>
           </View>
         </Animated.View>
+        <Text style={[styles.muted, { fontSize: fs(12), marginTop: 6 }]}>{t("Antippen zum Öffnen")}</Text>
       </Pressable>
 
       {/* Was heute schon drin ist */}
@@ -256,15 +257,6 @@ export function GoodCard({
         </Pressable>
       )}
 
-      <Pressable
-        onPress={onOpenTreasure}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.row, { gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft, opacity: pressed ? 0.7 : 1 }]}
-      >
-        <Ionicons name="leaf" size={18} color={colors.gold} />
-        <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>{t("Meine Schatzkiste ansehen")}</Text>
-        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-      </Pressable>
     </Card>
   );
 }

@@ -1063,5 +1063,6 @@ const d: Record<string, string> = {
   "Speichern": "Сохранить",
   "In die Schatzkiste legen": "Положить в шкатулку сокровищ",
   "Meine Schatzkiste ansehen": "Посмотреть мою шкатулку сокровищ",
+  "Antippen zum Öffnen": "Нажми, чтобы открыть",
 };
 export default d;
