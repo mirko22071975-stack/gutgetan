@@ -1,5 +1,5 @@
 import { addDays, dateKey, parseKey } from './calc';
-import type { DayLog, Logs, Plan } from './types';
+import type { DayLog, Logs, Plan, SpecialDay } from './types';
 
 /** Montag der Woche, in der d liegt. */
 export function weekStart(d: Date): Date {
@@ -45,6 +45,8 @@ export interface WeekSummary {
   pemDays: number;
   /** markierte besondere Tage (akut krank, Krankenhaus …) */
   specialDays: number;
+  /** die besonderen Tage mit ihrer Art */
+  specials: { date: Date; kinds: SpecialDay[] }[];
   avgEnergy?: number;
   goods: string[];
   plans: { plan: Plan; done: number }[];
@@ -57,6 +59,7 @@ export function weekSummary(logs: Logs, start: Date, plans: Plan[] = []): WeekSu
   let goodDays = 0;
   let pemDays = 0;
   let specialDays = 0;
+  const specials: { date: Date; kinds: SpecialDay[] }[] = [];
   const goods: string[] = [];
   const done: Record<string, number> = {};
   for (let i = 0; i < 7; i++) {
@@ -68,8 +71,16 @@ export function weekSummary(logs: Logs, start: Date, plans: Plan[] = []): WeekSu
     if (l.energy !== undefined) energies.push(l.energy);
     if ((l.energy !== undefined && l.energy >= 6) || (l.mood !== undefined && l.mood >= 4)) goodDays++;
     if (l.pem) pemDays++;
-    if (l.special?.length) specialDays++;
-    if (l.good?.trim() && !goods.includes(l.good.trim())) goods.push(l.good.trim());
+    if (l.special?.length) {
+      specialDays++;
+      specials.push({ date: addDays(start, i), kinds: l.special });
+    }
+    // mehrere Schätze eines Tages sind mit „ · “ verbunden
+    l.good
+      ?.split(' · ')
+      .map((g) => g.trim())
+      .filter((g) => g && !goods.includes(g))
+      .forEach((g) => goods.push(g));
     l.plansDone?.forEach((id) => (done[id] = (done[id] ?? 0) + 1));
   }
   return {
@@ -79,6 +90,7 @@ export function weekSummary(logs: Logs, start: Date, plans: Plan[] = []): WeekSu
     goodDays,
     pemDays,
     specialDays,
+    specials,
     avgEnergy: energies.length ? energies.reduce((a, b) => a + b, 0) / energies.length : undefined,
     goods,
     plans: plans.map((plan) => ({ plan, done: done[plan.id] ?? 0 })),

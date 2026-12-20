@@ -1064,5 +1064,9 @@ const d: Record<string, string> = {
   "In die Schatzkiste legen": "Покласти до скриньки скарбів",
   "Meine Schatzkiste ansehen": "Переглянути мою скриньку скарбів",
   "Antippen zum Öffnen": "Торкнися, щоб відкрити",
+  "Ein besonderer Tag": "Один особливий день",
+  "{0} besondere Tage": "Особливих днів: {0}",
+  "Niedrigere Werte an solchen Tagen sind gut erklärbar – sei nachsichtig mit dir.": "Нижчі показники в такі дні легко пояснити – будь до себе поблажливим.",
+  "und {0} weitere": "і ще {0}",
 };
 export default d;

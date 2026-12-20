@@ -1052,5 +1052,9 @@ const d: Record<string, string> = {
   "In die Schatzkiste legen": "Put it in the treasure chest",
   "Meine Schatzkiste ansehen": "View my treasure chest",
   "Antippen zum Öffnen": "Tap to open",
+  "Ein besonderer Tag": "One special day",
+  "{0} besondere Tage": "{0} special days",
+  "Niedrigere Werte an solchen Tagen sind gut erklärbar – sei nachsichtig mit dir.": "Lower values on days like these are easy to explain – be gentle with yourself.",
+  "und {0} weitere": "and {0} more",
 };
 export default d;
