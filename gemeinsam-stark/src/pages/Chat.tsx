@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { rpc, supabase } from '../lib/supabase';
 import { useAuth, useCan } from '../lib/auth';
 import { useGroups } from '../lib/groups';
@@ -20,6 +20,7 @@ interface Reaktion { message_id: string; user_id: string; emoji: string }
 
 export default function Chat() {
   const { id = '' } = useParams();
+  const ort = useLocation();
   const nav = useNavigate();
   const { session, profile } = useAuth();
   const can = useCan();
@@ -138,7 +139,7 @@ export default function Chat() {
   }, [id]);
 
   useEffect(() => {
-    const anker = window.location.hash.slice(1);
+    const anker = ort.hash.slice(1);
     if (anker && nachrichten) document.getElementById(anker)?.scrollIntoView({ block: 'center' });
     else ende.current?.scrollIntoView({ block: 'end' });
   }, [nachrichten?.length]);

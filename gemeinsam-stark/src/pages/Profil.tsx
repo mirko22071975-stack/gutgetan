@@ -1,3 +1,4 @@
+import { lokal } from '../lib/speicher';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { rpc, supabase } from '../lib/supabase';
@@ -11,7 +12,7 @@ export default function Profil() {
   const { profile, settings, updateSettings, signOut, reload, session, aal, hasMfaFactor } = useAuth();
   const [p, setP] = useState(profile);
   const [meldung, setMeldung] = useState<{ art: 'erfolg' | 'fehler'; text: string } | null>(null);
-  const [sprache, setSprache] = useState(localStorage.getItem(SPRACHE_KEY) === 'ja');
+  const [sprache, setSprache] = useState(lokal.lesen(SPRACHE_KEY) === 'ja');
   useEffect(() => setP(profile), [profile]);
   if (!p || !settings) return <Laden />;
 
@@ -108,7 +109,7 @@ export default function Profil() {
           <span><strong>Energiesparmodus</strong><br /><span className="klein leise">Weniger auf einmal, größere Schrift und Schaltflächen, keine Bewegung. Wird nicht ausgewertet.</span></span></label>
         <label className="auswahl"><input type="checkbox" checked={s.reduced_stimuli} onChange={(e) => updateSettings({ reduced_stimuli: e.target.checked })} /> Reizarmer Modus (gedämpfte Farben, keine Schatten)</label>
         <label className="auswahl"><input type="checkbox" checked={s.high_contrast} onChange={(e) => updateSettings({ high_contrast: e.target.checked })} /> Hoher Kontrast</label>
-        <label className="auswahl"><input type="checkbox" checked={sprache} onChange={(e) => { localStorage.setItem(SPRACHE_KEY, e.target.checked ? 'ja' : 'nein'); setSprache(e.target.checked); }} />
+        <label className="auswahl"><input type="checkbox" checked={sprache} onChange={(e) => { lokal.schreiben(SPRACHE_KEY, e.target.checked ? 'ja' : 'nein'); setSprache(e.target.checked); }} />
           <span><strong>Spracheingabe in der Suche</strong><br />
             <span className="klein leise">Freiwillig. Die Spracherkennung übernimmt dein Browser. Je nach Browser wird die Aufnahme dafür an den Hersteller übertragen (z. B. Google bei Chrome, Apple bei Safari). Datenschutzfreundlicher ist die Diktierfunktion deiner Handy-Tastatur.</span></span></label>
       </section>

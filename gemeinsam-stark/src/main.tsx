@@ -6,7 +6,8 @@ import './styles.css';
 
 // Service Worker: speichert nur die App-Hülle, keine Inhalte.
 // Bei einer neuen Version wird beim nächsten Öffnen aktualisiert.
-registerSW({ immediate: true });
+// In der Demo gibt es keinen Service Worker (immer frisch, nichts auf dem Gerät).
+if (import.meta.env.VITE_DEMO !== '1') registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

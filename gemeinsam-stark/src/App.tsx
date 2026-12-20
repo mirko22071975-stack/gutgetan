@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth, isAdministrative } from './lib/auth';
 import { GroupsProvider, useGroups } from './lib/groups';
-import { backendConfigured, rpc } from './lib/supabase';
+import { backendConfigured, istDemo, rpc } from './lib/supabase';
+import DemoLeiste from '@demo/DemoLeiste';
 import { Layout } from './components/Layout';
 import { Laden } from './components/ui';
 import Anmelden from './pages/Anmelden';
@@ -109,13 +110,16 @@ function Geschuetzt() {
 
 export default function App() {
   if (!backendConfigured) return <Einrichtung />;
+  // Demo: Hash-Adressen, damit sie auf jedem einfachen Webspeicher funktioniert
+  const Router = istDemo ? HashRouter : BrowserRouter;
   return (
-    <BrowserRouter>
+    <Router>
+      {istDemo && <DemoLeiste />}
       <AuthProvider>
         <GroupsProvider>
           <Geschuetzt />
         </GroupsProvider>
       </AuthProvider>
-    </BrowserRouter>
+    </Router>
   );
 }

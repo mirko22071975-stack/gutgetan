@@ -1,3 +1,4 @@
+import { lokal } from '../lib/speicher';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { rpc } from '../lib/supabase';
@@ -23,7 +24,7 @@ export default function Suche() {
   const [fehler, setFehler] = useState('');
   const [hoert, setHoert] = useState(false);
   const rec = useRef<Erkennung | null>(null);
-  const spracheErlaubt = localStorage.getItem(SPRACHE_KEY) === 'ja';
+  const spracheErlaubt = lokal.lesen(SPRACHE_KEY) === 'ja';
 
   async function suchen(e?: FormEvent) {
     e?.preventDefault();

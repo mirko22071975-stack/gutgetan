@@ -15,7 +15,7 @@ export function Layout({ unread = 0 }: { unread?: number }) {
     <div className="app">
       <a className="skip-link" href="#hauptinhalt">Zum Inhalt springen</a>
       <header className="kopf">
-        <img src="/icon.svg" alt="" width={32} height={32} />
+        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={32} height={32} />
         <p className="titel">Gemeinsam Stark</p>
         <button
           className="knopf leise-knopf"

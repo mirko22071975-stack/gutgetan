@@ -40,7 +40,22 @@ cp .env.example .env      # Supabase-URL und öffentlichen anon-Schlüssel eintr
 npm run dev               # http://localhost:5173
 npm run test:db           # 50 Datenbank- und Sicherheitstests (lokales PostgreSQL nötig)
 npm run test:ui           # Oberflächentests im Browser (simuliertes Backend)
+npm run build:demo        # Demo-Version nach dist-demo/ (ohne Server, erfundene Daten)
+npm run test:demo         # Rundgang durch die Demo: alle Seiten, alle Rollen
 ```
+
+### Demo-Version
+
+`npm run build:demo` baut eine klickbare Demo, die **ohne Server** läuft: Ein nachgebildeter Server
+(`src/demo/`) beantwortet alle Anfragen im Browser. Alle Personen und Inhalte sind erfunden, nichts
+wird gespeichert oder verschickt; Neuladen setzt alles zurück. Über die gelbe Leiste lässt sich die
+Sicht wechseln (Mitglied, Gründer/Verwaltung, neu registriert, abgemeldet).
+
+Wichtig: Die Sicherheitsregeln (Row-Level Security, Rechteprüfung, Zwei-Faktor-Pflicht) gelten
+verbindlich **nur auf dem echten Server**. In der Demo sind sie vereinfacht nachgebildet – die Demo
+ist zum Anschauen gedacht, nicht als Nachweis der Sicherheit. Die normale App enthält keinen
+Demo-Code (die Demo-Bausteine werden über den Platzhalter `src/demo-aus/` ersetzt; geprüft per
+Suche im fertigen Paket).
 
 ## Dokumentation
 
@@ -65,11 +80,14 @@ gemeinsam-stark/
 │   └── seed.sql         46 Gruppen, Kategorien, Prüfregeln, Entwürfe der Rechtstexte
 ├── src/
 │   ├── lib/             Supabase-Anbindung, Anmeldung, Fehlertexte, Typen
+│   ├── demo/            Nachgebildeter Server + erfundene Daten (nur Demo-Version)
+│   ├── demo-aus/        Leere Platzhalter, damit die echte App keinen Demo-Code enthält
 │   ├── components/      Layout, Bausteine
 │   └── pages/           Bildschirme (Start, Chats, Suche, Wissen, Profil, Verwaltung …)
 ├── tests/
 │   ├── db/              Sicherheits- und Berechtigungstests gegen echtes PostgreSQL
 │   ├── ui/              Oberflächentests (Playwright)
+│   ├── demo/            Rundgang durch die Demo-Version
 │   └── server/          Ende-zu-Ende-Tests gegen einen echten, selbst betriebenen Server
 ├── betrieb/            Eigener Server: Installation, Absicherung, Sicherung, Wiederherstellung, Zustandsprüfung
 ├── public/              PWA-Symbole (vorläufig – Originallogo folgt)

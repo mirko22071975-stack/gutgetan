@@ -53,7 +53,7 @@ export default function Anmelden() {
     <div className="app">
       <main id="hauptinhalt" className="inhalt" style={{ maxWidth: 520, paddingBottom: '2rem' }}>
         <div style={{ textAlign: 'center', margin: '1.5rem 0' }}>
-          <img src="/icon.svg" alt="" width={84} height={84} />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={84} height={84} />
           <h1 style={{ marginTop: '0.5rem', marginBottom: 0 }}>Gemeinsam Stark</h1>
           <p className="leise">Dein Netzwerk. Dein Wissen. Deine Gemeinschaft.</p>
         </div>

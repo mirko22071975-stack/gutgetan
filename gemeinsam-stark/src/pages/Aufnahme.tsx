@@ -163,7 +163,7 @@ export default function Aufnahme() {
   return (
     <div className="app">
       <header className="kopf">
-        <img src="/icon.svg" alt="" width={32} height={32} />
+        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={32} height={32} />
         <p className="titel">Gemeinsam Stark – Aufnahme</p>
         <button className="knopf leise-knopf" onClick={signOut}>Abmelden</button>
       </header>

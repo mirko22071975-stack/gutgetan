@@ -1,3 +1,4 @@
+import { lokal } from './speicher';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { backendConfigured, supabase } from './supabase';
@@ -48,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      applyDisplay({ ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') });
+      applyDisplay({ ...DEFAULT_SETTINGS, ...JSON.parse(lokal.lesen(LOCAL_KEY) || '{}') });
     } catch {
       applyDisplay(DEFAULT_SETTINGS);
     }
@@ -73,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const merged = { ...DEFAULT_SETTINGS, ...((st.data as UserSettings) ?? {}) };
     setSettings(merged);
     applyDisplay(merged);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({
+    lokal.schreiben(LOCAL_KEY, JSON.stringify({
       theme: merged.theme, font_scale: merged.font_scale, energy_mode: merged.energy_mode,
       reduced_stimuli: merged.reduced_stimuli, high_contrast: merged.high_contrast,
     }));
@@ -103,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const next = { ...(settings ?? DEFAULT_SETTINGS), ...patch };
       setSettings(next);
       applyDisplay(next);
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+      lokal.schreiben(LOCAL_KEY, JSON.stringify(next));
       if (session) {
         const { error } = await supabase.from('user_settings').update(patch).eq('user_id', session.user.id);
         if (error) throw new Error(error.message);
