@@ -18,7 +18,7 @@ export function timeInBed(bed?: number, wake?: number): number | undefined {
 export const durationText = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')} h`;
 
 /** Zubettgehzeit auf eine fortlaufende Skala (Nach Mitternacht = > 24 Uhr), damit Mittelwerte stimmen. */
-const bedScale = (m: number) => (m < 12 * 60 ? m + 1440 : m);
+export const bedScale = (m: number) => (m < 12 * 60 ? m + 1440 : m);
 
 /** Übliche Zubettgehzeit aus den letzten 14 Tagen (Median), sonst 22:30. */
 export function usualBedTime(logs: Logs, day: Date): number {

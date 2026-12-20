@@ -1030,5 +1030,15 @@ const d: Record<string, string> = {
   "Standardwert": "default",
   "{0} Jahre": "{0} years",
   "Zuletzt gegessen – {0}": "Recently eaten – {0}",
+  "an {0} von 7 Tagen": "on {0} of 7 days",
+  "keine Angabe": "no entry",
+  "meist: {0}": "mostly: {0}",
+  "{0} Pausen": "{0} breaks",
+  "Ø {0} pro Tag mit Eintrag": "avg. {0} per day with entries",
+  "Ø ins Bett {0}": "avg. bedtime {0}",
+  "Ø auf {0}": "avg. up {0}",
+  "Koffein spät am Tag": "Caffeine late in the day",
+  "nichts spät am Tag": "nothing late in the day",
+  "an keinem Tag": "on no day",
 };
 export default d;

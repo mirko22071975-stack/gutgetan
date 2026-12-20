@@ -1,19 +1,28 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Animated, Text, View } from 'react-native';
 import { addDays, dateKey } from '../calc';
-import { caffeineCutoff, hhmm, lateCaffeine, sleepInsights } from '../sleep';
+import { bedScale, caffeineCutoff, hhmm, lateCaffeine, sleepInsights } from '../sleep';
 import { useTheme } from '../theme';
 import { Diary, Logs, ObsModule } from '../types';
+import { useGrow } from './PacingChart';
 import { Card } from './ui';
-import { t, tk } from '../i18n';
+import { locale, t, tk } from '../i18n';
 
 const WD = [tk("So"), tk("Mo"), tk("Di"), tk("Mi"), tk("Do"), tk("Fr"), tk("Sa")];
 
+type Cell = { on: boolean; text?: string; a11y: string };
+type Strip = { key: string; label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; tint: string; cells: Cell[]; summary: string };
+
+const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const dec = (n: number) => n.toLocaleString(locale(), { maximumFractionDigits: 1 });
+const days = (n: number) => t("an {0} von 7 Tagen", n);
+
 /**
- * Verlauf: Schlafzeiten, Pausen, Abendroutine und spätes Koffein der letzten 7 Tage.
- * Eine Spalte erscheint nur, wenn der Baustein gewählt ist oder es in den 7 Tagen Einträge dazu gibt.
- * Spätes Koffein wird aus dem Tagebuch abgeleitet – deshalb nur bei gewähltem Koffein-Hinweis.
+ * Verlauf: Abendroutine, Pausen, Schlafzeiten und spätes Koffein der letzten 7 Tage –
+ * je Beobachtung eine Wochenleiste (7 Kästchen) mit einem kurzen Satz darunter.
+ * Eine Leiste erscheint nur, wenn es in den 7 Tagen Einträge dazu gibt
+ * (spätes Koffein: wenn der Koffein-Hinweis gewählt ist).
  */
 export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diary; modules: ObsModule[] }) {
   const { colors, styles, fs } = useTheme();
@@ -23,72 +32,141 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
     const d = addDays(today, i - 6);
     const k = dateKey(d);
     const l = logs[k] ?? {};
-    const late = caffeine && lateCaffeine(diary[k] ?? [], caffeineCutoff(logs, d), d).length > 0;
+    const late = caffeine ? lateCaffeine(diary[k] ?? [], caffeineCutoff(logs, d), d) : [];
     return { d, l, late };
   });
-  // Spalten nur mit Einträgen – sonst stünden dort nur Striche
-  const showBed = rows.some(({ l }) => l.bedTime !== undefined || l.wakeTime !== undefined);
-  const showPauses = rows.some(({ l }) => !!l.pauses);
-  const showRoutine = rows.some(({ l }) => !!l.routine?.length);
-  const showEvening = showRoutine || caffeine;
-  if (!showBed && !showPauses && !showEvening) return null;
+  const dayName = (d: Date) => `${t(WD[d.getDay()])} ${d.getDate()}.`;
+
+  const strips: Strip[] = [];
+
+  // Abendroutine – was am häufigsten gemacht wurde
+  const routineDays = rows.filter(({ l }) => !!l.routine?.length);
+  if (routineDays.length) {
+    const count = new Map<string, number>();
+    routineDays.forEach(({ l }) => l.routine!.forEach((x) => count.set(x, (count.get(x) ?? 0) + 1)));
+    const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    strips.push({
+      key: 'routine',
+      label: t("Abendroutine"),
+      icon: 'spa-outline',
+      tint: colors.protein,
+      cells: rows.map(({ d, l }) => ({
+        on: !!l.routine?.length,
+        a11y: l.routine?.length ? `${dayName(d)}: ${l.routine.map((x) => t(x)).join(', ')}` : `${dayName(d)}: ${t("keine Angabe")}`,
+      })),
+      summary: `${days(routineDays.length)} · ${t("meist: {0}", t(top))}`,
+    });
+  }
+
+  // Pausen – Anzahl je Tag
+  const pauseDays = rows.filter(({ l }) => !!l.pauses);
+  if (pauseDays.length) {
+    strips.push({
+      key: 'pauses',
+      label: t("Pausen"),
+      icon: 'timer-sand',
+      tint: colors.water,
+      cells: rows.map(({ d, l }) => ({
+        on: !!l.pauses,
+        text: l.pauses ? String(l.pauses) : undefined,
+        a11y: `${dayName(d)}: ${l.pauses ? t("{0} Pausen", l.pauses) : t("keine Angabe")}`,
+      })),
+      summary: `${days(pauseDays.length)} · ${t("Ø {0} pro Tag mit Eintrag", dec(avg(pauseDays.map(({ l }) => l.pauses!))))}`,
+    });
+  }
+
+  // Schlafzeiten – Ø Zubettgehen und Aufstehen
+  const beds = rows.map(({ l }) => l.bedTime).filter((x): x is number => x !== undefined);
+  const wakes = rows.map(({ l }) => l.wakeTime).filter((x): x is number => x !== undefined);
+  if (beds.length || wakes.length) {
+    const parts: string[] = [];
+    if (beds.length) parts.push(t("Ø ins Bett {0}", hhmm(avg(beds.map(bedScale)))));
+    if (wakes.length) parts.push(t("Ø auf {0}", hhmm(avg(wakes))));
+    strips.push({
+      key: 'sleep',
+      label: t("Schlafzeiten"),
+      icon: 'bed-outline',
+      tint: colors.fat,
+      cells: rows.map(({ d, l }) => {
+        const has = l.bedTime !== undefined || l.wakeTime !== undefined;
+        return {
+          on: has,
+          a11y: has
+            ? `${dayName(d)}: ${l.bedTime !== undefined ? hhmm(l.bedTime) : '?'} – ${l.wakeTime !== undefined ? hhmm(l.wakeTime) : '?'}`
+            : `${dayName(d)}: ${t("keine Angabe")}`,
+        };
+      }),
+      summary: parts.join(' · '),
+    });
+  }
+
+  // Spätes Koffein – aus dem Tagebuch abgeleitet
+  if (caffeine) {
+    const n = rows.filter(({ late }) => late.length > 0).length;
+    strips.push({
+      key: 'caffeine',
+      label: t("Koffein spät am Tag"),
+      icon: 'coffee-outline',
+      tint: colors.gold,
+      cells: rows.map(({ d, late }) => ({
+        on: late.length > 0,
+        a11y: `${dayName(d)}: ${late.length ? late.map((x) => `${x.name} ${hhmm(x.time)}`).join(', ') : t("nichts spät am Tag")}`,
+      })),
+      summary: n ? days(n) : t("an keinem Tag"),
+    });
+  }
+
+  const grow = useGrow(strips.map((s) => s.key).join());
+  if (!strips.length) return null;
   const insights = sleepInsights(logs, diary, today, caffeine);
-  const title = showBed && showPauses ? t("Schlaf & Pausen – 7 Tage") : showBed ? t("Schlafzeiten – 7 Tage") : showPauses ? t("Pausen – 7 Tage") : t("Meine Beobachtungen – 7 Tage");
 
   return (
-    <Card title={title} icon="moon">
-      <View style={[styles.row, { paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: colors.border }]}>
-        <Text style={[styles.muted, { width: 52 }]}>{t("Tag")}</Text>
-        {showBed ? <Text style={[styles.muted, { flex: 1 }]}>{t("Bett (Nacht davor)")}</Text> : <View style={{ flex: 1 }} />}
-        {showPauses && <Text style={[styles.muted, { width: 64, textAlign: 'center' }]}>{t("Pausen")}</Text>}
-        {showEvening && <Text style={[styles.muted, { width: 56, textAlign: 'right' }]}>{t("Abend")}</Text>}
-      </View>
-      {rows.map(({ d, l, late }) => (
-        <View key={d.toISOString()} style={[styles.row, { paddingVertical: 7 }]}>
-          <Text style={[styles.text, { width: 52, fontWeight: '600' }]}>
-            {t(WD[d.getDay()])} {d.getDate()}.
+    <Card title={t("Meine Beobachtungen – 7 Tage")} icon="moon">
+      {/* Wochentage einmal oben, passend zu den Kästchen darunter */}
+      <View style={{ flexDirection: 'row', gap: 4, marginBottom: 2 }}>
+        {rows.map(({ d }, i) => (
+          <Text key={i} style={[styles.muted, { flex: 1, textAlign: 'center', fontWeight: i === 6 ? '700' : '400' }]}>
+            {i === 6 ? t("Heute") : t(WD[d.getDay()])}
           </Text>
-          {showBed ? (
-            <Text style={[styles.text, { flex: 1 }]}>
-              {l.bedTime !== undefined || l.wakeTime !== undefined
-                ? `${l.bedTime !== undefined ? hhmm(l.bedTime) : '?'} – ${l.wakeTime !== undefined ? hhmm(l.wakeTime) : '?'}`
-                : '–'}
-            </Text>
-          ) : (
-            <View style={{ flex: 1 }} />
-          )}
-          {showPauses && <Text style={[styles.text, { width: 64, textAlign: 'center' }]}>{l.pauses ? l.pauses : '–'}</Text>}
-          {showEvening && (
-            <View style={[styles.row, { width: 56, justifyContent: 'flex-end', gap: 4 }]}>
-              {showRoutine && !!l.routine?.length && (
-                <MaterialCommunityIcons name="spa-outline" size={18} color={colors.accent} accessibilityLabel={t("Abendroutine: {0}", l.routine.map((x) => t(x)).join(', '))} />
-              )}
-              {late && <MaterialCommunityIcons name="coffee-outline" size={18} color={colors.gold} accessibilityLabel={t("spätes Koffein")} />}
-            </View>
-          )}
+        ))}
+      </View>
+      {strips.map((s, si) => (
+        <View key={s.key} style={{ marginTop: si ? 14 : 6 }}>
+          <View style={[styles.row, { gap: 6, marginBottom: 6 }]}>
+            <MaterialCommunityIcons name={s.icon} size={18} color={s.tint} />
+            <Text style={[styles.text, { fontWeight: '600' }]}>{s.label}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 4 }}>
+            {s.cells.map((c, i) => {
+              const start = Math.min(0.6, (si * 7 + i) * 0.025);
+              return (
+                <Animated.View
+                  key={i}
+                  accessible
+                  accessibilityLabel={`${s.label}, ${c.a11y}`}
+                  style={{
+                    flex: 1,
+                    height: fs(26),
+                    borderRadius: 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: c.on ? s.tint : colors.border,
+                    opacity: grow.interpolate({ inputRange: [start, start + 0.4], outputRange: [0, c.on ? 1 : 0.5], extrapolate: 'clamp' }),
+                  }}
+                >
+                  {c.text ? <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: fs(13) }}>{c.text}</Text> : null}
+                </Animated.View>
+              );
+            })}
+          </View>
+          <Text style={[styles.muted, { marginTop: 5, lineHeight: fs(18) }]}>{s.summary}</Text>
         </View>
       ))}
-      {showEvening && (
-        <View style={[styles.row, { gap: 14, marginTop: 6, flexWrap: 'wrap' }]}>
-          {showRoutine && (
-            <View style={[styles.row, { gap: 4 }]}>
-              <MaterialCommunityIcons name="spa-outline" size={14} color={colors.accent} />
-              <Text style={styles.muted}>{t("Abendroutine")}</Text>
-            </View>
-          )}
-          {caffeine && (
-            <View style={[styles.row, { gap: 4 }]}>
-              <MaterialCommunityIcons name="coffee-outline" size={14} color={colors.gold} />
-              <Text style={styles.muted}>{t("spätes Koffein")}</Text>
-            </View>
-          )}
-        </View>
-      )}
       {insights.length > 0 && (
-        <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: colors.primarySoft, gap: 6 }}>
-          {insights.map((t) => (
-            <Text key={t} style={[styles.text, { lineHeight: fs(20) }]}>
-              {t}
+        <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: colors.primarySoft, gap: 6 }}>
+          {insights.map((x) => (
+            <Text key={x} style={[styles.text, { lineHeight: fs(20) }]}>
+              {x}
             </Text>
           ))}
           <Text style={[styles.muted, { lineHeight: fs(18) }]}>

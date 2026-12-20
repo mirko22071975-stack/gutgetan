@@ -1042,5 +1042,15 @@ const d: Record<string, string> = {
   "Standardwert": "стандартне значення",
   "{0} Jahre": "{0} р.",
   "Zuletzt gegessen – {0}": "Нещодавно з'їдено – {0}",
+  "an {0} von 7 Tagen": "у {0} з 7 днів",
+  "keine Angabe": "немає запису",
+  "meist: {0}": "найчастіше: {0}",
+  "{0} Pausen": "{0} пауз",
+  "Ø {0} pro Tag mit Eintrag": "у середньому {0} на день із записом",
+  "Ø ins Bett {0}": "у середньому до ліжка {0}",
+  "Ø auf {0}": "у середньому підйом {0}",
+  "Koffein spät am Tag": "Кофеїн пізно вдень",
+  "nichts spät am Tag": "нічого пізно вдень",
+  "an keinem Tag": "жодного дня",
 };
 export default d;
