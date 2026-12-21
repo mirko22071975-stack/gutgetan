@@ -178,7 +178,7 @@ export function AddFoodModal({
         {recentList.length > 0 && (
           <>
             <Text style={[styles.label, { marginTop: 14, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-              {t("Zuletzt gegessen")}
+              {t("Zuletzt gegessen – {0}", t(MEALS.find((m) => m.key === meal)?.label ?? ''))}
             </Text>
             {recentList.map(quickRow)}
           </>
@@ -333,7 +333,7 @@ export function AddFoodModal({
     );
 
   const title =
-    mode === 'search' ? t("Hinzufügen")
+    mode === 'search' ? t(MEALS.find((m) => m.key === meal)?.label ?? "Hinzufügen")
     : mode === 'amount' ? t("Menge festlegen")
     : mode === 'custom' ? t("Eigenes Lebensmittel")
     : mode === 'text' ? t("Schnell eintragen")
@@ -357,9 +357,6 @@ export function AddFoodModal({
             </Pressable>
           </View>
 
-          <View style={{ paddingHorizontal: 16 }}>
-            <Chips options={MEALS.map((m) => ({ value: m.key, label: t(m.label) }))} value={meal} onChange={setMeal} />
-          </View>
 
           {mode === 'search' && (
             <View style={{ flex: 1, paddingHorizontal: 16 }}>

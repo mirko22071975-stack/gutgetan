@@ -45,7 +45,7 @@ export const PRIVACY: { title: string; text: string; analytics?: boolean }[] = [
   {
     title: tk('Teilen und Datensicherung'),
     text:
-      tk('Den Wochenbericht und die Sicherungsdatei erstellt die App nur, wenn du es auslöst. Wohin sie gehen, entscheidest du (z. B. Mail, Messenger, Cloud-Speicher). Dort gelten die Datenschutzbestimmungen des jeweiligen Anbieters.'),
+      tk('Den Wochenbericht, die Übersicht „Arztgespräch vorbereiten“ (als PDF oder Text) und die Sicherungsdatei erstellt die App nur, wenn du es auslöst – direkt auf deinem Gerät, ohne Server. Wohin sie gehen, entscheidest du (z. B. Mail, Messenger, Drucker, Cloud-Speicher). Dort gelten die Datenschutzbestimmungen des jeweiligen Anbieters. Unter „Alle Daten löschen“ im Menü kannst du alle Einträge jederzeit vom Gerät entfernen.'),
   },
   {
     title: tk('Rückmeldung per E-Mail'),

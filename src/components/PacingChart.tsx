@@ -58,6 +58,7 @@ export function PacingChart({ logs, range, setRange }: { logs: Logs; range: 14 |
   }, [logs, range]);
 
   const n = days.length;
+  const empty = days.every(({ l, strain }) => l.energy === undefined && strain === undefined && !l.mood && !l.sleep && l.pem === undefined && !l.special?.length);
   const gap = range === 30 ? 2 : 4;
   const strainColor = [scale[4], scale[2], scale[0]];
   const showLabel = (i: number) => range === 14 || i % 5 === (n - 1) % 5;
@@ -104,6 +105,14 @@ export function PacingChart({ logs, range, setRange }: { logs: Logs; range: 14 |
         })}
       </View>
 
+      {empty ? (
+        <View style={[styles.row, { gap: 10, alignItems: 'flex-start', paddingVertical: 6 }]}>
+          <Ionicons name="bar-chart-outline" size={20} color={colors.muted} style={{ marginTop: 1 }} />
+          <Text style={[styles.muted, { flex: 1, lineHeight: fs(20) }]}>
+            {t("Noch keine Einträge in diesem Zeitraum. Sobald du im Befinden Energie, Belastung oder Befinden einträgst, erscheinen hier deine Balken und Farbstreifen.")}
+          </Text>
+        </View>
+      ) : (<>
       <Text style={[styles.muted, { fontSize: fs(12), marginBottom: 3 }]}>{t("Energie (0–10)")}</Text>
       <View style={{ height: BAR_H, flexDirection: 'row', alignItems: 'flex-end', gap }}>
         {days.map((x, i) => (
@@ -171,6 +180,7 @@ export function PacingChart({ logs, range, setRange }: { logs: Logs; range: 14 |
       <Text style={[styles.muted, { marginTop: 8 }]}>
         {t("Achte auf Muster: Folgt auf Tage mit hoher Belastung ein Energieeinbruch oder PEM? Das kann eine Grundlage für das nächste Pacing-Gespräch sein.")}
       </Text>
+      </>)}
     </Card>
   );
 }

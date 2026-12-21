@@ -8,10 +8,11 @@ export function toQuick(e: Entry): QuickItem {
   return rest;
 }
 
-/** Die zuletzt eingetragenen, unterschiedlichen Dinge – neueste zuerst. */
-export function recentItems(diary: Diary, max = 8): QuickItem[] {
+/** Die zuletzt eingetragenen, unterschiedlichen Dinge – neueste zuerst; mit `meal` nur die aus dieser Mahlzeit. */
+export function recentItems(diary: Diary, max = 8, meal?: Entry['meal']): QuickItem[] {
   const all = Object.values(diary)
     .flat()
+    .filter((e) => !meal || e.meal === meal)
     .sort((a, b) => b.createdAt - a.createdAt);
   const seen = new Set<string>();
   const out: QuickItem[] = [];

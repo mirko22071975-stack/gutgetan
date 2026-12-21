@@ -4,7 +4,12 @@ import { de } from '../calc';
 import type { WeekSummary } from '../insights';
 import { useTheme } from '../theme';
 import { Card } from './ui';
-import { t } from '../i18n';
+import { ChestArt } from './ChestArt';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { SPECIAL_DAYS } from '../types';
+import { t, tk } from '../i18n';
+
+const WD = [tk("So"), tk("Mo"), tk("Di"), tk("Mi"), tk("Do"), tk("Fr"), tk("Sa")];
 
 const short = (d: Date) => `${d.getDate()}.${d.getMonth() + 1}.`;
 
@@ -50,6 +55,26 @@ export function WeeklyReview({
         <Text style={styles.muted}>{t("Für diese Woche gibt es noch keine Einträge zum Befinden.")}</Text>
       ) : (
         <>
+          {s.specials.length > 0 && (
+            <View style={{ marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: colors.accentSoft, borderLeftWidth: 4, borderLeftColor: colors.accent, gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                <Ionicons name="bandage" size={18} color={colors.accent} />
+                <Text style={[styles.text, { fontWeight: '700' }]}>
+                  {s.specials.length === 1 ? t("Ein besonderer Tag") : t("{0} besondere Tage", s.specials.length)}
+                </Text>
+              </View>
+              {s.specials.map(({ date, kinds }) => (
+                <Text key={date.toISOString()} style={styles.text}>
+                  <Text style={{ fontWeight: '600' }}>{`${t(WD[date.getDay()])} ${short(date)}`}</Text>
+                  {' – '}
+                  {SPECIAL_DAYS.filter((x) => kinds.includes(x.key)).map((x) => t(x.label)).join(', ')}
+                </Text>
+              ))}
+              <Text style={[styles.muted, { marginTop: 2 }]}>
+                {t("Niedrigere Werte an solchen Tagen sind gut erklärbar – sei nachsichtig mit dir.")}
+              </Text>
+            </View>
+          )}
           <Line>{t('An {0} von 7 Tagen hast du etwas eingetragen.', s.daysWithEntries)}</Line>
           {s.goodDays > 0 && (
             <Line>
@@ -66,13 +91,6 @@ export function WeeklyReview({
                 : t('PEM an {0} Tagen – vielleicht ein Thema fürs nächste Gespräch.', s.pemDays)
               : t("Keine PEM-Tage eingetragen.")}
           </Line>
-          {s.specialDays > 0 && (
-            <Line>
-              {s.specialDays === 1
-                ? t('1 besonderer Tag markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.')
-                : t('{0} besondere Tage markiert (z. B. akut krank) – niedrigere Werte sind dann gut erklärbar.', s.specialDays)}
-            </Line>
-          )}
           {s.plans
             .filter((p) => p.done > 0)
             .map((p) => (
@@ -83,13 +101,17 @@ export function WeeklyReview({
               </Line>
             ))}
           {s.goods.length > 0 && (
-            <View style={{ marginTop: 6, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft }}>
-              <Text style={[styles.text, { fontWeight: '700', marginBottom: 4 }]}>{t("Das hat dir gutgetan")}</Text>
-              {s.goods.slice(0, 3).map((g, i) => (
-                <Text key={i} style={styles.text}>
-                  „{g}“
-                </Text>
-              ))}
+            <View style={{ marginTop: 6, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.text, { fontWeight: '700', marginBottom: 4 }]}>{t("Das hat dir gutgetan")}</Text>
+                {s.goods.slice(0, 4).map((g, i) => (
+                  <Text key={i} style={styles.text}>
+                    „{g}“
+                  </Text>
+                ))}
+                {s.goods.length > 4 && <Text style={[styles.muted, { marginTop: 2 }]}>{t("und {0} weitere", s.goods.length - 4)}</Text>}
+              </View>
+              <ChestArt w={60} />
             </View>
           )}
         </>

@@ -10,6 +10,7 @@ import { PrivacyScreen } from './PrivacyScreen';
 import { FEEDBACK_EMAIL, copyFeedback, sendFeedback, sendJoin } from '../feedback';
 import { ANALYTICS_AVAILABLE } from '../analytics';
 import { runBackup } from '../components/BackupHint';
+import { CollapsibleCard } from '../components/Observations';
 import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareReport as shareReportText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
 import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
@@ -49,6 +50,8 @@ export function ProfileScreen({
   onRestore,
   getReport,
   focus,
+  onOpenDoctor,
+  onDeleteAll,
 }: {
   profile: Profile;
   setProfile: (fn: (p: Profile) => Profile) => void;
@@ -65,6 +68,10 @@ export function ProfileScreen({
   getReport?: () => string;
   /** beim Öffnen direkt zu diesem Bereich springen */
   focus?: 'reminders';
+  /** „Arztgespräch vorbereiten“ öffnen */
+  onOpenDoctor?: () => void;
+  /** alle Einträge und persönlichen Angaben löschen */
+  onDeleteAll?: () => void;
 }) {
   const isMenu = part === 'menu';
   const { colors, styles, fs, quiet } = useTheme();
@@ -170,6 +177,17 @@ export function ProfileScreen({
             ? { label: t("25–29,9 (WHO: Übergewicht)") }
             : { label: t("ab 30 (WHO: Adipositas)") };
   const activityHint = ACTIVITY.find((a) => a.value === profile.activity)?.hint;
+  const sexLabel = profile.sex === 'w' ? t('weiblich') : profile.sex === 'm' ? t("männlich") : profile.sex === 'd' ? t("divers / k. A.") : undefined;
+  const goalModeLabel = { halten: t("Gewicht halten"), reduzieren: t("Sanft reduzieren"), aufbauen: t("Sanft aufbauen") }[profile.goalMode];
+  const angabenParts = [
+    sexLabel,
+    profile.age ? t("{0} Jahre", profile.age) : undefined,
+    profile.heightCm ? `${profile.heightCm} cm` : undefined,
+    profile.weightKg ? `${de(profile.weightKg, 1)} kg` : undefined,
+  ].filter(Boolean) as string[];
+  const angabenSummary = angabenParts.length
+    ? [...angabenParts, t(ACTIVITY.find((a) => a.value === profile.activity)?.label ?? ''), quiet ? '' : goalModeLabel].filter(Boolean).join(' · ')
+    : undefined;
 
   return (
     <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 32 + (isMenu ? 0 : tabSpace) }} keyboardShouldPersistTaps="handled">
@@ -218,8 +236,14 @@ export function ProfileScreen({
           {top}
         </>
       )}
-      <Section title={t("Ziele")} />
-      <Card title={t("Angaben")} icon="person">
+      <Section title={t("Meine Ziele")} />
+      <CollapsibleCard
+        title={t("Meine Angaben")}
+        icon="person"
+        summary={angabenSummary}
+        summaryIcon="person-circle-outline"
+        emptyLabel={t("Antippen zum Eintragen – für einen persönlichen Vorschlag")}
+      >
         <Text style={styles.label}>{t("Geschlecht (für die Formel)")}</Text>
         <Chips<Sex>
           options={[
@@ -297,11 +321,17 @@ export function ProfileScreen({
         />
           </>
         )}
-      </Card>
+      </CollapsibleCard>
 
       {!quiet && (
-        <>
-      <Card title={t("Dein Tagesziel")} icon="flag" accent="gold">
+      <CollapsibleCard
+        title={t("Kalorienziel")}
+        icon="flag"
+        tint={colors.gold}
+        summaryIcon="flag-outline"
+        summary={t("{0} kcal pro Tag", dailyGoal(profile)) + ' · ' + (profile.manualGoal ? t("eigenes Ziel") : s ? t("Vorschlag aus deinen Angaben") : t("Standardwert, bis deine Angaben eingetragen sind"))}
+        emptyLabel=""
+      >
         <Text style={styles.h2}>{t("{0} kcal", dailyGoal(profile))}</Text>
         {b !== undefined && it !== undefined ? (
           <Text style={[styles.muted, { marginTop: 6 }]}>
@@ -315,9 +345,7 @@ export function ProfileScreen({
         <Text style={[styles.muted, { marginTop: 8 }]}>
           {t("Berechnung nach Mifflin-St Jeor – eine Schätzung, kein Messwert. Der Vorschlag liegt nie unter dem Grundumsatz.")}
         </Text>
-      </Card>
-
-      <Card title={t("Eigenes Ziel (optional)")} icon="create">
+        <Text style={[styles.label, { marginTop: 14 }]}>{t("Eigenes Ziel (optional)")}</Text>
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           {t("Z. B. wenn du mit Ärztin, Arzt oder Ernährungsberatung einen Wert vereinbart hast.")}
         </Text>
@@ -332,11 +360,16 @@ export function ProfileScreen({
             update({ manualGoal: n && n > 0 ? Math.round(n) : undefined });
           }}
         />
-      </Card>
-        </>
+      </CollapsibleCard>
       )}
 
-      <Card title={t("Trinkziel")} icon="water">
+      <CollapsibleCard
+        title={t("Trinkziel")}
+        icon="water"
+        summaryIcon="water-outline"
+        summary={t("{0} l pro Tag", ((profile.waterGoal ?? DEFAULT_WATER_GOAL) / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 })) + (profile.waterGoal ? '' : ' · ' + t("Standardwert"))}
+        emptyLabel=""
+      >
         <Text style={[styles.muted, { marginBottom: 10 }]}>
           {t("Als Orientierung gelten für Erwachsene etwa 1,5 Liter Getränke pro Tag; bei Hitze, Fieber oder Bewegung mehr. Bei Herz- oder Nierenerkrankungen – oder wenn ärztlich mehr Flüssigkeit empfohlen wurde (z. B. bei Kreislaufproblemen) – den Wert bitte ärztlich abstimmen.")}
         </Text>
@@ -351,7 +384,7 @@ export function ProfileScreen({
             update({ waterGoal: n && n > 0 ? Math.round(n) : undefined });
           }}
         />
-      </Card>
+      </CollapsibleCard>
           {footer}
         </>
       )}
@@ -683,7 +716,8 @@ export function ProfileScreen({
       </Card>
 
       <Section title={t("Meine Daten")} />
-      {getReport && menuRow('share-outline', t("Wochenbericht teilen"), t("Die letzten 7 Tage als Text – z. B. für das Arztgespräch"), shareReport)}
+      {onOpenDoctor && menuRow('medkit-outline', t("Arztgespräch vorbereiten"), t("Überblick über 14, 30 oder 90 Tage mit deinen Fragen – als PDF zum Mitnehmen"), onOpenDoctor)}
+      {getReport && menuRow('share-outline', t("Wochenbericht teilen"), t("Die letzten 7 Tage als Text zum Teilen"), shareReport)}
       {getBackup && menuRow('download-outline', t("Sicherung erstellen"), t("Alle Daten als Datei speichern oder auf ein neues Handy übertragen") + (profile.lastBackup ? '\n' + t("Letzte Sicherung: {0}", new Date(profile.lastBackup + 'T12:00').toLocaleDateString(locale())) : ''), makeBackup)}
       {onRestore && menuRow('push-outline', t("Sicherung einlesen"), t("Daten aus einer Gutgetan-Sicherungsdatei wiederherstellen"), restoreBackup)}
       <Text style={[styles.muted, { marginBottom: 12, lineHeight: fs(19) }]}>
@@ -700,6 +734,25 @@ export function ProfileScreen({
           )
         }
       />
+      {onDeleteAll && (
+        <View style={{ marginTop: 10 }}>
+          <Button
+            title={t("Alle Daten löschen")}
+            variant="secondary"
+            onPress={() =>
+              confirmDelete(
+                t("Alle Daten löschen?"),
+                t("Alle Einträge (Mahlzeiten, Befinden, Beschwerden, Vorhaben, Fragen) und deine Angaben werden von diesem Gerät gelöscht. Erinnerungen werden ausgeschaltet. Sprache und Darstellung bleiben. Das lässt sich nicht rückgängig machen – erstelle vorher eine Sicherung, wenn du die Daten behalten möchtest."),
+                () => {
+                  onDeleteAll();
+                  notify(t("Fertig"), t("Alle Daten wurden gelöscht."));
+                },
+                t("Alles löschen"),
+              )
+            }
+          />
+        </View>
+      )}
 
       <Section title={t("Info")} />
       {menuRow('hand-right-outline', t("Ich teste mit"), t("Kurze Mail an Mirko – so weiß er, wer dabei ist"), sendJoin)}

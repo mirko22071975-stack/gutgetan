@@ -1,4 +1,3 @@
-import { BackupData } from '../backup';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme';
 import React, { useState } from 'react';
@@ -6,7 +5,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AddFoodModal } from '../components/AddFoodModal';
 import { Card, ProgressBar, Section } from '../components/ui';
 import { dateKey, drinkMl, sum } from '../calc';
-import { TodayTop } from '../components/TodayTop';
 import { confirmDelete } from '../dialog';
 import { DayHeader } from '../components/DayHeader';
 import { WaterCard } from '../components/WaterCard';
@@ -61,17 +59,11 @@ export function TodayScreen({
   goal,
   customFoods,
   setCustomFoods,
-  logs,
   profile,
-  setProfile,
-  onOpenBefinden,
-  welcomeBack,
-  onDismissWelcomeBack,
   favorites,
   setFavorites,
   footer,
   onOpenReminders,
-  getBackup,
 }: {
   day: Date;
   setDay: (d: Date) => void;
@@ -83,17 +75,11 @@ export function TodayScreen({
   goal: number;
   customFoods: Food[];
   setCustomFoods: (fn: (f: Food[]) => Food[]) => void;
-  logs: Logs;
   profile: Profile;
-  setProfile: (fn: (p: Profile) => Profile) => void;
-  onOpenBefinden: () => void;
-  welcomeBack: number;
-  onDismissWelcomeBack: () => void;
   favorites: QuickItem[];
   setFavorites: (fn: (f: QuickItem[]) => QuickItem[]) => void;
   footer?: React.ReactNode;
   onOpenReminders?: () => void;
-  getBackup?: () => BackupData;
 }) {
   const { colors, styles, dark, fs, quiet } = useTheme();
   const tabSpace = useTabSpace();
@@ -108,7 +94,8 @@ export function TodayScreen({
   const total = sum(entries);
   const remaining = goal - total.kcal;
 
-  const recent = recentItems(diary);
+  // „Zuletzt gegessen“ passend zur Mahlzeit: beim Frühstück, was du sonst zum Frühstück einträgst
+  const recent = recentItems(diary, 8, modalMeal ?? 'fruehstueck');
   const favKeys = new Set(favorites.map(quickKey));
   const toggleFavorite = (q: QuickItem) =>
     setFavorites((list) =>
@@ -134,20 +121,8 @@ export function TodayScreen({
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 + tabSpace }}>
-        <DayHeader day={day} setDay={setDay} />
+        <DayHeader day={day} setDay={setDay} page={t("Tagebuch")} />
 
-        <TodayTop
-          day={day}
-          log={log}
-          updateLog={updateLog}
-          logs={logs}
-          profile={profile}
-          setProfile={setProfile}
-          onOpenBefinden={onOpenBefinden}
-          welcomeBack={welcomeBack}
-          onDismissWelcomeBack={onDismissWelcomeBack}
-          getBackup={getBackup}
-        />
 
         <Section title={t("Überblick")} />
         {!quiet && (

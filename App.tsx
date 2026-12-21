@@ -7,6 +7,7 @@ import { TabSpace } from './src/tabSpace';
 import { ErrorBoundary } from './src/ErrorBoundary';
 import { dailyGoal, dateKey, DEFAULT_WATER_GOAL } from './src/calc';
 import { HistoryScreen } from './src/screens/HistoryScreen';
+import { DoctorPrep } from './src/components/DoctorPrep';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { TodayTop } from './src/components/TodayTop';
 import { TodayScreen } from './src/screens/TodayScreen';
@@ -180,6 +181,9 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   }, [data.setProfile]);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [doctorOpen, setDoctorOpen] = useState(false);
+  // nach „Alle Daten löschen“ Bildschirme neu aufbauen (Eingabefelder halten sonst alte Werte)
+  const [resetKey, setResetKey] = useState(0);
   const [menuFocus, setMenuFocus] = useState<'reminders' | undefined>(undefined);
   const insets = useSafeAreaInsets();
   const [tabH, setTabH] = useState(64);
@@ -206,6 +210,28 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
       data.setCustomFoods(() => d.customFoods);
       data.setLogs(() => d.logs);
       data.setFavorites(() => d.favorites);
+    },
+    onDeleteAll: () => {
+      data.setDiary(() => ({}));
+      data.setLogs(() => ({}));
+      data.setCustomFoods(() => []);
+      data.setFavorites(() => []);
+      // Darstellung und Sprache bleiben, alles Persönliche (Angaben, Ziele, Vorhaben, Erinnerungen) wird zurückgesetzt
+      data.setProfile((p) => ({
+        activity: 1.375,
+        goalMode: 'halten',
+        welcomeSeen: true,
+        language: p.language,
+        themeMode: p.themeMode,
+        fontScale: p.fontScale,
+        quiet: p.quiet,
+        analyticsOff: p.analyticsOff,
+      }));
+      setResetKey((k) => k + 1);
+    },
+    onOpenDoctor: () => {
+      setMenuOpen(false);
+      setTimeout(() => setDoctorOpen(true), Platform.OS === 'ios' ? 450 : 0);
     },
     getReport: () => buildReport(data.diary, data.logs, 7, (data.profile.modules ?? []).includes('koffein')),
   };
@@ -240,15 +266,9 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               goal={goal}
               customFoods={data.customFoods}
               setCustomFoods={data.setCustomFoods}
-              logs={data.logs}
               profile={data.profile}
-              setProfile={data.setProfile}
-              onOpenBefinden={() => setTab('befinden')}
-              welcomeBack={welcomeBack}
-              onDismissWelcomeBack={() => setWelcomeBack(0)}
               favorites={data.favorites}
               setFavorites={data.setFavorites}
-              getBackup={profileProps.getBackup}
               onOpenReminders={() => {
                 setMenuFocus('reminders');
                 setMenuOpen(true);
@@ -278,10 +298,11 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
           )}
           {tab === 'verlauf' && (
             <HistoryScreen
-              footer={<NextButton tab={tab} setTab={setTab} />} onOpenDay={(d) => { setDay(d); setTab('heute'); }} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} modules={data.profile.modules ?? []} doctorQuestions={data.profile.doctorQuestions ?? []} setDoctorQuestions={(doctorQuestions) => data.setProfile((p) => ({ ...p, doctorQuestions }))} />
+              footer={<NextButton tab={tab} setTab={setTab} />} onOpenDay={(d) => { setDay(d); setTab('heute'); }} diary={data.diary} logs={data.logs} goal={goal} waterGoal={waterGoal} plans={data.profile.plans ?? []} modules={data.profile.modules ?? []} onOpenDoctor={() => setDoctorOpen(true)} />
           )}
           {tab === 'profil' && (
             <ProfileScreen
+              key={resetKey}
               footer={<NextButton tab={tab} setTab={setTab} />}
               top={
                 <TodayTop
@@ -318,6 +339,14 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
               <ProfileScreen part="menu" focus={menuFocus} {...profileProps} />
             </SafeAreaView>
           </Modal>
+          <DoctorPrep
+            visible={doctorOpen}
+            onClose={() => setDoctorOpen(false)}
+            diary={data.diary}
+            logs={data.logs}
+            questions={data.profile.doctorQuestions ?? []}
+            setQuestions={(doctorQuestions) => data.setProfile((p) => ({ ...p, doctorQuestions }))}
+          />
         </View>
       )}
       {data.loaded && data.profile.welcomeSeen && (

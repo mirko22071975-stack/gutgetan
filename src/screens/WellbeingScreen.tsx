@@ -7,11 +7,12 @@ import { HealthCard } from '../components/HealthCard';
 import { Card, Section } from '../components/ui';
 import { DayGuide, SpecialDayCard } from '../components/SpecialDay';
 import { EnergyMeter, IconScale, LevelRow, YesNo, useScale } from '../components/Scales';
-import { LEVEL_LABEL, MOOD_LABEL } from '../calc';
+import { LEVEL_LABEL, MOOD_LABEL, dateKey } from '../calc';
 import { DayLog, Entry, Level, Logs, ObsModule, Plan } from '../types';
 import { Observations } from '../components/Observations';
 import { SymptomsCard } from '../components/SymptomsCard';
 import { PlansCard } from '../components/PlansCard';
+import { GoodCard } from '../components/GoodCard';
 import { TreasureHint } from '../components/TreasureHint';
 import { treasures } from '../insights';
 import { TreasureScreen } from './TreasureScreen';
@@ -77,7 +78,7 @@ export function WellbeingScreen({
 
   return (
     <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 32 + tabSpace }} keyboardShouldPersistTaps="handled">
-      <DayHeader day={day} setDay={setDay} />
+      <DayHeader day={day} setDay={setDay} page={t("Befinden")} />
       {crash ? (
         <View style={[styles.row, { gap: 10, padding: 14, borderRadius: 16, marginBottom: 4, backgroundColor: scale[0] + '26', alignItems: 'flex-start' }]}>
           <Ionicons name="bed" size={20} color={scale[0]} style={{ marginTop: 1 }} />
@@ -148,6 +149,14 @@ export function WellbeingScreen({
 
       <TreasureHint logs={logs} day={day} log={log} />
 
+      <Section title={t("Was war heute los?")} />
+      <Card title={t("Belastung heute")} icon="trending-up" tint={colors.accent}>
+        <Text style={[styles.muted, { marginBottom: 12 }]}>{t("Wie viel hast du dir heute abverlangt?")}</Text>
+        <LevelRow<Level> icon="walk" title={t("Körperlich")} hint={t("Haushalt, Wege, Bewegung")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainPhysical} onChange={(strainPhysical) => updateLog({ strainPhysical })} />
+        <LevelRow<Level> icon="brain" title={t("Geistig")} hint={t("Konzentration, Bildschirm, Termine")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainCognitive} onChange={(strainCognitive) => updateLog({ strainCognitive })} />
+        <LevelRow<Level> icon="account-heart-outline" title={t("Emotional")} hint={t("Stress, Gespräche, Lärm")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainEmotional} onChange={(strainEmotional) => updateLog({ strainEmotional })} />
+      </Card>
+
       <HealthCard
         data={log.health}
         enabled={healthEnabled}
@@ -158,43 +167,11 @@ export function WellbeingScreen({
 
       <Observations modules={modules} setModules={setModules} log={log} updateLog={updateLog} logs={logs} day={day} entries={entries} />
 
-      <Section title={t("Was war heute los?")} />
-      <Card title={t("Belastung heute")} icon="trending-up" tint={colors.accent}>
-        <Text style={[styles.muted, { marginBottom: 12 }]}>{t("Wie viel hast du dir heute abverlangt?")}</Text>
-        <LevelRow<Level> icon="walk" title={t("Körperlich")} hint={t("Haushalt, Wege, Bewegung")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainPhysical} onChange={(strainPhysical) => updateLog({ strainPhysical })} />
-        <LevelRow<Level> icon="brain" title={t("Geistig")} hint={t("Konzentration, Bildschirm, Termine")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainCognitive} onChange={(strainCognitive) => updateLog({ strainCognitive })} />
-        <LevelRow<Level> icon="account-heart-outline" title={t("Emotional")} hint={t("Stress, Gespräche, Lärm")} labels={LEVEL_LABEL.map((l) => t(l))} value={log.strainEmotional} onChange={(strainEmotional) => updateLog({ strainEmotional })} />
-      </Card>
-
       <Section title={t("Für mich")} />
       <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
-      <Card title={t("Was hat mir heute gutgetan?")} icon="leaf" accent="gold">
-        <Text style={[styles.muted, { marginBottom: 8 }]}>{t("Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.")}</Text>
-        <TextInput
-          value={log.good ?? ''}
-          onChangeText={(good) => updateLog({ good })}
-          multiline
-          placeholder={t("z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester")}
-          placeholderTextColor={colors.muted}
-          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
-        />
-        <Pressable
-          onPress={() => setShowTreasure(true)}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.row,
-            { gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Ionicons name="leaf" size={18} color={colors.gold} />
-          <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
-            {t("Meine Schatzkiste{0}", treasureCount ? ` (${treasureCount})` : '')}
-          </Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-      </Card>
+      <GoodCard key={dateKey(day)} log={log} updateLog={updateLog} treasureCount={treasureCount} onOpenTreasure={() => setShowTreasure(true)} />
       <Text style={[styles.muted, { textAlign: 'center' }]}>
-        {t("Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.")}
+        {t("Die Einträge dienen der Selbstbeobachtung. Im Verlauf kannst du sie als Wochenbericht teilen oder ein Arztgespräch vorbereiten.")}
       </Text>
             </>
           )}
@@ -230,16 +207,6 @@ export function WellbeingScreen({
 
       <TreasureHint logs={logs} day={day} log={log} />
 
-      <HealthCard
-        data={log.health}
-        enabled={healthEnabled}
-        busy={healthBusy}
-        onConnect={onHealthConnect}
-        onRefresh={onHealthRefresh}
-      />
-
-      <Observations modules={modules} setModules={setModules} log={log} updateLog={updateLog} logs={logs} day={day} entries={entries} />
-
       <Section title={t("Was war heute los?")} />
       <Card title={t("Belastung heute")} icon="trending-up" tint={colors.accent}>
         <Text style={[styles.muted, { marginBottom: 12 }]}>{t("Wie viel hast du dir heute abverlangt?")}</Text>
@@ -258,35 +225,21 @@ export function WellbeingScreen({
 
       <SymptomsCard log={log} updateLog={updateLog} custom={customSymptoms} setCustom={setCustomSymptoms} />
 
+      <HealthCard
+        data={log.health}
+        enabled={healthEnabled}
+        busy={healthBusy}
+        onConnect={onHealthConnect}
+        onRefresh={onHealthRefresh}
+      />
+
+      <Observations modules={modules} setModules={setModules} log={log} updateLog={updateLog} logs={logs} day={day} entries={entries} />
+
       <Section title={t("Für mich")} />
       <PlansCard plans={plans} setPlans={setPlans} logs={logs} day={day} log={log} updateLog={updateLog} />
-      <Card title={t("Was hat mir heute gutgetan?")} icon="leaf" accent="gold">
-        <Text style={[styles.muted, { marginBottom: 8 }]}>{t("Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.")}</Text>
-        <TextInput
-          value={log.good ?? ''}
-          onChangeText={(good) => updateLog({ good })}
-          multiline
-          placeholder={t("z. B. Mittagspause im Liegen, Telefonat mit meiner Schwester")}
-          placeholderTextColor={colors.muted}
-          style={[styles.input, { minHeight: 60, textAlignVertical: 'top' }]}
-        />
-        <Pressable
-          onPress={() => setShowTreasure(true)}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.row,
-            { gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: colors.goldSoft, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Ionicons name="leaf" size={18} color={colors.gold} />
-          <Text style={[styles.text, { flex: 1, fontWeight: '600' }]}>
-            {t("Meine Schatzkiste{0}", treasureCount ? ` (${treasureCount})` : '')}
-          </Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-      </Card>
+      <GoodCard key={dateKey(day)} log={log} updateLog={updateLog} treasureCount={treasureCount} onOpenTreasure={() => setShowTreasure(true)} />
       <Text style={[styles.muted, { textAlign: 'center' }]}>
-        {t("Die Einträge dienen der Selbstbeobachtung und können im Verlauf als Wochenbericht geteilt werden.")}
+        {t("Die Einträge dienen der Selbstbeobachtung. Im Verlauf kannst du sie als Wochenbericht teilen oder ein Arztgespräch vorbereiten.")}
       </Text>
         </>
       )}

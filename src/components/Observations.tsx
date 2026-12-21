@@ -149,7 +149,7 @@ export function Observations({
 // ── Zuklappen (gleich für alle Beobachtungen) ────────────
 
 /** Karte, die zugeklappt nur eine kurze Zusammenfassung zeigt; Antippen öffnet sie. */
-function CollapsibleCard({
+export function CollapsibleCard({
   title,
   icon,
   summary,
