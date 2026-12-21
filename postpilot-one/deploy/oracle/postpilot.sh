@@ -34,6 +34,17 @@ firewall_oeffnen() {
   if command -v netfilter-persistent >/dev/null; then netfilter-persistent save >/dev/null; fi
 }
 
+swap_einrichten() {
+  # Kleine Server (z. B. 2 GB RAM): Auslagerungsdatei, damit der Bau der App nicht abbricht.
+  local mem_mb; mem_mb=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
+  if [ "$mem_mb" -lt 3800 ] && ! swapon --show | grep -q .; then
+    info "Wenig Arbeitsspeicher (${mem_mb} MB): 4 GB Auslagerungsdatei anlegen"
+    fallocate -l 4G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=4096
+    chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+    grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  fi
+}
+
 oeffentliche_ip() { curl -4fsS https://api.ipify.org || fehler "Öffentliche IP-Adresse nicht ermittelbar."; }
 
 cmd_installieren() {
@@ -42,6 +53,7 @@ cmd_installieren() {
   info "Systempakete"
   apt-get update -y
   DEBIAN_FRONTEND=noninteractive apt-get install -y git curl ca-certificates openssl cron
+  swap_einrichten
   if ! command -v docker >/dev/null; then
     info "Firewall: Ports 80 und 443 öffnen"
     firewall_oeffnen
