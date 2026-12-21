@@ -5,7 +5,8 @@ import { Button } from '../components/ui';
 import { ABOUT_ME, APP, PRINCIPLES } from '../content/about';
 import { useTheme } from '../theme';
 import { LANGUAGES, Lang, getLang, t } from '../i18n';
-import { copyJoin, sendJoin } from '../feedback';
+import { MailKind } from '../feedback';
+import { FeedbackSheet } from '../components/FeedbackSheet';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -28,6 +29,7 @@ export function WelcomeScreenB({
 }) {
   const { colors, styles, fs } = useTheme();
   const [langOpen, setLangOpen] = useState(false);
+  const [mailSheet, setMailSheet] = useState<MailKind | null>(null);
 
   // Kompass dreht sich beim Öffnen einmal sanft ein (nicht bei „Bewegungen reduzieren“)
   const turn = useRef(new Animated.Value(0)).current;
@@ -336,9 +338,10 @@ export function WelcomeScreenB({
       )}
 
 
+      <FeedbackSheet kind={mailSheet} onClose={() => setMailSheet(null)} />
       {/* Mitmachen beim Testen */}
       <Pressable
-        onPress={sendJoin}
+        onPress={() => setMailSheet('join')}
         accessibilityRole="button"
         accessibilityLabel={t("Ich teste mit")}
         style={({ pressed }) => [
@@ -356,14 +359,6 @@ export function WelcomeScreenB({
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-      </Pressable>
-      <Pressable
-        onPress={copyJoin}
-        accessibilityRole="button"
-        hitSlop={8}
-        style={({ pressed }) => ({ alignSelf: 'flex-start', paddingVertical: 10, marginTop: -6, marginBottom: 10, opacity: pressed ? 0.6 : 1 })}
-      >
-        <Text style={[styles.muted, { textDecorationLine: 'underline' }]}>{t("Mail klappt nicht? Text zum Kopieren")}</Text>
       </Pressable>
       <Button title={doneLabel} onPress={onDone} />
     </ScrollView>
