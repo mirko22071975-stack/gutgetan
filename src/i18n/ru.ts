@@ -1013,5 +1013,12 @@ const d: Record<string, string> = {
   "Die letzten 7 Tage als Text zum Teilen": "Последние 7 дней как текст, чтобы поделиться",
   "Überblick über 14, 30 oder 90 Tage mit deinen Fragen – als PDF zum Mitnehmen": "Обзор за 14, 30 или 90 дней с твоими вопросами – как PDF, чтобы взять с собой",
   "Letzte Sicherung: {0}": "Последняя резервная копия: {0}",
+  "An": "Кому",
+  "Betreff": "Тема",
+  "Kopieren nicht möglich": "Не удалось скопировать",
+  "Adresse und Text sind kopiert. Öffne ein beliebiges Mailprogramm (z. B. die Gmail-App), füge alles ein und schick es an {0}.": "Адрес и текст скопированы. Открой любую почтовую программу (например, приложение Gmail), вставь всё и отправь на {0}.",
+  "Mail klappt nicht? Text zum Kopieren": "Почта не работает? Скопируй текст",
+  "Mail klappt nicht?": "Почта не работает?",
+  "Adresse und Text kopieren – dann mit jedem Mailprogramm senden": "Скопировать адрес и текст – и отправить через любую почтовую программу",
 };
 export default d;

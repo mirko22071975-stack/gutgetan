@@ -5,7 +5,7 @@ import { Button } from '../components/ui';
 import { ABOUT_ME, APP, PRINCIPLES } from '../content/about';
 import { useTheme } from '../theme';
 import { LANGUAGES, Lang, getLang, t } from '../i18n';
-import { sendJoin } from '../feedback';
+import { copyJoin, sendJoin } from '../feedback';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -356,6 +356,14 @@ export function WelcomeScreenB({
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+      </Pressable>
+      <Pressable
+        onPress={copyJoin}
+        accessibilityRole="button"
+        hitSlop={8}
+        style={({ pressed }) => ({ alignSelf: 'flex-start', paddingVertical: 10, marginTop: -6, marginBottom: 10, opacity: pressed ? 0.6 : 1 })}
+      >
+        <Text style={[styles.muted, { textDecorationLine: 'underline' }]}>{t("Mail klappt nicht? Text zum Kopieren")}</Text>
       </Pressable>
       <Button title={doneLabel} onPress={onDone} />
     </ScrollView>
