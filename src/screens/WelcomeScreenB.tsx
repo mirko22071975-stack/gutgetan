@@ -5,7 +5,8 @@ import { Button } from '../components/ui';
 import { ABOUT_ME, APP, PRINCIPLES } from '../content/about';
 import { useTheme } from '../theme';
 import { LANGUAGES, Lang, getLang, t } from '../i18n';
-import { sendJoin } from '../feedback';
+import { MailKind } from '../feedback';
+import { FeedbackSheet } from '../components/FeedbackSheet';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -28,6 +29,7 @@ export function WelcomeScreenB({
 }) {
   const { colors, styles, fs } = useTheme();
   const [langOpen, setLangOpen] = useState(false);
+  const [mailSheet, setMailSheet] = useState<MailKind | null>(null);
 
   // Kompass dreht sich beim Öffnen einmal sanft ein (nicht bei „Bewegungen reduzieren“)
   const turn = useRef(new Animated.Value(0)).current;
@@ -336,9 +338,10 @@ export function WelcomeScreenB({
       )}
 
 
+      <FeedbackSheet kind={mailSheet} onClose={() => setMailSheet(null)} />
       {/* Mitmachen beim Testen */}
       <Pressable
-        onPress={sendJoin}
+        onPress={() => setMailSheet('join')}
         accessibilityRole="button"
         accessibilityLabel={t("Ich teste mit")}
         style={({ pressed }) => [

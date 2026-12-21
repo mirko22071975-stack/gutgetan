@@ -7,7 +7,8 @@ import { WelcomeScreenB as WelcomeScreen } from './WelcomeScreenB';
 import { APP } from '../content/about';
 import appJson from '../../app.json';
 import { PrivacyScreen } from './PrivacyScreen';
-import { FEEDBACK_EMAIL, sendFeedback, sendJoin } from '../feedback';
+import { FEEDBACK_EMAIL, MailKind } from '../feedback';
+import { FeedbackSheet } from '../components/FeedbackSheet';
 import { ANALYTICS_AVAILABLE } from '../analytics';
 import { runBackup } from '../components/BackupHint';
 import { CollapsibleCard } from '../components/Observations';
@@ -118,6 +119,7 @@ export function ProfileScreen({
     }
   };
 
+  const [mailSheet, setMailSheet] = useState<MailKind | null>(null);
   const menuRow = (icon: React.ComponentProps<typeof Ionicons>['name'], title: string, sub: string, onPress: () => void) => (
     <Pressable
       onPress={onPress}
@@ -755,8 +757,8 @@ export function ProfileScreen({
       )}
 
       <Section title={t("Info")} />
-      {menuRow('hand-right-outline', t("Ich teste mit"), t("Kurze Mail an Mirko – so weiß er, wer dabei ist"), sendJoin)}
-      {menuRow('chatbubble-ellipses-outline', t("Feedback geben"), t("Lob, Kritik oder Fehler – per E-Mail an {0}", FEEDBACK_EMAIL), sendFeedback)}
+      {menuRow('hand-right-outline', t("Ich teste mit"), t("Kurze Nachricht an Mirko – so weiß er, wer dabei ist"), () => setMailSheet('join'))}
+      {menuRow('chatbubble-ellipses-outline', t("Feedback geben"), t("Lob, Kritik oder Fehler – per E-Mail an {0}", FEEDBACK_EMAIL), () => setMailSheet('feedback'))}
       <Pressable
         onPress={() => setShowAbout(true)}
         accessibilityRole="button"
@@ -772,6 +774,7 @@ export function ProfileScreen({
         <Ionicons name="chevron-forward" size={20} color={colors.muted} />
       </Pressable>
 
+      <FeedbackSheet kind={mailSheet} onClose={() => setMailSheet(null)} />
       <Modal visible={showAbout} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAbout(false)}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
           <WelcomeScreen onDone={() => setShowAbout(false)} doneLabel={t("Schließen")} />
