@@ -4,9 +4,9 @@
 1. ✅ **Hosting:** eigener Server bei einem deutschen Hoster (Entscheidung vom 19.12.2026, Kapitel 11).
 2. **Wer betreut den Server?** Eine feste, technisch versierte Person und eine Vertretung, mit SSH-Zugang.
    Ohne diese Personen sollte die App nicht mit echten Mitgliedern starten.
-3. **Welcher Hoster?** Rechenzentrum in Deutschland, AVV, Mail-Paket. Ich kann Angebote anhand der Kriterien in 11.1 vergleichen.
+3. ✅ **Hoster:** netcup (Server gemietet, Dezember 2026). Offen: Rechenzentrum in Deutschland bestätigen und AVV abschließen (Kapitel 11.1a).
 4. **Betreiberstruktur:** Wer ist rechtlich verantwortlich (Privatperson, Verein, gemeinnützige Gesellschaft)? Ohne diese Festlegung gibt es weder Impressum noch Datenschutzerklärung und keinen Start.
-5. ✅ **E-Mail-Dienst:** Postfach beim Hoster (SMTP), kein zusätzlicher Anbieter nötig.
+5. **E-Mail-Dienst:** ein SMTP-Postfach für Bestätigungs-Mails. Ein netcup-Server enthält kein Postfach. Möglich sind ein Postfach beim Domain-Anbieter (z. B. ein kleines netcup-Webhosting-Paket mit Domain) oder ein bereits vorhandenes Postfach der Domain. Offen: Welche Domain und welches Postfach?
 6. ✅ **CAPTCHA:** vorerst keines (E-Mail-Bestätigung, persönliche Freischaltung, Erkennungsregeln). Bei Problemen ist eine Nachrüstung möglich.
 7. **Registrierungsmodus zum Start:** „offen mit Freischaltung“ oder „nur mit Einladungslink“? Empfehlung für den Umzug: nur mit Einladung.
 8. **Löschfristen** (Vorschlag in Kapitel 4).

@@ -27,15 +27,42 @@ wie in der Cloud-Variante, nur unter eigener Verantwortung. Die Einrichtung ist 
 Snapshots oder Backup-Speicher buchbar, Mail-Paket mit SMTP. Die Serverpreise sind 2026 bei mehreren Anbietern stark
 gestiegen. Deshalb vor der Bestellung die aktuellen Preise vergleichen (Kapitel 7).
 
+## 11.1a Hinweise für netcup (gewählter Hoster, Dezember 2026)
+
+Der Gründer hat einen Server bei netcup gemietet. Die folgenden Punkte gelten **zusätzlich** zu 11.2. Die Angaben stammen
+aus der netcup-Hilfe ([Firewall](https://www.netcup.com/en/helpcenter/documentation/server/firewall),
+[Blogbeitrag zur Firewall](https://www.netcup.com/en/blog/webhosting/new-netcup-firewall),
+[SSH-Schlüssel in der SCP](https://community.netcup.com/en/tutorials/sshkey-setup-image-scp/),
+[AVV](https://www.netcup.com/en/helpcenter/documentation/general/dpa)). Die Menüs können sich ändern. Im Zweifel gilt die
+aktuelle netcup-Hilfe.
+
+| Schritt | Wo | Was |
+|---|---|---|
+| 1. Standort prüfen | Bestellung / SCP | Rechenzentrum muss in **Deutschland** liegen (Nürnberg), nicht Wien oder USA |
+| 2. AVV abschließen | Kundenportal (CCP) | Auftragsverarbeitungsvertrag nach Art. 28 DSGVO abschließen und als PDF ablegen. Wo genau im CCP: siehe netcup-Hilfe „DPA“ |
+| 3. SSH-Schlüssel anlegen | eigener Rechner | Windows 10/11: PowerShell öffnen, `ssh-keygen -t ed25519` eingeben und alle Fragen mit Enter bestätigen (ein Passwort für den Schlüssel ist empfohlen). Der Inhalt von `C:\Users\NAME\.ssh\id_ed25519.pub` ist der **öffentliche** Schlüssel |
+| 4. Schlüssel hinterlegen | Server Control Panel (SCP) | Öffentlichen Schlüssel in der SCP speichern (Tutorial siehe oben). Die Datei **ohne** `.pub` bleibt geheim auf dem eigenen Rechner |
+| 5. Ubuntu installieren | SCP → Medien → Images | netcup liefert Server oft mit Debian aus. Deshalb **Ubuntu 24.04 LTS** neu installieren, die ganze Festplatte verwenden und dabei den SSH-Schlüssel auswählen |
+| 6. Firewall freigeben | SCP → Firewall | Die netcup-Firewall ist bei neuen Servern eingeschaltet. Eingehend erlauben: **TCP 22** (SSH), **TCP 80**, **TCP 443**, optional **UDP 443**. Zusätzlich richtet `server-vorbereiten.sh` die Server-Firewall (ufw) ein. Beide Ebenen sind gewollt |
+| 7. Erste Anmeldung | PowerShell | `ssh root@IP-ADRESSE`. Die IP-Adresse steht in der SCP |
+| 8. Snapshot | SCP → Snapshots | Vor `server-vorbereiten.sh` und vor jedem größeren Update einen Snapshot anlegen. Ein Snapshot **ersetzt keine Sicherung**, er liegt beim selben Anbieter |
+| 9. E-Mail | – | Für Bestätigungs-Mails wird ein SMTP-Postfach gebraucht (Port 587 oder 465). netcup sperrt standardmäßig ausgehenden Mail-Spam-Verkehr; der direkte Versand über Port 25 ist deshalb nicht vorgesehen und auch nicht nötig |
+
+> **Noch nicht auf echter netcup-Hardware getestet:** `server-vorbereiten.sh` und `installieren.sh` wurden in einer
+> Testumgebung geprüft (11.10), aber noch nie auf einem echten, frischen Server. Deshalb vorher einen Snapshot anlegen
+> und bei der ersten Einrichtung eine zweite SSH-Sitzung offen lassen.
+
 ## 11.2 Erstmalige Einrichtung – Schritt für Schritt
 
 1. **Server bestellen** (Ubuntu 24.04) und dabei den **öffentlichen SSH-Schlüssel** hinterlegen.
 2. **DNS:** Beim Domain-Anbieter einen A-Eintrag (und ggf. AAAA) von `gemeinsam-stark.de` auf die IP-Adresse des Servers setzen.
 3. **E-Mail-Postfach** `noreply@gemeinsam-stark.de` anlegen; SMTP-Server, Port und Passwort notieren.
    Beim Domain-Anbieter SPF/DKIM für die Domain aktivieren, sonst landen Mails im Spam.
-4. **Code auf den Server bringen** (das Repository ist privat), z. B. vom eigenen Rechner:
-   `scp -r gemeinsam-stark root@SERVER:/root/`
-   oder auf dem Server mit einem nur lesenden Deploy-Schlüssel `git clone`.
+4. **Code auf den Server bringen.** Das Repository ist derzeit **öffentlich** (Stand 22.12.2026). Das ist vertretbar, weil
+   im Code keine geheimen Schlüssel stehen. Auf dem Server reicht dann:
+   `git clone --depth 1 -b claude/gifted-volta-omze5s https://github.com/mirko22071975-stack/gutgetan.git /root/gutgetan`
+   und danach `cd /root/gutgetan/gemeinsam-stark`. Wird das Repository später privat gestellt: vom eigenen Rechner mit
+   `scp -r gemeinsam-stark root@SERVER:/root/` kopieren oder einen nur lesenden Deploy-Schlüssel verwenden.
 5. **Server absichern:**
    ```
    ssh root@SERVER
