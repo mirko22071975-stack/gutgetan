@@ -4,15 +4,20 @@
 #
 # - Nach außen sind NUR Port 80 und 443 (Caddy) offen.
 # - Datenbank, Pooler, API-Gateway und Verwaltungsoberfläche sind von außen nicht erreichbar.
-# - Die Verwaltungsoberfläche (Studio) ist nur über einen SSH-Tunnel auf 127.0.0.1:3000 erreichbar.
+# - Die Verwaltungsoberfläche (Studio) ist standardmäßig AUS (spart ca. 300 MB Arbeitsspeicher).
+#   Einschalten mit GS_STUDIO=an in einstellungen.env; dann nur über SSH-Tunnel auf 127.0.0.1:3000.
 
 services:
   api-gw:
     ports: !reset []
 
   studio:
+    profiles: ["verwaltung"]
     ports:
       - "127.0.0.1:3000:3000"
+
+  meta:
+    profiles: ["verwaltung"]
 
   # Verbindungs-Pooler wird nicht gebraucht (die App spricht nur über die API).
   # Abgeschaltet, damit Port 5432/6543 nicht öffentlich erreichbar sind.

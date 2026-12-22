@@ -16,7 +16,7 @@ wie in der Cloud-Variante, nur unter eigener Verantwortung. Die Einrichtung ist 
 
 | | Mindestens | Empfohlen | Bemerkung |
 |---|---|---|---|
-| Server (VPS) | 2 vCPU, 4 GB RAM, 40 GB SSD | 4 vCPU, 8 GB RAM, 80 GB SSD | Gemessen: ca. 1,1 GB RAM im Ruhezustand. Rechenzentrum in Deutschland |
+| Server (VPS) | Test/Pilot: 2 vCPU, 2 GB RAM + 4 GB Swap · Echtbetrieb: 4 GB RAM | 4 vCPU, 8 GB RAM, 80 GB SSD | Gemessen im Ruhezustand: ca. 625 MB RAM (Studio aus, Standard) bzw. 1,1 GB (Studio an). Swap richtet `server-vorbereiten.sh` bei kleinen Servern selbst ein. Rechenzentrum in Deutschland |
 | Betriebssystem | Ubuntu 24.04 LTS | – | nur damit getestet |
 | Domain | z. B. `gemeinsam-stark.de` | – | Verfügbarkeit und Markenrechte prüfen |
 | E-Mail-Postfach mit SMTP | z. B. `noreply@…` beim selben Hoster | – | für Bestätigungs- und Passwort-Mails |
@@ -46,6 +46,7 @@ aktuelle netcup-Hilfe.
 | 6. Firewall freigeben | SCP → Firewall | Die netcup-Firewall ist bei neuen Servern eingeschaltet. Eingehend erlauben: **TCP 22** (SSH), **TCP 80**, **TCP 443**, optional **UDP 443**. Zusätzlich richtet `server-vorbereiten.sh` die Server-Firewall (ufw) ein. Beide Ebenen sind gewollt |
 | 7. Erste Anmeldung | PowerShell | `ssh root@IP-ADRESSE`. Die IP-Adresse steht in der SCP |
 | 8. Snapshot | SCP → Snapshots | Vor `server-vorbereiten.sh` und vor jedem größeren Update einen Snapshot anlegen. Ein Snapshot **ersetzt keine Sicherung**, er liegt beim selben Anbieter |
+| 9a. Tarif | – | Gemietet ist ein **VPS nano G11s**, nach Benchmarks und Angebotsbeiträgen vermutlich 2 vCore und 2 GB RAM. Das reicht für Test und Pilotgruppe (gemessen 625 MB im Ruhezustand), für den Umzug aller 46 Gruppen ist ein größerer Tarif ratsam |
 | 9. E-Mail | – | Für Bestätigungs-Mails wird ein SMTP-Postfach gebraucht (Port 587 oder 465). netcup sperrt standardmäßig ausgehenden Mail-Spam-Verkehr; der direkte Versand über Port 25 ist deshalb nicht vorgesehen und auch nicht nötig |
 
 > **Noch nicht auf echter netcup-Hardware getestet:** `server-vorbereiten.sh` und `installieren.sh` wurden in einer
@@ -110,7 +111,7 @@ Nach außen sind **nur Port 80 und 443** (Webserver Caddy) sowie SSH (22) offen.
   - Bucket-Verwaltung
   - Echtzeit-Verwaltung
 - **Datenbank und Verbindungs-Pooler:** nicht von außen erreichbar; der Pooler ist abgeschaltet.
-- **Verwaltungsoberfläche (Supabase Studio):** nur über einen SSH-Tunnel:
+- **Verwaltungsoberfläche (Supabase Studio):** standardmäßig **abgeschaltet** (spart Arbeitsspeicher). Bei Bedarf `GS_STUDIO=an` in `einstellungen.env` setzen und `sh installieren.sh` erneut ausführen. Erreichbar ist sie dann nur über einen SSH-Tunnel:
   `ssh -L 3000:127.0.0.1:3000 root@SERVER`, dann im Browser `http://localhost:3000`.
   Wer SSH-Zugang hat, hat damit vollen Datenbankzugriff. SSH-Zugang deshalb nur an benannte Personen vergeben.
 

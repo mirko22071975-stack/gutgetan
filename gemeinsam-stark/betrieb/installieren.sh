@@ -59,6 +59,7 @@ PY
 command -v python3 >/dev/null || { echo "Programm fehlt: python3"; exit 1; }
 # GS_COMPOSE_ZUSATZ: optionale weitere Compose-Datei (z. B. für die lokale Testumgebung), sonst leer
 setze COMPOSE_FILE "docker-compose.yml:docker-compose.gemeinsam-stark.yml${GS_COMPOSE_ZUSATZ:+:$GS_COMPOSE_ZUSATZ}"
+if [ "${GS_STUDIO:-aus}" = "an" ]; then setze COMPOSE_PROFILES verwaltung; else setze COMPOSE_PROFILES ""; fi
 setze PROXY_DOMAIN "$DOMAIN"
 setze SUPABASE_PUBLIC_URL "https://$DOMAIN"
 setze API_EXTERNAL_URL "https://$DOMAIN/auth/v1"
@@ -107,6 +108,8 @@ echo "== Starte Dienste"
 cd "$SB"
 docker compose pull -q || echo "   Warnung: Herunterladen nicht vollständig möglich – vorhandene Versionen werden verwendet."
 docker compose up -d --remove-orphans
+# Verwaltungsoberfläche abgeschaltet? Dann auch einen früher gestarteten Studio-Dienst beenden.
+[ "${GS_STUDIO:-aus}" = "an" ] || docker compose --profile verwaltung rm -sf studio meta >/dev/null 2>&1 || true
 echo "   Warte auf die Datenbank ..."
 i=0; until docker exec supabase-db pg_isready -U postgres -h localhost >/dev/null 2>&1; do i=$((i+1)); [ $i -gt 60 ] && { echo "Datenbank startet nicht"; exit 1; }; sleep 2; done
 # Auth und Storage legen beim Start ihre Tabellen an – darauf warten

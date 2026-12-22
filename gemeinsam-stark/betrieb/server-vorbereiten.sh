@@ -22,6 +22,15 @@ apt-get update -q
 apt-get upgrade -y -q
 apt-get install -y -q ca-certificates curl git openssl python3 age rsync unattended-upgrades ufw fail2ban
 
+# Auslagerungsspeicher (Swap) für kleine Server: schützt vor Abstürzen, wenn der Arbeitsspeicher knapp wird
+RAM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+if [ "$RAM_MB" -lt 6000 ] && ! swapon --show | grep -q .; then
+  echo "Arbeitsspeicher: $RAM_MB MB – richte 4 GB Auslagerungsspeicher ein."
+  fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  echo 'vm.swappiness=10' > /etc/sysctl.d/60-gemeinsam-stark.conf && sysctl -q -p /etc/sysctl.d/60-gemeinsam-stark.conf
+fi
+
 # Automatische Sicherheitsupdates
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'X'
 APT::Periodic::Update-Package-Lists "1";
