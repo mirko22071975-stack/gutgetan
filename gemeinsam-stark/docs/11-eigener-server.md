@@ -49,9 +49,20 @@ aktuelle netcup-Hilfe.
 | 9a. Tarif | – | Gemietet ist ein **VPS nano G11s**, nach Benchmarks und Angebotsbeiträgen vermutlich 2 vCore und 2 GB RAM. Das reicht für Test und Pilotgruppe (gemessen 625 MB im Ruhezustand), für den Umzug aller 46 Gruppen ist ein größerer Tarif ratsam |
 | 9. E-Mail | SCP → Firewall | Die netcup-Standardregel **„netcup Mail block“** sperrt ausgehend die Ports **25, 465 und 587**, also jeden Mailversand. Gesehen am 23.12.2026. Für die Bestätigungs-Mails eine eigene Regel **oberhalb** davon anlegen: ausgehend TCP 587 erlauben, möglichst nur zum Mailserver des eigenen Postfachs. Die Sperre für 25 und 465 bleibt bestehen. Eingehend lässt die netcup-Firewall standardmäßig alles durch („Accept all“); die eigentliche Eingangssperre übernimmt ufw auf dem Server |
 
-> **Noch nicht auf echter netcup-Hardware getestet:** `server-vorbereiten.sh` und `installieren.sh` wurden in einer
-> Testumgebung geprüft (11.10), aber noch nie auf einem echten, frischen Server. Deshalb vorher einen Snapshot anlegen
-> und bei der ersten Einrichtung eine zweite SSH-Sitzung offen lassen.
+> **Stand 23.12.2026:** `server-vorbereiten.sh` ist auf dem echten netcup-Server (VPS nano G11s, 1,9 GB RAM, 58 GB,
+> Ubuntu 24.04.5 BIOS Minimal) **erfolgreich gelaufen**. Geprüft wurden danach:
+> - Anmeldung nur mit Schlüssel, auch nach dem Neustart
+> - 4 GB Swap aktiv
+> - ufw aktiv mit 22, 80, 443/tcp und 443/udp
+> - Docker 29.10.2
+>
+> `installieren.sh` ist auf diesem Server noch nicht gelaufen, dafür fehlen noch Domain und Mail-Postfach.
+>
+> Erfahrungen aus der Einrichtung:
+> - In der SCP gab es kein Feld für den SSH-Schlüssel. Der Schlüssel wurde nach der ersten Anmeldung mit dem per Mail
+>   zugesandten Root-Passwort hinterlegt.
+> - Beim Image auf die Versionsnummer achten: 24.04.5, nicht 22.04.5.
+> - Hinweise auf „do-release-upgrade“ (26.04) ignorieren.
 
 ## 11.2 Erstmalige Einrichtung – Schritt für Schritt
 
