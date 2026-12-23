@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostPilot One Demo</title>
+<meta name="claude:search" content="Klickbare Browser-Demo der Social-Media-App PostPilot One. Man lädt ein Foto oder Video, wählt Plattformen, lässt plattformgerechte Texte erstellen, sieht eine Ampel-Prüfung und bereitet die Veröffentlichung vor. Aufgebaut wie eine Handy-App mit unterer Navigation in Dunkelblau und Türkis; ähnlich einem Content-Planer oder Social-Media-Manager.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f7f8,#061420);--surface:light-dark(#fff,#0c2131);--surface2:light-dark(#e8f1f3,#102a3c);
+--ink:light-dark(#0b1f2a,#e5f2f5);--muted:light-dark(#46616c,#9fbac4);--line:light-dark(#d3e2e6,#1d3a4c);
+--accent:light-dark(#0d7f75,#2dd4bf);--accent-ink:light-dark(#fff,#04211d);--navy:#0b2545;--petrol:#0f4c5c;
+--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#a16207,#facc15);--bad:light-dark(#b91c1c,#f87171);--grey:light-dark(#64748b,#94a3b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:17px;margin:0}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+button,.btn{font:inherit;font-size:16px;min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.danger{color:var(--bad)}
+.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 1px 3px rgb(0 0 0/.05)}
+.stack>*+*{margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface2);color:var(--ink);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.green{background:var(--ok)}.yellow{background:var(--warn)}.red{background:var(--bad)}.grey{background:var(--grey)}
+.pf{width:30px;height:30px;border-radius:9px;color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+/* Rahmen */
+.demo{background:var(--navy);color:#e5f2f5;font-size:14px;padding:8px max(16px,4vw);text-align:center}
+.demo b{color:#5eead4}
+.shell{display:grid;grid-template-columns:1fr;min-height:calc(100% - 37px)}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,4vw);background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.brand svg{width:36px;height:36px}
+main{padding:20px max(16px,4vw) 110px;max-width:1100px;width:100%;margin:0 auto}
+nav.side{display:none}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav.bottom a,nav.side a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);text-decoration:none;padding:8px 2px;min-height:56px;justify-content:center}
+nav a[aria-current=page]{color:var(--accent);font-weight:700}
+nav svg,.more svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.more{position:fixed;bottom:64px;right:8px;left:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px;z-index:7;box-shadow:0 8px 30px rgb(0 0 0/.2)}
+.more a{display:flex;flex-direction:row;gap:12px;align-items:center;padding:12px;min-height:48px;color:var(--ink);text-decoration:none;border-radius:12px;font-size:16px}
+@media(min-width:900px){
+ .shell{grid-template-columns:250px 1fr}
+ nav.bottom{display:none}
+ nav.side{display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:var(--surface);border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
+ nav.side a{flex-direction:row;font-size:16px;gap:12px;padding:10px 14px;min-height:48px;justify-content:flex-start;border-radius:12px;color:var(--ink)}
+ nav.side a[aria-current=page]{background:var(--surface2);color:var(--accent)}
+ main{padding-bottom:40px}
+ .hide-desk{display:none}
+}
+/* Übersicht */
+.hero{background:linear-gradient(135deg,var(--navy),var(--petrol));color:#fff;border-radius:24px;padding:clamp(20px,4vw,34px);display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:center}
+.hero h1{color:#fff}
+.hero p{color:#cfe7ec}
+.hero .primary{background:#2dd4bf;color:#04211d}
+.stat{font-size:34px;font-weight:700;line-height:1}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;text-align:left;width:100%;min-height:64px}
+.thumb{width:56px;height:56px;border-radius:12px;background:var(--surface2);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.steps{display:flex;gap:6px;margin:6px 0 16px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps span.on{background:var(--accent)}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:26px;text-align:center;background:var(--surface)}
+.preview{max-width:100%;max-height:340px;border-radius:16px;display:block;margin:0 auto;background:#000}
+.counter{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
+.counter.over{color:var(--bad);font-weight:700}
+.checks{display:grid;gap:8px;margin-top:10px}
+.check{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:10px;border-radius:12px;background:var(--surface2);font-size:15px}
+.check .dot{margin-top:7px}
+.check label{margin:4px 0 0;font-weight:500;font-size:14px;display:flex;gap:8px;align-items:center;grid-column:2}
+.check input[type=checkbox]{width:22px;height:22px}
+details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.status{font-size:14px;font-weight:600}
+.dialog{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dialog .card{max-width:480px;width:100%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;z-index:30;font-size:15px;max-width:calc(100% - 32px)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal div{min-height:74px;border:1px solid var(--line);border-radius:10px;padding:4px;font-size:12px;background:var(--surface)}
+.cal .today{border-color:var(--accent);border-width:2px}
+.cal .ev{display:block;border-radius:6px;padding:1px 4px;margin-top:2px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .hd{min-height:auto;border:0;background:none;text-align:center;font-weight:600;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="demo"><b>Demo-Version</b> – nichts wird wirklich veröffentlicht. Ihre Eingaben bleiben nur in diesem Browser. Verbesserungswünsche gern als Kommentar.</div>
+<div class="shell">
+  <nav class="side" id="side" aria-label="Hauptnavigation"></nav>
+  <div>
+    <header class="top">
+      <a class="brand" href="#uebersicht" aria-label="PostPilot One – Übersicht">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2545"/><stop offset="1" stop-color="#0f4c5c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><g stroke="#5eead4" stroke-width="3" stroke-linecap="round"><path d="M32 32 L32 10M32 32 L52 24M32 32 L46 50M32 32 L18 50M32 32 L12 24"/></g><g fill="#2dd4bf"><circle cx="32" cy="10" r="5"/><circle cx="52" cy="24" r="5"/><circle cx="46" cy="50" r="5"/><circle cx="18" cy="50" r="5"/><circle cx="12" cy="24" r="5"/></g><circle cx="32" cy="32" r="10" fill="#fff"/><path d="M29 27.5 L37 32 L29 36.5Z" fill="#0f4c5c"/></svg>
+        PostPilot One
+      </a>
+      <a class="btn primary hide-desk" href="#erstellen">+ Schnell</a>
+    </header>
+    <main id="main" tabindex="-1"><p>Die Demo wird geladen …</p></main>
+  </div>
+</div>
+<nav class="bottom" id="bottom" aria-label="Hauptnavigation mobil"></nav>
+<div id="layer"></div>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

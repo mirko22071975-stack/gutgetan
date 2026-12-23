@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostPilot One einrichten</title>
+<meta name="claude:search" content="Schritt-für-Schritt-Anleitung zum Einrichten der App PostPilot One auf einem gemieteten Linux-Server mit einem Windows-Laptop. Man hakt Schritte ab und kopiert Befehle per Knopfdruck in PowerShell. Checkliste in Dunkelblau und Türkis mit nummerierten Schritten, ähnlich einem Installationsassistenten.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7f8,#061420);--card:light-dark(#fff,#0c2131);--soft:light-dark(#e8f1f3,#102a3c);--ink:light-dark(#0b1f2a,#e5f2f5);--muted:light-dark(#46616c,#9fbac4);--line:light-dark(#d3e2e6,#1d3a4c);--accent:light-dark(#0d7f75,#2dd4bf);--accent-ink:light-dark(#fff,#04211d);--warn:light-dark(#8a5a00,#facc15);--warnbg:light-dark(#fff6dc,#2a2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:linear-gradient(135deg,#0b2545,#0f4c5c);color:#fff;padding:clamp(24px,5vw,48px) max(16px,5vw)}
+header h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 10px}
+header p{margin:0;color:#cfe7ec;max-width:62ch}
+.bar{height:10px;border-radius:5px;background:rgb(255 255 255/.2);margin-top:18px;max-width:520px;overflow:hidden}
+.bar span{display:block;height:100%;background:#2dd4bf;width:0;transition:width .3s}
+#prog{font-size:15px;color:#cfe7ec;margin-top:6px}
+main{max-width:860px;margin:0 auto;padding:24px max(16px,4vw) 60px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+.step.done{opacity:.6}
+.head{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;display:flex;align-items:center;justify-content:center}
+.step.done .num{background:var(--soft);color:var(--muted)}
+h2{font-size:21px;margin:6px 0 4px}
+ol,ul{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+.cmd{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.cmd code{flex:1;background:#06222e;color:#d6f5ef;border-radius:12px;padding:12px 14px;font:15px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre}
+button{font:inherit;font-size:16px;min-height:48px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.copy{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600;flex:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.done-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600}
+.done-row input{width:26px;height:26px;accent-color:var(--accent)}
+.note{background:var(--warnbg);border-left:4px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px}
+.tip{background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:15px;background:var(--card)}
+h3{font-size:18px;margin:16px 0 4px}
+.addr{font-size:clamp(18px,3vw,24px);font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b2545;color:#fff;padding:10px 18px;border-radius:12px;display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>PostPilot One auf Ihrem Server einrichten</h1>
+  <p>Server 62.83.192.46 bei netcup · Windows-Laptop · ca. 30–45 Minuten. Arbeiten Sie die Schritte der Reihe nach ab und haken Sie jeden ab.</p>
+  <p style="background:#facc15;color:#1a1300;border-radius:10px;padding:10px 14px;margin-top:14px;font-weight:600">Pausiert (23.12.2026): Dieser Server ist für „Gemeinsam Stark“ reserviert. Diese Anleitung nur auf einem eigenen, neuen Server für PostPilot One verwenden.</p>
+  <div class="bar" aria-hidden="true"><span id="fill"></span></div>
+  <div id="prog">0 von 8 Schritten erledigt</div>
+</header>
+<main id="steps"></main>
+<div id="toast" role="status"></div>
+<script>
+{
+const IP = "62.83.192.46";
+const URL_APP = "https://62-83-192-46.sslip.io";
+const S = "bash ~/gutgetan/postpilot-one/deploy/oracle/postpilot.sh";
+const cmd = (c) => `<div class="cmd"><code>${c.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</code><button class="copy" data-c="${encodeURIComponent(c)}">Kopieren</button></div>`;
+const steps = [
+  ["Vorbereiten", `<ul><li>Laptop an den Strom, stabile Internetverbindung.</li><li>Passwortmanager öffnen (oder einen Zettel, der danach sicher verwahrt wird).</li><li>Handy bereitlegen.</li></ul>
+    <p>Mit diesem Server wird nichts auf Ihrem Laptop installiert. Der Laptop dient nur als „Fernbedienung“.</p>`],
+  ["Ubuntu auf dem Server installieren", `<ol>
+    <li>Im Browser öffnen: <a href="https://www.servercontrolpanel.de/SCP/">servercontrolpanel.de/SCP</a> und anmelden.</li>
+    <li>Oben bei „Einen Server auswählen“ Ihren Server <b>v2202612485767583806</b> wählen.</li>
+    <li>Im Menü des Servers auf <b>Medien</b> klicken, dann auf <b>Images</b>.</li>
+    <li><b>Ubuntu 24.04</b> auswählen (nicht „Minimal“, falls es beides gibt).</li>
+    <li>In den Optionen:
+      <ul><li>Partitionierung: eine große Partition (Standard lassen).</li>
+      <li>SSH-Schlüssel: auswählen, falls Sie einen angelegt haben.</li>
+      <li><b>Root-Passwort</b>: festlegen bzw. das angezeigte <b>sofort im Passwortmanager speichern</b>.</li></ul></li>
+    <li>Installation starten und warten, bis sie fertig ist (meist 5–10 Minuten; netcup zeigt den Fortschritt an).</li></ol>
+    <div class="note">Die Neuinstallation löscht alles auf dem Server. Bei Ihrem neuen Server ist das kein Problem.</div>`],
+  ["PowerShell öffnen", `<ol><li><kbd>Windows-Taste</kbd> drücken.</li><li><b>PowerShell</b> eintippen und <kbd>Enter</kbd> drücken.</li><li>Es öffnet sich ein dunkles Fenster mit blinkendem Strich.</li></ol>
+    <div class="tip"><b>Einfügen in PowerShell:</b> Rechtsklick in das Fenster (oder <kbd>Strg</kbd>+<kbd>V</kbd>). Danach immer <kbd>Enter</kbd> drücken.</div>`],
+  ["Mit dem Server verbinden", `${cmd("ssh root@" + IP)}
+    <ol><li>Befehl kopieren, in PowerShell einfügen, <kbd>Enter</kbd>.</li>
+    <li>Frage „Are you sure you want to continue connecting?“ → <b>yes</b> eintippen, <kbd>Enter</kbd>.</li>
+    <li>Root-Passwort einfügen (Rechtsklick) – <b>es erscheinen keine Zeichen, das ist normal</b> – dann <kbd>Enter</kbd>.</li></ol>
+    <p>Geschafft, wenn die Zeile mit <code>root@…:~#</code> beginnt.</p>
+    <div class="note">Meldung „REMOTE HOST IDENTIFICATION HAS CHANGED“? Dann diesen Befehl ausführen und danach erneut verbinden:</div>${cmd("ssh-keygen -R " + IP)}`],
+  ["PostPilot One installieren", `<p>Die drei Befehle <b>einzeln nacheinander</b> kopieren, einfügen, <kbd>Enter</kbd> – jeweils warten, bis wieder <code>root@…:~#</code> erscheint.</p>
+    <h3>1. Werkzeug installieren</h3>${cmd("apt-get update && apt-get install -y git")}
+    <h3>2. App herunterladen</h3>${cmd("git clone --depth 1 -b claude/admiring-tesla-01o6r1 https://github.com/mirko22071975-stack/gutgetan.git ~/gutgetan")}
+    <h3>3. Einrichten (dauert 10–20 Minuten)</h3>${cmd(S + " installieren")}
+    <p>Es laufen viele Zeilen durch – das ist normal. <b>Fenster nicht schließen</b>, Laptop nicht zuklappen.</p>
+    <p>Fertig, wenn ein Kasten erscheint mit „PostPilot One läuft“ und Ihrer Adresse.</p>`],
+  ["App auf dem Handy öffnen und Konto anlegen", `<p>Auf dem Handy diese Adresse öffnen:</p><p class="addr">${URL_APP}</p>
+    <ol><li><b>Registrieren</b>: E-Mail und ein langes Passwort (im Passwortmanager speichern).</li>
+    <li>App auf den Home-Bildschirm holen – <b>iPhone (Safari)</b>: Teilen-Symbol → „Zum Home-Bildschirm“. <b>Android (Chrome)</b>: Menü ⋮ → „App installieren“.</li></ol>
+    <div class="tip">Seite lädt nicht? 1–2 Minuten warten (das Sicherheitszertifikat wird beim ersten Aufruf geholt) und neu laden. Hilft das nicht: siehe „Wenn etwas hakt“ unten.</div>`],
+  ["Registrierung für Fremde sperren", `<p>Zurück in PowerShell am Laptop:</p>${cmd(S + " registrierung-aus")}<p>Ab jetzt kann sich niemand sonst ein Konto anlegen. Ihr eigenes Konto funktioniert weiter.</p>`],
+  ["Schlüssel sichern und abmelden", `${cmd("cat ~/gutgetan/postpilot-one/.env")}
+    <ol><li>Die angezeigten Zeilen mit der Maus markieren, Rechtsklick (kopiert), im Passwortmanager als neue Notiz „PostPilot Server-Schlüssel“ einfügen.</li>
+    <li>Nie per E-Mail, WhatsApp oder Chat verschicken – auch nicht an mich.</li></ol>
+    <p>Zum Schluss abmelden:</p>${cmd("exit")}`],
+];
+const KEY = "pp-anleitung-netcup";
+let done = []; try { done = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+const main = document.getElementById("steps");
+main.innerHTML = steps.map(([t, b], i) => `<section class="step" id="s${i}"><div class="head"><div class="num">${i + 1}</div><div style="flex:1"><h2>${t}</h2>${b}
+  <label class="done-row"><input type="checkbox" id="c${i}" data-i="${i}"> Erledigt</label></div></div></section>`).join("") + `
+  <section class="step"><h2>Wenn etwas hakt</h2><ul>
+  <li><b>Läuft alles?</b> In PowerShell (verbunden mit dem Server):</li></ul>${cmd(S + " status")}
+  <ul><li><b>Fehlerprotokoll anzeigen:</b></li></ul>${cmd(S + " protokoll")}
+  <ul><li><b>Seite lädt auch nach 5 Minuten nicht:</b> Im Server-Control-Panel unter „Firewall Policys“ prüfen, ob Port 80 und 443 erlaubt sind – oder mir Bescheid geben.</li>
+  <li><b>Fehlermeldung:</b> Foto vom PowerShell-Fenster an mich schicken (ohne Passwörter).</li></ul></section>`;
+function update() {
+  steps.forEach((_, i) => { const on = done.includes(i); document.getElementById("c" + i).checked = on; document.getElementById("s" + i).classList.toggle("done", on); });
+  document.getElementById("fill").style.width = (done.length / steps.length) * 100 + "%";
+  document.getElementById("prog").textContent = `${done.length} von ${steps.length} Schritten erledigt`;
+}
+main.addEventListener("change", (e) => {
+  const i = +e.target.dataset.i; if (isNaN(i)) return;
+  done = e.target.checked ? [...new Set([...done, i])] : done.filter((x) => x !== i);
+  try { localStorage.setItem(KEY, JSON.stringify(done)); } catch {}
+  update();
+  if (e.target.checked && document.getElementById("s" + (i + 1))) document.getElementById("s" + (i + 1)).scrollIntoView({ behavior: "smooth", block: "start" });
+});
+main.addEventListener("click", async (e) => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const text = decodeURIComponent(b.dataset.c);
+  try { await navigator.clipboard.writeText(text); b.textContent = "Kopiert ✓"; }
+  catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Markiert – Strg+C"; }
+  setTimeout(() => (b.textContent = "Kopieren"), 2500);
+});
+update();
+}
+</script>
+</body>
+</html>
