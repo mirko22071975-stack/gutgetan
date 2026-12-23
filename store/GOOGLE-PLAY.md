@@ -1,5 +1,6 @@
 # Gutgetan im Google Play Store veröffentlichen
 
+Die Schritt-für-Schritt-Liste für die Play Console steht in `PLAY-CONSOLE-SCHRITTE.md`.
 Diese Anleitung enthält alle Texte, Bilder und Antworten für die Google Play Console. Die Texte
 kannst du direkt kopieren.
 
@@ -47,7 +48,7 @@ Gutgetan – Energiekompass
 **Kurzbeschreibung** (max. 80 Zeichen):
 
 ```
-Essen, Energie & Befinden sanft festhalten – für Pacing bei Long COVID & ME/CFS
+Essen, Energie & Befinden sanft festhalten – für Pacing im Alltag
 ```
 
 **Vollständige Beschreibung** (max. 4000 Zeichen):
