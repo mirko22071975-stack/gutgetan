@@ -47,7 +47,7 @@ aktuelle netcup-Hilfe.
 | 7. Erste Anmeldung | PowerShell | `ssh root@IP-ADRESSE`. Die IP-Adresse steht in der SCP |
 | 8. Snapshot | SCP → Snapshots | Vor `server-vorbereiten.sh` und vor jedem größeren Update einen Snapshot anlegen. Ein Snapshot **ersetzt keine Sicherung**, er liegt beim selben Anbieter |
 | 9a. Tarif | – | Gemietet ist ein **VPS nano G11s**, nach Benchmarks und Angebotsbeiträgen vermutlich 2 vCore und 2 GB RAM. Das reicht für Test und Pilotgruppe (gemessen 625 MB im Ruhezustand), für den Umzug aller 46 Gruppen ist ein größerer Tarif ratsam |
-| 9. E-Mail | – | Für Bestätigungs-Mails wird ein SMTP-Postfach gebraucht (Port 587 oder 465). netcup sperrt standardmäßig ausgehenden Mail-Spam-Verkehr; der direkte Versand über Port 25 ist deshalb nicht vorgesehen und auch nicht nötig |
+| 9. E-Mail | SCP → Firewall | Die netcup-Standardregel **„netcup Mail block“** sperrt ausgehend die Ports **25, 465 und 587**, also jeden Mailversand. Gesehen am 23.12.2026. Für die Bestätigungs-Mails eine eigene Regel **oberhalb** davon anlegen: ausgehend TCP 587 erlauben, möglichst nur zum Mailserver des eigenen Postfachs. Die Sperre für 25 und 465 bleibt bestehen. Eingehend lässt die netcup-Firewall standardmäßig alles durch („Accept all“); die eigentliche Eingangssperre übernimmt ufw auf dem Server |
 
 > **Noch nicht auf echter netcup-Hardware getestet:** `server-vorbereiten.sh` und `installieren.sh` wurden in einer
 > Testumgebung geprüft (11.10), aber noch nie auf einem echten, frischen Server. Deshalb vorher einen Snapshot anlegen
