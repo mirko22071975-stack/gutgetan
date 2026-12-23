@@ -92,13 +92,13 @@ Open Food Facts. Teilen, Sicherung, PDF und Feedback löst die Person selbst üb
 
 ### B8. Gesundheits-Apps
 Ankreuzen:
-- ☑ **Ernährung und Gewichtsmanagement**
-- ☑ **Schlafmanagement**
-- ☑ **Stressbewältigung, Entspannung, Achtsamkeit**
+- ☑ **Ernährungs- und Gewichtskontrolle**
+- ☑ **Schlafanalyse**
+- ☑ **Stressmanagement, Entspannung, geistige Leistungsfähigkeit**
+- ☑ **Krankheits- und Beschwerdemanagement** (Beschwerden, Crash/PEM, Pacing, Arztgespräch)
 
-Nicht ankreuzen: Medizinprodukt, klinische Anwendung, Health Connect.
-Falls Google bei „Verwaltung von Krankheiten und Beschwerden“ nachfragt oder die Prüfung es
-verlangt, kann man es später ergänzen.
+Nicht ankreuzen: Aktivität und Fitness, klinische Entscheidungsunterstützung, Medizinprodukte,
+psychische Gesundheit, Medikations- und Behandlungsmanagement, Forschungsstudien.
 
 ### B9. Weitere Erklärungen
 | Frage | Antwort |
