@@ -4,7 +4,7 @@
 
 | # | Punkt | Warum nötig |
 |---|---|---|
-| 1 | Hosting-Anbieter + Domain | Öffentliche HTTPS-Instanz ist Voraussetzung für alle Plattform-Prüfungen (Google, Meta, TikTok, Pinterest) |
+| 1 | Hosting-Anbieter + Domain – **Stand 23.12.2026:** Der netcup-Server 62.83.192.46 ist für „Gemeinsam Stark“ reserviert (Entscheidung Mirko). PostPilot One braucht einen eigenen Server; dort nicht installieren, sonst Konflikt um Ports 80/443 | Öffentliche HTTPS-Instanz ist Voraussetzung für alle Plattform-Prüfungen (Google, Meta, TikTok, Pinterest) |
 | 2 | Datenbank: eigener PostgreSQL auf dem Server oder Supabase (EU) | Produktion nicht mit PGlite (nur ein Prozess, nur für Entwicklung) |
 | 3 | KI-Anbieter (optional): Anthropic-API-Schlüssel + Ausgabenlimit | Ohne Schlüssel arbeitet die App mit Vorlagen ohne KI |
 | 4 | Entwicklerkonten: Google Cloud (YouTube), Pinterest, später Meta, TikTok | Eigene Zugangsdaten nötig, Einrichtung siehe [API-EINRICHTUNG.md](API-EINRICHTUNG.md) |

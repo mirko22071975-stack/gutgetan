@@ -1,5 +1,7 @@
 # PostPilot One auf einem netcup-Server einrichten
 
+> **Wichtig (23.12.2026):** Der Server 62.83.192.46 ist für die App „Gemeinsam Stark“ reserviert. PostPilot One nur auf einem **eigenen, frischen** Server installieren – zwei Apps mit eigenem Webserver auf Port 80/443 stören sich gegenseitig.
+
 Dauer: ca. 30–45 Minuten. Sie brauchen einen Computer (Windows oder Mac) und Ihr Handy.
 
 > Bezeichnungen in den netcup-Oberflächen können sich ändern – dann nach dem sinngemäßen Begriff suchen.
