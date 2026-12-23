@@ -20,7 +20,8 @@ set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get upgrade -y -q
-apt-get install -y -q ca-certificates curl git openssl python3 age rsync unattended-upgrades ufw fail2ban
+apt-get install -y -q ca-certificates curl git openssl python3 age rsync unattended-upgrades ufw fail2ban cron nano
+systemctl enable --now cron  # für die tägliche Datensicherung (fehlt in Minimal-Images)
 
 # Auslagerungsspeicher (Swap) für kleine Server: schützt vor Abstürzen, wenn der Arbeitsspeicher knapp wird
 RAM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
