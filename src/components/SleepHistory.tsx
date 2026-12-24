@@ -11,7 +11,7 @@ import { locale, t, tk } from '../i18n';
 
 const WD = [tk("So"), tk("Mo"), tk("Di"), tk("Mi"), tk("Do"), tk("Fr"), tk("Sa")];
 
-type Cell = { on: boolean; text?: string; a11y: string };
+type Cell = { on: boolean; text?: string; icon?: keyof typeof MaterialCommunityIcons.glyphMap; a11y: string };
 type Strip = { key: string; label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; tint: string; cells: Cell[]; summary: string };
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -52,6 +52,7 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
       tint: colors.protein,
       cells: rows.map(({ d, l }) => ({
         on: !!l.routine?.length,
+        icon: l.routine?.length ? 'check-bold' : undefined,
         a11y: l.routine?.length ? `${dayName(d)}: ${l.routine.map((x) => t(x)).join(', ')}` : `${dayName(d)}: ${t("keine Angabe")}`,
       })),
       summary: `${days(routineDays.length)} · ${t("meist: {0}", t(top))}`,
@@ -89,8 +90,10 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
       tint: colors.fat,
       cells: rows.map(({ d, l }) => {
         const has = l.bedTime !== undefined || l.wakeTime !== undefined;
+        const shown = l.bedTime ?? l.wakeTime;
         return {
           on: has,
+          text: shown !== undefined ? hhmm(shown) : undefined,
           a11y: has
             ? `${dayName(d)}: ${l.bedTime !== undefined ? hhmm(l.bedTime) : '?'} – ${l.wakeTime !== undefined ? hhmm(l.wakeTime) : '?'}`
             : `${dayName(d)}: ${t("keine Angabe")}`,
@@ -110,6 +113,7 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
       tint: colors.gold,
       cells: rows.map(({ d, late }) => ({
         on: late.length > 0,
+        icon: late.length ? 'coffee' : undefined,
         a11y: `${dayName(d)}: ${late.length ? late.map((x) => `${x.name} ${hhmm(x.time)}`).join(', ') : t("nichts spät am Tag")}`,
       })),
       summary: n ? days(n) : t("an keinem Tag"),
@@ -154,7 +158,13 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
                     opacity: grow.interpolate({ inputRange: [start, start + 0.4], outputRange: [0, c.on ? 1 : 0.5], extrapolate: 'clamp' }),
                   }}
                 >
-                  {c.text ? <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: fs(13) }}>{c.text}</Text> : null}
+                  {c.text ? (
+                    <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.onPrimary, fontWeight: '700', fontSize: fs(c.text.length > 3 ? 11 : 13), paddingHorizontal: 2 }}>
+                      {c.text}
+                    </Text>
+                  ) : c.icon ? (
+                    <MaterialCommunityIcons name={c.icon} size={fs(15)} color={colors.onPrimary} />
+                  ) : null}
                 </Animated.View>
               );
             })}
@@ -162,6 +172,9 @@ export function SleepHistory({ logs, diary, modules }: { logs: Logs; diary: Diar
           <Text style={[styles.muted, { marginTop: 5, lineHeight: fs(18) }]}>{s.summary}</Text>
         </View>
       ))}
+      <Text style={[styles.muted, { marginTop: 12, fontSize: fs(13), lineHeight: fs(18) }]}>
+        {t("Farbig = an diesem Tag eingetragen. Die Farben bewerten nichts.")}
+      </Text>
       {insights.length > 0 && (
         <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: colors.primarySoft, gap: 6 }}>
           {insights.map((x) => (

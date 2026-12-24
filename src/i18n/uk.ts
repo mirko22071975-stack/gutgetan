@@ -1081,5 +1081,6 @@ const d: Record<string, string> = {
   "Kurze Nachricht an Mirko – so weiß er, wer dabei ist": "Коротке повідомлення Мірко – щоб він знав, хто бере участь",
   "Kalorien & Mahlzeiten": "Калорії та страви",
   "kein Eintrag": "немає запису",
+  "Farbig = an diesem Tag eingetragen. Die Farben bewerten nichts.": "Кольорове = цього дня є запис. Кольори нічого не оцінюють.",
 };
 export default d;

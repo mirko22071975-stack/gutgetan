@@ -227,7 +227,7 @@ export function SymptomSummary({ logs, range }: { logs: Logs; range: 14 | 30 }) 
               style={{
                 height: '100%',
                 borderRadius: 4,
-                backgroundColor: colors.over,
+                backgroundColor: colors.muted,
                 opacity: 0.8,
                 width: grow.interpolate({
                   inputRange: [0, Math.min(0.5, i * 0.08), 1],

@@ -1069,5 +1069,6 @@ const d: Record<string, string> = {
   "Kurze Nachricht an Mirko – so weiß er, wer dabei ist": "Short message to Mirko – so he knows who's taking part",
   "Kalorien & Mahlzeiten": "Calories & meals",
   "kein Eintrag": "no entry",
+  "Farbig = an diesem Tag eingetragen. Die Farben bewerten nichts.": "Coloured = recorded on that day. The colours don't rate anything.",
 };
 export default d;
