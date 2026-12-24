@@ -222,7 +222,6 @@ const d: Record<string, string> = {
   "Schön, dass du wieder da bist!": "Хорошо, что ты снова здесь!",
   "Lücken sind völlig in Ordnung – du musst nichts nachtragen. Fang einfach bei heute an.": "Пропуски – это совершенно нормально, ничего не нужно дописывать. Просто начни с сегодняшнего дня.",
   "Hinweis schließen": "Закрыть подсказку",
-  "Dein Wochenrückblick": "Твой обзор недели",
   "Aus deiner Schatzkiste": "Из твоей шкатулки сокровищ",
   "Am {0}. {1} hat dir gutgetan: „{2}“": "{0} {1} тебе было хорошо от: «{2}»",
   "Vielleicht ist heute etwas Ähnliches möglich – in deinem Tempo. Und wenn nicht, ist Ruhe genau richtig.": "Может быть, сегодня получится что-то похожее – в твоём темпе. А если нет, отдых – именно то, что нужно.",

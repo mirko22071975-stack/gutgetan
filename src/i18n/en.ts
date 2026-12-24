@@ -222,7 +222,6 @@ const d: Record<string, string> = {
   "Schön, dass du wieder da bist!": "Nice to have you back!",
   "Lücken sind völlig in Ordnung – du musst nichts nachtragen. Fang einfach bei heute an.": "Gaps are completely fine – you don't need to fill anything in. Just start with today.",
   "Hinweis schließen": "Close note",
-  "Dein Wochenrückblick": "Your weekly review",
   "Aus deiner Schatzkiste": "From your treasure chest",
   "Am {0}. {1} hat dir gutgetan: „{2}“": "On {0} {1}, this did you good: “{2}”",
   "Vielleicht ist heute etwas Ähnliches möglich – in deinem Tempo. Und wenn nicht, ist Ruhe genau richtig.": "Maybe something similar is possible today – at your own pace. And if not, rest is exactly right.",

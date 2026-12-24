@@ -1,18 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { addDays, dateKey } from '../calc';
-import { weekStart, weekSummary } from '../insights';
+import { dateKey } from '../calc';
 import { useTheme } from '../theme';
 import { DayLog, Logs, Profile } from '../types';
 import { BackupData } from '../backup';
 import { BackupHint, backupDue } from './BackupHint';
 import { QuickCheckin } from './QuickCheckin';
 import { TreasureHint } from './TreasureHint';
-import { WeeklyReview } from './WeeklyReview';
 import { t } from '../i18n';
 
-/** Willkommen zurück, Wochenrückblick, Kurz-Check-in und Schatzkisten-Hinweis –
+/** Willkommen zurück, Kurz-Check-in und Schatzkisten-Hinweis –
  *  genutzt im Tagebuch und oben auf der Startseite. */
 export function TodayTop({
   day,
@@ -40,13 +38,9 @@ export function TodayTop({
 }) {
   const { colors, styles } = useTheme();
   const isToday = dateKey(day) === dateKey(new Date());
-  const thisWeek = weekStart(new Date());
-  const thisWeekKey = dateKey(thisWeek);
-  const lastWeek = weekSummary(logs, addDays(thisWeek, -7), profile.plans ?? []);
-  const showReview = profile.weekReviewSeen !== thisWeekKey && lastWeek.daysWithEntries > 0;
-  // nur einen Hinweis zur Zeit – Sicherung erst, wenn Willkommen/Rückblick nicht da sind
+  // nur einen Hinweis zur Zeit – Sicherung erst, wenn Willkommen nicht da ist
   const entryDays = Object.values(logs).filter((l) => l && Object.keys(l).length > 0).length;
-  const showBackup = isToday && !!getBackup && welcomeBack <= 0 && !showReview && backupDue(profile, entryDays);
+  const showBackup = isToday && !!getBackup && welcomeBack <= 0 && backupDue(profile, entryDays);
 
   return (
     <>
@@ -72,14 +66,6 @@ export function TodayTop({
             <Ionicons name="close" size={20} color={colors.muted} />
           </Pressable>
         </View>
-      )}
-
-      {isToday && showReview && (
-        <WeeklyReview
-          summary={lastWeek}
-          title={t("Dein Wochenrückblick")}
-          onClose={() => setProfile((p) => ({ ...p, weekReviewSeen: thisWeekKey }))}
-        />
       )}
 
       {showBackup && getBackup && <BackupHint profile={profile} setProfile={setProfile} getBackup={getBackup} />}
