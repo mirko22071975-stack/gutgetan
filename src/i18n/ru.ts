@@ -535,7 +535,6 @@ const d: Record<string, string> = {
   "Wochenbericht teilen": "Поделиться недельным отчётом",
   "Essen & Trinken": "Еда и напитки",
   "Trinken – 7 Tage": "Питьё – 7 дней",
-  "Kalorien – 7 Tage": "Калории – 7 дней",
   "Ø {0} kcal an {1} erfassten {2} · Ziel {3} kcal": "Ø {0} ккал за {1} записанных {2} · цель {3} ккал",
   "Tagen": "дней",
   "Noch keine Einträge in dieser Woche.": "На этой неделе ещё нет записей.",
@@ -1055,7 +1054,6 @@ const d: Record<string, string> = {
   "Eiweiß {0} g · Kohlenhydrate {1} g · Fett {2} g": "Белки {0} г · Углеводы {1} г · Жиры {2} г",
   "Weniger anzeigen": "Показать меньше",
   "Alle {0} Tage anzeigen": "Показать все {0} дней",
-  "Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.": "Полоска показывает долю твоей дневной цели {0} ккал.",
   "Was kommt heute in meine Schatzkiste? Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.": "Что сегодня попадёт в мою шкатулку сокровищ? Мелочи важны – перерыв, разговор, еда.",
   "Schatzkiste öffnen, {0} Schätze": "Открыть шкатулку сокровищ, сокровищ: {0}",
   "Heute in deiner Schatzkiste": "Сегодня в твоей шкатулке сокровищ",
@@ -1082,5 +1080,7 @@ const d: Record<string, string> = {
   "Kopieren hat nicht geklappt. Du kannst die Adresse oben auch gedrückt halten und markieren.": "Копирование не удалось. Можно также удерживать адрес выше, чтобы выделить его.",
   "Tipp: Klappt das Senden nicht, liegt es meist an den Mail-Einstellungen des Handys. Dann hilft „Adresse kopieren“.": "Совет: если отправка не работает, причина обычно в настройках почты телефона. Тогда поможет «Скопировать адрес».",
   "Kurze Nachricht an Mirko – so weiß er, wer dabei ist": "Короткое сообщение Мирко – чтобы он знал, кто участвует",
+  "Kalorien & Mahlzeiten": "Калории и блюда",
+  "kein Eintrag": "нет записи",
 };
 export default d;

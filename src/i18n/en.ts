@@ -535,7 +535,6 @@ const d: Record<string, string> = {
   "Wochenbericht teilen": "Share weekly report",
   "Essen & Trinken": "Food & drink",
   "Trinken – 7 Tage": "Drinking – 7 days",
-  "Kalorien – 7 Tage": "Calories – 7 days",
   "Ø {0} kcal an {1} erfassten {2} · Ziel {3} kcal": "Ø {0} kcal on {1} logged {2} · goal {3} kcal",
   "Tagen": "days",
   "Noch keine Einträge in dieser Woche.": "No entries this week yet.",
@@ -1043,7 +1042,6 @@ const d: Record<string, string> = {
   "Eiweiß {0} g · Kohlenhydrate {1} g · Fett {2} g": "Protein {0} g · Carbs {1} g · Fat {2} g",
   "Weniger anzeigen": "Show less",
   "Alle {0} Tage anzeigen": "Show all {0} days",
-  "Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.": "The bar shows the share of your daily goal of {0} kcal.",
   "Was kommt heute in meine Schatzkiste? Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.": "What goes into my treasure chest today? Small things count – a break, a conversation, a meal.",
   "Schatzkiste öffnen, {0} Schätze": "Open treasure chest, {0} treasures",
   "Heute in deiner Schatzkiste": "In your treasure chest today",
@@ -1070,5 +1068,7 @@ const d: Record<string, string> = {
   "Kopieren hat nicht geklappt. Du kannst die Adresse oben auch gedrückt halten und markieren.": "Copying didn't work. You can also press and hold the address above to select it.",
   "Tipp: Klappt das Senden nicht, liegt es meist an den Mail-Einstellungen des Handys. Dann hilft „Adresse kopieren“.": "Tip: If sending doesn't work, it's usually the phone's mail settings. Then “Copy address” helps.",
   "Kurze Nachricht an Mirko – so weiß er, wer dabei ist": "Short message to Mirko – so he knows who's taking part",
+  "Kalorien & Mahlzeiten": "Calories & meals",
+  "kein Eintrag": "no entry",
 };
 export default d;

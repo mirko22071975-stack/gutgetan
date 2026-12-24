@@ -230,7 +230,7 @@ export function HistoryScreen({
       </Card>
 
       {!quiet && (<>
-      <Card title={t("Kalorien – 7 Tage")} icon="pie-chart">
+      <Card title={t("Kalorien & Mahlzeiten")} icon="pie-chart">
         <Text style={[styles.muted, { marginBottom: 16 }]}>
           {logged.length
             ? t("Ø {0} kcal an {1} erfassten {2} · Ziel {3} kcal", avg, logged.length, logged.length === 1 ? t("Tag") : t("Tagen"), goal)
@@ -249,7 +249,14 @@ export function HistoryScreen({
             }}
           />
           {days.map((x, i) => (
-            <View key={x.d.toISOString()} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+            <Pressable
+              key={x.d.toISOString()}
+              onPress={onOpenDay && x.logged ? () => onOpenDay(x.d) : undefined}
+              disabled={!onOpenDay || !x.logged}
+              accessibilityRole="button"
+              accessibilityLabel={`${t(WD[x.d.getDay()])}, ${x.logged ? t("{0} kcal", x.kcal) : t("kein Eintrag")}`}
+              style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}
+            >
               <Animated.View
                 style={{
                   width: '70%',
@@ -258,7 +265,7 @@ export function HistoryScreen({
                   backgroundColor: x.kcal > goal ? colors.over : colors.primary,
                 }}
               />
-            </View>
+            </Pressable>
           ))}
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
@@ -269,9 +276,9 @@ export function HistoryScreen({
             </View>
           ))}
         </View>
-      </Card>
-
-      <Card title={t("Tage mit Mahlzeiten")} icon="calendar">
+        <Text style={[styles.label, { marginTop: 20, marginBottom: 2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+          {t("Tage mit Mahlzeiten")}
+        </Text>
         {recent.length === 0 && <Text style={styles.muted}>{t("Noch keine Mahlzeiten eingetragen.")}</Text>}
         {recent.slice(0, showAllDays ? recent.length : 7).map(({ k, t: it }, i, arr) => {
           const [y, m, d] = k.split('-');
@@ -282,7 +289,6 @@ export function HistoryScreen({
               : k === dateKey(addDays(new Date(), -1))
                 ? t("Gestern")
                 : date.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
-          const share = goal > 0 ? Math.min(1, it.kcal / goal) : 0;
           return (
             <Pressable
               key={k}
@@ -291,17 +297,13 @@ export function HistoryScreen({
               accessibilityRole="button"
               accessibilityLabel={`${t("{0} im Tagebuch öffnen", label)}, ${t("{0} kcal", Math.round(it.kcal))}`}
               style={({ pressed }) => [
-                { paddingVertical: 10, gap: 6, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: colors.border, opacity: pressed ? 0.6 : 1 },
+                { paddingVertical: 8, gap: 2, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: colors.border, opacity: pressed ? 0.6 : 1 },
               ]}
             >
               <View style={[styles.row, { gap: 8 }]}>
                 <Text style={[styles.text, { fontWeight: '600', flex: 1 }]}>{label}</Text>
                 <Text style={[styles.text, { fontWeight: '700' }]}>{t("{0} kcal", Math.round(it.kcal))}</Text>
                 {onOpenDay && <Ionicons name="chevron-forward" size={16} color={colors.muted} />}
-              </View>
-              {/* dünner Balken: Anteil am Tagesziel */}
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' }}>
-                <View style={{ width: `${share * 100}%`, height: 6, borderRadius: 3, backgroundColor: it.kcal > goal ? colors.over : colors.primary }} />
               </View>
               <Text style={styles.muted}>{t("Eiweiß {0} g · Kohlenhydrate {1} g · Fett {2} g", it.protein.toFixed(0), it.carbs.toFixed(0), it.fat.toFixed(0))}</Text>
             </Pressable>
@@ -314,7 +316,6 @@ export function HistoryScreen({
             </Text>
           </Pressable>
         )}
-        {recent.length > 0 && goal > 0 && <Text style={[styles.muted, { marginTop: 8 }]}>{t("Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.", goal)}</Text>}
       </Card>
       </>)}
       <Text style={[styles.muted, { textAlign: 'center' }]}>

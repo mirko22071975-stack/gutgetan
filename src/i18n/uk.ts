@@ -535,7 +535,6 @@ const d: Record<string, string> = {
   "Wochenbericht teilen": "Поділитися тижневим звітом",
   "Essen & Trinken": "Їжа та напої",
   "Trinken – 7 Tage": "Пиття – 7 днів",
-  "Kalorien – 7 Tage": "Калорії – 7 днів",
   "Ø {0} kcal an {1} erfassten {2} · Ziel {3} kcal": "Ø {0} ккал за {1} записаних {2} · мета {3} ккал",
   "Tagen": "днів",
   "Noch keine Einträge in dieser Woche.": "Цього тижня ще немає записів.",
@@ -1055,7 +1054,6 @@ const d: Record<string, string> = {
   "Eiweiß {0} g · Kohlenhydrate {1} g · Fett {2} g": "Білки {0} г · Вуглеводи {1} г · Жири {2} г",
   "Weniger anzeigen": "Показати менше",
   "Alle {0} Tage anzeigen": "Показати всі {0} днів",
-  "Der Balken zeigt den Anteil an deinem Tagesziel von {0} kcal.": "Смужка показує частку твоєї денної цілі {0} ккал.",
   "Was kommt heute in meine Schatzkiste? Kleine Dinge zählen – eine Pause, ein Gespräch, eine Mahlzeit.": "Що сьогодні потрапить до моєї скриньки скарбів? Дрібниці важать – перерва, розмова, їжа.",
   "Schatzkiste öffnen, {0} Schätze": "Відкрити скриньку скарбів, скарбів: {0}",
   "Heute in deiner Schatzkiste": "Сьогодні у твоїй скриньці скарбів",
@@ -1082,5 +1080,7 @@ const d: Record<string, string> = {
   "Kopieren hat nicht geklappt. Du kannst die Adresse oben auch gedrückt halten und markieren.": "Копіювання не вдалося. Можна також утримати адресу вгорі, щоб її виділити.",
   "Tipp: Klappt das Senden nicht, liegt es meist an den Mail-Einstellungen des Handys. Dann hilft „Adresse kopieren“.": "Порада: якщо надсилання не працює, причина зазвичай у налаштуваннях пошти телефону. Тоді допоможе «Копіювати адресу».",
   "Kurze Nachricht an Mirko – so weiß er, wer dabei ist": "Коротке повідомлення Мірко – щоб він знав, хто бере участь",
+  "Kalorien & Mahlzeiten": "Калорії та страви",
+  "kein Eintrag": "немає запису",
 };
 export default d;
