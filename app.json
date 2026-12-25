@@ -22,6 +22,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "io.github.mirko22071975stack.gutgetan",
+      "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
