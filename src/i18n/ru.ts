@@ -1083,5 +1083,9 @@ const d: Record<string, string> = {
   "kein Eintrag": "нет записи",
   "Farbig = an diesem Tag eingetragen. Die Farben bewerten nichts.": "Цветное = в этот день есть запись. Цвета ничего не оценивают.",
   "Bei deinen Angaben schlägt Gutgetan kein Kaloriendefizit vor. Sprich dein Ziel am besten mit deiner Ärztin, deinem Arzt oder einer Ernährungsfachkraft ab.": "По твоим данным Gutgetan не предлагает дефицит калорий. Лучше всего обсуди свою цель с врачом или специалистом по питанию.",
+  "Hinweis zu deinen Daten": "Примечание о твоих данных",
+  "Ein Teil deiner gespeicherten Daten ließ sich nicht lesen. Damit nichts verloren geht, hat Gutgetan eine Kopie davon sicher aufgehoben. Neue Einträge werden wie gewohnt gespeichert. Wenn du magst, melde dich über „Feedback geben“.": "Часть твоих сохранённых данных не удалось прочитать. Чтобы ничего не потерялось, Gutgetan надёжно сохранил их копию. Новые записи сохраняются как обычно. Если хочешь, напиши через «Оставить отзыв».",
+  "Deine gespeicherten Daten ließen sich gerade nicht öffnen. Damit nichts überschrieben wird, speichert Gutgetan neue Eingaben vorerst nicht. Bitte schließe die App einmal ganz und öffne sie dann neu.": "Твои сохранённые данные сейчас не удалось открыть. Чтобы ничего не перезаписать, Gutgetan пока не сохраняет новые данные. Пожалуйста, полностью закрой приложение и открой его снова.",
+  "Deine letzte Eingabe konnte nicht gespeichert werden – vielleicht ist der Speicher deines Geräts voll. Bitte prüfe das und erstelle eine Sicherung, sobald es wieder klappt.": "Твою последнюю запись не удалось сохранить – возможно, память устройства заполнена. Пожалуйста, проверь это и создай резервную копию, как только всё снова заработает.",
 };
 export default d;

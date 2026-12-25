@@ -20,7 +20,7 @@ import { health } from './src/health';
 import { useHealthSync } from './src/health/useHealthSync';
 import { daysBetween } from './src/insights';
 import { applyReminders, onReminderTap } from './src/reminders';
-import { useAppData } from './src/storage';
+import { removeRescuedData, useAppData } from './src/storage';
 import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
 import { Lang, setLang, t, tk } from './src/i18n';
@@ -212,6 +212,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
       data.setFavorites(() => d.favorites);
     },
     onDeleteAll: () => {
+      removeRescuedData();
       data.setDiary(() => ({}));
       data.setLogs(() => ({}));
       data.setCustomFoods(() => []);
