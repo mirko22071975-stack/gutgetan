@@ -112,7 +112,7 @@ export function Chips<T extends string | number>({
   value,
   onChange,
 }: {
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; disabled?: boolean }[];
   value: T | undefined;
   onChange: (v: T) => void;
 }) {
@@ -125,7 +125,9 @@ export function Chips<T extends string | number>({
           <Pressable
             key={String(o.value)}
             onPress={() => onChange(o.value)}
-            style={[styles.chip, active && styles.chipActive]}
+            disabled={o.disabled}
+            accessibilityState={{ disabled: !!o.disabled, selected: active }}
+            style={[styles.chip, active && styles.chipActive, o.disabled && { opacity: 0.4 }]}
           >
             <Text style={[styles.chipText, active && { color: colors.onPrimary }]}>{o.label}</Text>
           </Pressable>

@@ -1070,5 +1070,6 @@ const d: Record<string, string> = {
   "Kalorien & Mahlzeiten": "Calories & meals",
   "kein Eintrag": "no entry",
   "Farbig = an diesem Tag eingetragen. Die Farben bewerten nichts.": "Coloured = recorded on that day. The colours don't rate anything.",
+  "Bei deinen Angaben schlägt Gutgetan kein Kaloriendefizit vor. Sprich dein Ziel am besten mit deiner Ärztin, deinem Arzt oder einer Ernährungsfachkraft ab.": "Based on your details, Gutgetan does not suggest a calorie deficit. It is best to discuss your goal with your doctor or a nutrition professional.",
 };
 export default d;

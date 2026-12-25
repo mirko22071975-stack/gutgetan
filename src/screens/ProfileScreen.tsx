@@ -14,7 +14,7 @@ import { runBackup } from '../components/BackupHint';
 import { CollapsibleCard } from '../components/Observations';
 import { BackupData, buildBackup, exportBackup, parseBackup, pickBackupText, shareReport as shareReportText } from '../backup';
 import { Button, Card, Chips, Field, Section } from '../components/ui';
-import { de, dayTitle, bmr, dailyGoal, DEFAULT_WATER_GOAL, num, suggestedGoal, tdee } from '../calc';
+import { de, dayTitle, bmi as calcBmi, bmr, dailyGoal, DEFAULT_WATER_GOAL, noDeficit, num, suggestedGoal, tdee } from '../calc';
 import { confirmDelete, notify } from '../dialog';
 import { health, healthUnavailableReason } from '../health';
 import {
@@ -163,10 +163,8 @@ export function ProfileScreen({
   const b = bmr(profile);
   const it = tdee(profile);
   const s = suggestedGoal(profile);
-  const bmi =
-    profile.heightCm && profile.weightKg && profile.heightCm > 100 && profile.weightKg > 25
-      ? profile.weightKg / (profile.heightCm / 100) ** 2
-      : undefined;
+  const bmi = calcBmi(profile);
+  const deficitOff = noDeficit(profile);
   // Einteilung der WHO für Erwachsene
   const bmiInfo =
     bmi === undefined || (profile.age ?? 30) < 18
@@ -315,12 +313,17 @@ export function ProfileScreen({
         <Chips<GoalMode>
           options={[
             { value: 'halten', label: t("Gewicht halten") },
-            { value: 'reduzieren', label: t("Sanft reduzieren") },
+            { value: 'reduzieren', label: t("Sanft reduzieren"), disabled: deficitOff },
             { value: 'aufbauen', label: t("Sanft aufbauen") },
           ]}
           value={profile.goalMode}
           onChange={(goalMode) => update({ goalMode })}
         />
+        {deficitOff && profile.goalMode === 'reduzieren' && (
+          <Text style={[styles.muted, { marginTop: -4, marginBottom: 12 }]}>
+            {t("Bei deinen Angaben schlägt Gutgetan kein Kaloriendefizit vor. Sprich dein Ziel am besten mit deiner Ärztin, deinem Arzt oder einer Ernährungsfachkraft ab.")}
+          </Text>
+        )}
           </>
         )}
       </CollapsibleCard>

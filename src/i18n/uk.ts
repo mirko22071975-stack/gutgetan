@@ -1082,5 +1082,6 @@ const d: Record<string, string> = {
   "Kalorien & Mahlzeiten": "Калорії та страви",
   "kein Eintrag": "немає запису",
   "Farbig = an diesem Tag eingetragen. Die Farben bewerten nichts.": "Кольорове = цього дня є запис. Кольори нічого не оцінюють.",
+  "Bei deinen Angaben schlägt Gutgetan kein Kaloriendefizit vor. Sprich dein Ziel am besten mit deiner Ärztin, deinem Arzt oder einer Ernährungsfachkraft ab.": "За твоїми даними Gutgetan не пропонує дефіциту калорій. Найкраще обговори свою ціль із лікаркою чи лікарем або фахівцем із харчування.",
 };
 export default d;

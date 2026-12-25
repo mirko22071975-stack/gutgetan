@@ -17,12 +17,23 @@ export function tdee(p: Profile): number | undefined {
   return b === undefined ? undefined : b * p.activity;
 }
 
+/** Body-Mass-Index aus Größe und Gewicht (nur bei plausiblen Angaben). */
+export function bmi(p: Profile): number | undefined {
+  return p.heightCm && p.weightKg && p.heightCm > 100 && p.weightKg > 25 ? p.weightKg / (p.heightCm / 100) ** 2 : undefined;
+}
+
+/** Erwachsene mit BMI unter 18,5: kein Kaloriendefizit vorschlagen. */
+export function noDeficit(p: Profile): boolean {
+  const v = bmi(p);
+  return v !== undefined && (p.age ?? 30) >= 18 && v < 18.5;
+}
+
 /** Vorgeschlagenes Tagesziel; bewusst moderat und nie unter dem Grundumsatz. */
 export function suggestedGoal(p: Profile): number | undefined {
   const t = tdee(p);
   const b = bmr(p);
   if (t === undefined || b === undefined) return undefined;
-  const delta = p.goalMode === 'reduzieren' ? -300 : p.goalMode === 'aufbauen' ? 300 : 0;
+  const delta = p.goalMode === 'reduzieren' && !noDeficit(p) ? -300 : p.goalMode === 'aufbauen' ? 300 : 0;
   return Math.round(Math.max(b, t + delta) / 10) * 10;
 }
 
