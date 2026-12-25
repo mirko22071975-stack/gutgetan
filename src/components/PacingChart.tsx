@@ -1,23 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
-import { addDays, dateKey } from '../calc';
+import { addDays, dateKey, strainLevel } from '../calc';
 import { useTheme } from '../theme';
-import { DayLog, Logs, SYMPTOMS } from '../types';
+import { Logs, SYMPTOMS } from '../types';
 import { Card } from './ui';
 import { useScale } from './Scales';
 import { useCalm } from './motion';
 import { t } from '../i18n';
 
 const BAR_H = 110;
-
-/** Belastung (Summe der drei Bereiche, 0–6) → 0 gering · 1 mittel · 2 hoch */
-const strainLevel = (l: DayLog) => {
-  const v = [l.strainPhysical, l.strainCognitive, l.strainEmotional].filter((x) => x !== undefined) as number[];
-  if (!v.length) return undefined;
-  const s = v.reduce((a, b) => a + b, 0);
-  return s <= 1 ? 0 : s <= 3 ? 1 : 2;
-};
 
 /**
  * Fortschritt 0 → 1 beim ersten Anzeigen und bei jedem Wechsel von `key`:

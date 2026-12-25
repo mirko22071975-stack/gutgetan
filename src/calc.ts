@@ -1,4 +1,4 @@
-import { DayLog, Entry, Profile } from './types';
+import { DayLog, Entry, Level, Profile } from './types';
 import { locale, t, tk } from './i18n';
 
 export const DEFAULT_GOAL = 2000;
@@ -102,6 +102,17 @@ export function parseKey(k: string): Date {
 }
 
 export const LEVEL_LABEL = [tk('gering'), tk('mittel'), tk('hoch')] as const;
+
+/**
+ * Belastung eines Tages: 0 gering · 1 mittel · 2 hoch (undefined = keine Angabe).
+ * Hoch, wenn mindestens ein Bereich „hoch“ ist oder die Summe der drei Bereiche 4 oder mehr beträgt.
+ */
+export function strainLevel(l: DayLog): Level | undefined {
+  const v = [l.strainPhysical, l.strainCognitive, l.strainEmotional].filter((x) => x !== undefined) as number[];
+  if (!v.length) return undefined;
+  const s = v.reduce((a, b) => a + b, 0);
+  return v.includes(2) || s >= 4 ? 2 : s <= 1 ? 0 : 1;
+}
 export const MOOD_LABEL = ['', tk("sehr schlecht"), tk("eher schlecht"), tk('mittel'), tk("eher gut"), tk("sehr gut")] as const;
 
 /** Zahl im deutschen Format, max. eine Nachkommastelle. */

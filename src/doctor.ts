@@ -1,4 +1,4 @@
-import { addDays, dateKey, MOOD_LABEL } from './calc';
+import { addDays, dateKey, MOOD_LABEL, strainLevel } from './calc';
 import { Diary, DayLog, Logs, SPECIAL_DAYS } from './types';
 import { reportDays } from './report';
 import { locale, t } from './i18n';
@@ -78,8 +78,7 @@ export function doctorSummary(diary: Diary, logs: Logs, days: number): DoctorSum
       pemAnswered++;
       if (l.pem) pemDays++;
     }
-    const strain = [l.strainPhysical, l.strainCognitive, l.strainEmotional].filter((x) => x !== undefined) as number[];
-    if (strain.length && strain.reduce((a, b) => a + b, 0) >= 4) highStrain++;
+    if (strainLevel(l) === 2) highStrain++;
     if (l.symptoms?.length) l.symptoms.forEach((s) => (sym[s] = (sym[s] ?? 0) + 1));
     else if (l.noSymptoms) noSym++;
     if (l.special?.length)
