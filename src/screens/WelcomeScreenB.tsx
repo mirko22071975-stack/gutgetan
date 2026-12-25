@@ -329,7 +329,7 @@ export function WelcomeScreenB({
           {heading(t("Wie möchtest du starten?"))}
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
             {option(false, 'restaurant-outline', t("Mit Kalorien"), t("kcal, Tagesziel und Nährwerte."))}
-            {option(true, 'leaf-outline', t("Ruhiger Modus"), t("Ganz ohne Zahlen."))}
+            {option(true, 'leaf-outline', t("Ruhiger Modus"), t("Ohne Kalorienzahlen."))}
           </View>
           <Text style={[styles.muted, { lineHeight: fs(19), marginBottom: 18, fontSize: fs(13) }]}>
             {t("Der ruhige Modus kann gut passen, wenn Zahlen dich unter Druck setzen oder wenn es dir vor allem um Energie und Pacing geht. Wenn du gerade wegen Essstörungen oder Untergewicht begleitet wirst, sprich die Nutzung am besten mit deiner Behandlerin oder deinem Behandler ab. Du kannst die Einstellung jederzeit im Menü ☰ auf „Start“ ändern.")}

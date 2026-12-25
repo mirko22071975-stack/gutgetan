@@ -914,7 +914,6 @@ const d: Record<string, string> = {
   "Ressourcen statt Defizite.": "Ресурсы вместо дефицитов.",
   "Ans Trinken, an Pausen und an den Abend-Check-in – zu deinen Zeiten. In der Handy-App.": "О питье, паузах и вечернем check-in – в удобное тебе время. В приложении на телефоне.",
   "kcal, Tagesziel und Nährwerte.": "ккал, дневная цель и пищевые вещества.",
-  "Ganz ohne Zahlen.": "Совсем без цифр.",
   "Ich teste mit – kurz Bescheid sagen": "Я тестирую – коротко сообщить",
   "Zertifizierter Gesundheitscoach und Ernährungsberater": "Сертифицированный коуч по здоровью и консультант по питанию",
   "Sprache wählen": "Выбрать язык",
@@ -1087,5 +1086,6 @@ const d: Record<string, string> = {
   "Ein Teil deiner gespeicherten Daten ließ sich nicht lesen. Damit nichts verloren geht, hat Gutgetan eine Kopie davon sicher aufgehoben. Neue Einträge werden wie gewohnt gespeichert. Wenn du magst, melde dich über „Feedback geben“.": "Часть твоих сохранённых данных не удалось прочитать. Чтобы ничего не потерялось, Gutgetan надёжно сохранил их копию. Новые записи сохраняются как обычно. Если хочешь, напиши через «Оставить отзыв».",
   "Deine gespeicherten Daten ließen sich gerade nicht öffnen. Damit nichts überschrieben wird, speichert Gutgetan neue Eingaben vorerst nicht. Bitte schließe die App einmal ganz und öffne sie dann neu.": "Твои сохранённые данные сейчас не удалось открыть. Чтобы ничего не перезаписать, Gutgetan пока не сохраняет новые данные. Пожалуйста, полностью закрой приложение и открой его снова.",
   "Deine letzte Eingabe konnte nicht gespeichert werden – vielleicht ist der Speicher deines Geräts voll. Bitte prüfe das und erstelle eine Sicherung, sobald es wieder klappt.": "Твою последнюю запись не удалось сохранить – возможно, память устройства заполнена. Пожалуйста, проверь это и создай резервную копию, как только всё снова заработает.",
+  "Ohne Kalorienzahlen.": "Без цифр калорий.",
 };
 export default d;
