@@ -1075,5 +1075,7 @@ const d: Record<string, string> = {
   "Deine gespeicherten Daten ließen sich gerade nicht öffnen. Damit nichts überschrieben wird, speichert Gutgetan neue Eingaben vorerst nicht. Bitte schließe die App einmal ganz und öffne sie dann neu.": "Your saved data could not be opened just now. So that nothing gets overwritten, Gutgetan is not saving new input for the moment. Please close the app completely and then open it again.",
   "Deine letzte Eingabe konnte nicht gespeichert werden – vielleicht ist der Speicher deines Geräts voll. Bitte prüfe das und erstelle eine Sicherung, sobald es wieder klappt.": "Your last input could not be saved – perhaps your device storage is full. Please check this and create a backup as soon as it works again.",
   "Ohne Kalorienzahlen.": "Without calorie numbers.",
+  "Sicherung und Gerätewechsel": "Backup and changing devices",
+  "In der App für Android und iPhone werden deine Einträge nicht in die Google-Sicherung oder die iCloud-Sicherung übernommen. Beim Umzug auf ein neues Gerät können sie je nach Hersteller trotzdem mit übertragen werden. Wenn du sicher gehen willst, nutze die Sicherungsdatei unter „Sicherung erstellen“.": "In the Android and iPhone app, your entries are not included in the Google backup or the iCloud backup. When you move to a new device, they may still be transferred depending on the manufacturer. If you want to be sure, use the backup file under “Create backup”.",
 };
 export default d;

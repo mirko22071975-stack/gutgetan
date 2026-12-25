@@ -1087,5 +1087,7 @@ const d: Record<string, string> = {
   "Deine gespeicherten Daten ließen sich gerade nicht öffnen. Damit nichts überschrieben wird, speichert Gutgetan neue Eingaben vorerst nicht. Bitte schließe die App einmal ganz und öffne sie dann neu.": "Твои сохранённые данные сейчас не удалось открыть. Чтобы ничего не перезаписать, Gutgetan пока не сохраняет новые данные. Пожалуйста, полностью закрой приложение и открой его снова.",
   "Deine letzte Eingabe konnte nicht gespeichert werden – vielleicht ist der Speicher deines Geräts voll. Bitte prüfe das und erstelle eine Sicherung, sobald es wieder klappt.": "Твою последнюю запись не удалось сохранить – возможно, память устройства заполнена. Пожалуйста, проверь это и создай резервную копию, как только всё снова заработает.",
   "Ohne Kalorienzahlen.": "Без цифр калорий.",
+  "Sicherung und Gerätewechsel": "Резервное копирование и смена устройства",
+  "In der App für Android und iPhone werden deine Einträge nicht in die Google-Sicherung oder die iCloud-Sicherung übernommen. Beim Umzug auf ein neues Gerät können sie je nach Hersteller trotzdem mit übertragen werden. Wenn du sicher gehen willst, nutze die Sicherungsdatei unter „Sicherung erstellen“.": "В приложении для Android и iPhone твои записи не попадают в резервную копию Google или iCloud. При переходе на новое устройство их, в зависимости от производителя, всё же могут перенести. Если хочешь быть уверен(а), используй файл резервной копии в разделе «Создать резервную копию».",
 };
 export default d;

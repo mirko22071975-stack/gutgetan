@@ -48,6 +48,10 @@ export const PRIVACY: { title: string; text: string; analytics?: boolean }[] = [
       tk('Den Wochenbericht, die Übersicht „Arztgespräch vorbereiten“ (als PDF oder Text) und die Sicherungsdatei erstellt die App nur, wenn du es auslöst – direkt auf deinem Gerät, ohne Server. Wohin sie gehen, entscheidest du (z. B. Mail, Messenger, Drucker, Cloud-Speicher). Dort gelten die Datenschutzbestimmungen des jeweiligen Anbieters. Unter „Alle Daten löschen“ im Menü kannst du alle Einträge jederzeit vom Gerät entfernen.'),
   },
   {
+    title: tk('Sicherung und Gerätewechsel'),
+    text: tk('In der App für Android und iPhone werden deine Einträge nicht in die Google-Sicherung oder die iCloud-Sicherung übernommen. Beim Umzug auf ein neues Gerät können sie je nach Hersteller trotzdem mit übertragen werden. Wenn du sicher gehen willst, nutze die Sicherungsdatei unter „Sicherung erstellen“.'),
+  },
+  {
     title: tk('Rückmeldung per E-Mail'),
     text:
       tk('Über „Feedback geben“ und „Ich teste mit“ öffnet die App dein Mailprogramm mit einer vorbereiteten Nachricht. Gesendet wird nur, was du selbst abschickst – zusätzlich zu deinem Text stehen darin App-Version, Gerätetyp und Sprache. Ich nutze deine E-Mail-Adresse und Nachricht nur, um die Rückmeldung zu bearbeiten und dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, sobald sie dafür nicht mehr gebraucht werden. Bitte schick keine Gesundheitsdaten mit, die du nicht teilen möchtest.'),
