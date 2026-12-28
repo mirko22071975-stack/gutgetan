@@ -1,0 +1,34 @@
+# Beispiel für einen einzelnen Server (App + PostgreSQL). Werte kommen aus der Datei .env (nicht einchecken!).
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postpilot
+      POSTGRES_USER: postpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postpilot -d postpilot"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://postpilot:${POSTGRES_PASSWORD}@db:5432/postpilot
+    volumes:
+      - media:/data
+    # Nur lokal veröffentlichen; HTTPS übernimmt ein Reverse Proxy (z. B. Caddy) davor.
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  pgdata:
+  media:
