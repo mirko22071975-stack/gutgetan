@@ -84,6 +84,9 @@ aktuelle netcup-Hilfe.
    Eine zweite SSH-Sitzung offen lassen, bis geprüft ist, dass die Anmeldung weiterhin funktioniert.
 6. **Sicherungsschlüssel erzeugen – auf dem eigenen Rechner, NICHT auf dem Server:**
    `age-keygen -o gemeinsam-stark-sicherung.key` (Programm „age“, für Windows/macOS/Linux erhältlich).
+   **Wichtig ab age 1.4:** `age-keygen` erzeugt dort standardmäßig einen quantensicheren Schlüssel (`age1pq1…`, sehr lang),
+   den die age-Version aus Ubuntu 24.04 nicht kennt. Deshalb mit `age-keygen -pq=false -o …` einen klassischen Schlüssel
+   (`age1…`, ca. 62 Zeichen) erzeugen. Windows: `winget install FiloSottile.age`, danach neue PowerShell öffnen.
    Die Datei ist der **geheime Schlüssel**: zweimal offline aufbewahren (z. B. USB-Stick im Tresor und Ausdruck).
    Ohne ihn sind die Sicherungen wertlos. Die Zeile `Public key: age1…` ist der öffentliche Schlüssel für den Server.
 7. **Einstellungen ausfüllen:**
