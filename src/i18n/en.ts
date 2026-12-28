@@ -1097,5 +1097,9 @@ const d: Record<string, string> = {
   "Kurz hinsetzen oder hinlegen – der Rest darf ein paar Minuten warten.": "Sit or lie down for a moment – the rest can wait a few minutes.",
   "Zeit für deine geplante Pause – ein paar Minuten nur für dich.": "Time for your planned break – a few minutes just for you.",
   "Dein Pausen-Timer ist zu Ende. Wie geht es dir gerade?": "Your break timer has ended. How are you feeling right now?",
+  "Widget": "Widget",
+  "Pause im Widget dauert": "Length of a break in the widget",
+  "Damit die Vibration am Ende der Pause pünktlich kommt, braucht Gutgetan einmal deine Erlaubnis. Ohne sie kommt sie etwas später.": "For the vibration at the end of a break to come on time, Gutgetan needs your permission once. Without it, it comes a little later.",
+  "Erlaubnis öffnen": "Open permission",
 };
 export default d;

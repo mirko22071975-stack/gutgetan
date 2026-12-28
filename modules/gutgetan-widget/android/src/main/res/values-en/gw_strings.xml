@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gw_description">Note energy, drinks and breaks with one tap</string>
+  <string name="gw_open_a11y">Open Gutgetan</string>
+  <string name="gw_good">Good</string>
+  <string name="gw_medium">Medium</string>
+  <string name="gw_low">Low</string>
+  <string name="gw_energy_a11y">Energy: %1$s</string>
+  <string name="gw_energy_selected_a11y">Energy: %1$s, selected, %2$s</string>
+  <string name="gw_yesterday">yesterday</string>
+  <string name="gw_drink">Drink</string>
+  <string name="gw_drink_a11y">Add a glass. So far %1$s</string>
+  <string name="gw_one_glass">one glass</string>
+  <string name="gw_pause">Break</string>
+  <string name="gw_pause_length">%1$d min</string>
+  <string name="gw_pause_until">until %1$s</string>
+  <string name="gw_pause_a11y">Start a break, %1$d minutes</string>
+  <string name="gw_pause_running_a11y">Break until %1$s</string>
+  <string name="gw_undo_a11y">Undo: %1$s</string>
+  <string name="gw_undo_nothing_a11y">Undo. There is no entry right now</string>
+  <string name="gw_preview_glasses">0 glasses today</string>
+  <string name="gw_preview_pause">15 min</string>
+  <plurals name="gw_glasses">
+    <item quantity="one">%d glass today</item>
+    <item quantity="other">%d glasses today</item>
+  </plurals>
+</resources>

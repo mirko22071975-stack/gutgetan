@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gw_description">Энергия, вода и паузы одним касанием</string>
+  <string name="gw_open_a11y">Открыть Gutgetan</string>
+  <string name="gw_good">Хорошо</string>
+  <string name="gw_medium">Средне</string>
+  <string name="gw_low">Мало</string>
+  <string name="gw_energy_a11y">Энергия: %1$s</string>
+  <string name="gw_energy_selected_a11y">Энергия: %1$s, выбрано, %2$s</string>
+  <string name="gw_yesterday">вчера</string>
+  <string name="gw_drink">Вода</string>
+  <string name="gw_drink_a11y">Добавить стакан. %1$s</string>
+  <string name="gw_one_glass">один стакан</string>
+  <string name="gw_pause">Пауза</string>
+  <string name="gw_pause_length">%1$d мин</string>
+  <string name="gw_pause_until">до %1$s</string>
+  <string name="gw_pause_a11y">Начать паузу, %1$d минут</string>
+  <string name="gw_pause_running_a11y">Пауза идёт до %1$s</string>
+  <string name="gw_undo_a11y">Отменить: %1$s</string>
+  <string name="gw_undo_nothing_a11y">Отменить. Сейчас записей нет</string>
+  <string name="gw_preview_glasses">Сегодня: 0</string>
+  <string name="gw_preview_pause">15 мин</string>
+  <plurals name="gw_glasses">
+    <item quantity="one">Сегодня: %d</item>
+    <item quantity="few">Сегодня: %d</item>
+    <item quantity="many">Сегодня: %d</item>
+    <item quantity="other">Сегодня: %d</item>
+  </plurals>
+</resources>

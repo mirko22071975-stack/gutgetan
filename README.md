@@ -28,6 +28,15 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 - **Wochenbericht teilen**: als Text über das Teilen-Menü (z. B. Mail, Messenger) – für Coaching- oder Arztgespräche
 - **Start (Profil & Ziele)**: Kurz-Check-in, Wochenrückblick und Tagesziel nach Mifflin-St-Jeor (Grundumsatz × Aktivitätsfaktor), sanftes Reduzieren/Aufbauen (±300 kcal, nie unter dem Grundumsatz) oder ein eigenes, fachlich abgestimmtes Ziel
 
+## Android-Widget
+
+Startbildschirm-Widget mit Energie-Ampel, Trinken, Pause und Rückgängig – alles ohne die App zu öffnen. Android-Teil: `modules/gutgetan-widget` (Kotlin), App-Teil: `src/widget.ts`. Funktioniert nur in der selbst gebauten Android-App, nicht in Expo Go, auf dem iPhone oder im Browser.
+
+- **Daten:** Das Widget legt jeden Tipp in einen eigenen Eingangskorb auf dem Gerät. Die App übernimmt ihn beim Öffnen genau einmal ins Tagesprotokoll (Glas = 250 ml, Gut/Mittel/Wenig = 8/5/2). Eine in der App eingetragene Energie wird nie überschrieben.
+- **Pause:** Länge unter Menü › Erinnerungen › Widget. Pünktlich nur mit der Erlaubnis „Wecker und Erinnerungen“.
+- **Später:** NFC-Sticker oder Bluetooth-Taster können die Aktionen in `WidgetAction.kt` direkt auslösen.
+- **Tests:** `npx expo prebuild -p android`, dann im Ordner `android`: `./gradlew :gutgetan-widget:testDebugUnitTest`
+
 ## Dranbleiben – ohne Druck
 
 Bewusst **ohne** Serien, Punkte oder Abzeichen, damit Crash-Tage keine Schuldgefühle auslösen:

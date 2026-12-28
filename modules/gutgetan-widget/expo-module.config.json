@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["expo.modules.gutgetanwidget.GutgetanWidgetModule"]
+  }
+}

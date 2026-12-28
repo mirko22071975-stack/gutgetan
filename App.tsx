@@ -25,6 +25,11 @@ import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
 import { Lang, setLang, t, tk } from './src/i18n';
 import { applyAnalytics } from './src/analytics';
+import { applyWidgetSettings, finishedWidgetEvents, mergeWidgetEvents, readWidgetEvents, widget } from './src/widget';
+
+/** Änderung aus der App: Eine hier eingetragene Energie gehört ab dann nicht mehr dem Widget. */
+const patchLog = (log: DayLog | undefined, patch: Partial<DayLog>): DayLog =>
+  'energy' in patch ? { ...log, ...patch, energyFromWidget: undefined } : { ...log, ...patch };
 
 type Tab = 'heute' | 'befinden' | 'verlauf' | 'profil';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -110,7 +115,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   const { setLogs } = data;
 
   const updateLog = useCallback(
-    (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [key]: { ...(l[key] ?? {}), ...patch } })),
+    (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [key]: patchLog(l[key], patch) })),
     [key, setLogs],
   );
 
@@ -118,7 +123,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
   const todayKey = dateKey(new Date());
   const todayLog = data.logs[todayKey] ?? {};
   const updateTodayLog = useCallback(
-    (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [todayKey]: { ...(l[todayKey] ?? {}), ...patch } })),
+    (patch: Partial<DayLog>) => setLogs((l) => ({ ...l, [todayKey]: patchLog(l[todayKey], patch) })),
     [todayKey, setLogs],
   );
 
@@ -133,6 +138,27 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder, data.profile.pauseReminder, data.profile.pauseTimer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.loaded, reminderKey]);
+
+  // Einträge aus dem Android-Widget übernehmen: beim Start und jedes Mal, wenn die App nach vorn kommt
+  useEffect(() => {
+    if (!data.loaded || !widget) return;
+    const sync = () => {
+      const events = readWidgetEvents();
+      if (events.length) setLogs((l) => mergeWidgetEvents(l, events));
+    };
+    // data.logs ist hier frisch vom Speicher gelesen – nur jetzt darf der Eingangskorb aufgeräumt werden
+    const done = finishedWidgetEvents(data.logs, readWidgetEvents(), dateKey(new Date()), Date.now());
+    if (done.length) widget.removeEvents(done);
+    sync();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.loaded, setLogs]);
+
+  const lang = data.profile.language ?? deviceLang();
+  useEffect(() => {
+    if (data.loaded) applyWidgetSettings(data.profile.widgetPause, lang);
+  }, [data.loaded, data.profile.widgetPause, lang]);
 
   // Anonyme Nutzungszählung (nur Web, nur wenn nicht ausgeschaltet) – erst, wenn die Einstellungen geladen sind
   useEffect(() => {
@@ -214,6 +240,7 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     },
     onDeleteAll: () => {
       removeRescuedData();
+      widget?.clear();
       data.setDiary(() => ({}));
       data.setLogs(() => ({}));
       data.setCustomFoods(() => []);

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/gw_bg"
+  android:orientation="vertical"
+  android:padding="8dp">
+  <LinearLayout
+    android:id="@+id/gw_title"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="4dp">
+    <ImageView android:layout_width="32dp" android:layout_height="32dp" android:layout_marginEnd="10dp" android:src="@drawable/gw_logo" android:importantForAccessibility="no" />
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="@string/gw_name"
+      android:textColor="@color/gw_text"
+      android:textSize="17sp"
+      android:textStyle="bold"
+      android:importantForAccessibility="no" />
+  </LinearLayout>
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:layout_marginTop="2dp">
+    <include layout="@layout/gw_energy_row" />
+  </FrameLayout>
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:layout_marginTop="6dp">
+    <include layout="@layout/gw_action_row" />
+  </FrameLayout>
+</LinearLayout>

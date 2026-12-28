@@ -202,6 +202,10 @@ Die App fragt nur nach:
 - **Kamera:** für den Barcode-Scanner, nur wenn man ihn öffnet
 - **Benachrichtigungen:** für die Trink- und Abend-Erinnerungen, nur wenn man sie einschaltet
 - **Internet:** für die Barcode-Suche
+- **Wecker und Erinnerungen:** damit die Pause im Widget pünktlich endet, nur wenn man es erlaubt
+
+Ohne Nachfrage nutzt sie außerdem **Vibration** (Ende der Pause im Widget) und **Start nach Neustart**
+(laufende Pause und Erinnerungen wieder einplanen).
 
 Dateizugriff und „Über anderen Apps einblenden“ sind ausdrücklich gesperrt.
 

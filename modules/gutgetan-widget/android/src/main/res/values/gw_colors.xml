@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Farbwelt aus src/theme.tsx, Ampelflächen dazu passend gedämpft -->
+  <color name="gw_bg">#F7F4EE</color>
+  <color name="gw_text">#1B2A3A</color>
+  <color name="gw_border">#E5E0D6</color>
+  <color name="gw_good">#BFE3D0</color>
+  <color name="gw_medium">#F8E0A0</color>
+  <color name="gw_low">#F4C4BF</color>
+  <color name="gw_water">#D3E8F5</color>
+  <color name="gw_pause">#D9E3EF</color>
+  <color name="gw_undo">#E9E4DA</color>
+</resources>

@@ -1109,5 +1109,9 @@ const d: Record<string, string> = {
   "Kurz hinsetzen oder hinlegen – der Rest darf ein paar Minuten warten.": "Присядь або приляж – решта може кілька хвилин почекати.",
   "Zeit für deine geplante Pause – ein paar Minuten nur für dich.": "Час для запланованої перерви – кілька хвилин лише для тебе.",
   "Dein Pausen-Timer ist zu Ende. Wie geht es dir gerade?": "Твій таймер перерв завершився. Як ти зараз почуваєшся?",
+  "Widget": "Віджет",
+  "Pause im Widget dauert": "Пауза у віджеті триває",
+  "Damit die Vibration am Ende der Pause pünktlich kommt, braucht Gutgetan einmal deine Erlaubnis. Ohne sie kommt sie etwas später.": "Щоб вібрація наприкінці паузи спрацювала вчасно, Gutgetan потрібен твій дозвіл – лише один раз. Без нього вона буде трохи пізніше.",
+  "Erlaubnis öffnen": "Відкрити дозвіл",
 };
 export default d;

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/gw_bg"
+  android:orientation="vertical"
+  android:padding="5dp">
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+    <FrameLayout
+      android:id="@+id/gw_title"
+      android:layout_width="48dp"
+      android:layout_height="match_parent"
+      android:layout_marginEnd="6dp">
+      <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:src="@drawable/gw_logo" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <FrameLayout
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1">
+      <include layout="@layout/gw_energy_row" />
+    </FrameLayout>
+  </LinearLayout>
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:layout_marginTop="4dp">
+    <include layout="@layout/gw_action_row" />
+  </FrameLayout>
+</LinearLayout>

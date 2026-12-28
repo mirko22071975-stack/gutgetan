@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="gw_bg">#0E1A26</color>
+  <color name="gw_text">#ECE6DA</color>
+  <color name="gw_border">#26394F</color>
+  <color name="gw_good">#1F5141</color>
+  <color name="gw_medium">#5A4915</color>
+  <color name="gw_low">#642F2E</color>
+  <color name="gw_water">#1B3F5C</color>
+  <color name="gw_pause">#2A3F5A</color>
+  <color name="gw_undo">#22364C</color>
+</resources>

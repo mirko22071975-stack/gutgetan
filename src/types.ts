@@ -128,6 +128,8 @@ export interface Profile {
   pauseReminder?: DrinkReminder;
   /** laufender Pausen-Timer für eine Tätigkeit */
   pauseTimer?: PauseTimer;
+  /** Länge der Pause im Android-Widget in Minuten (Standard 15) */
+  widgetPause?: number;
   /** Tag der letzten Datensicherung (YYYY-MM-DD) */
   lastBackup?: string;
   /** Sicherungs-Hinweis bis zu diesem Tag ausgeblendet (YYYY-MM-DD) */
@@ -166,6 +168,15 @@ export const SYMPTOMS = [
   tk("Verdauung"),
 ] as const;
 
+/** Ein Tipp im Android-Widget, mit Uhrzeit */
+export interface WidgetEntry {
+  id: string;
+  at: number;
+  kind: 'glas' | 'pause' | 'energie';
+  /** nur bei Energie */
+  value?: 'gut' | 'mittel' | 'wenig';
+}
+
 /** Tagesprotokoll für Trinkmenge, Energie und Befinden */
 export interface DayLog {
   water?: number; // ml
@@ -197,6 +208,10 @@ export interface DayLog {
   routine?: string[];
   /** Besonderer Tag: akut krank, Krankenhaus … – hilft, niedrige Werte einzuordnen */
   special?: SpecialDay[];
+  /** aus dem Android-Widget übernommene Einträge */
+  widget?: WidgetEntry[];
+  /** `energy` stammt aus dem Widget und wurde nicht in der App eingetragen */
+  energyFromWidget?: boolean;
 }
 
 export type SpecialDay = 'akut' | 'klinik' | 'behandlung' | 'anderes';
