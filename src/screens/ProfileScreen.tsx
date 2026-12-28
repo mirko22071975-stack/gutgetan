@@ -27,6 +27,7 @@ import {
   requestReminderPermission,
 } from '../reminders';
 import { Activity, Diary, DrinkReminder, EveningReminder, GoalMode, Profile, Sex } from '../types';
+import { PauseTimerCard } from '../components/PauseTimerCard';
 import { LANGUAGES, Lang, getLang, locale, t, tk } from '../i18n';
 import { useTabSpace } from '../tabSpace';
 
@@ -719,6 +720,8 @@ export function ProfileScreen({
           </>
         )}
       </Card>
+
+      <PauseTimerCard timer={profile.pauseTimer} onChange={(pauseTimer) => setProfile((p) => ({ ...p, pauseTimer }))} />
 
       <Section title={t("Meine Daten")} />
       {onOpenDoctor && menuRow('medkit-outline', t("Arztgespräch vorbereiten"), t("Überblick über 14, 30 oder 90 Tage mit deinen Fragen – als PDF zum Mitnehmen"), onOpenDoctor)}

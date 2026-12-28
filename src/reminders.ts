@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import type { DrinkReminder, EveningReminder } from './types';
+import type { DrinkReminder, EveningReminder, PauseTimer } from './types';
 import { t, tk } from './i18n';
 
 /**
@@ -36,6 +36,29 @@ const PAUSE_MESSAGES = [
   tk("Pause machen, bevor du sie brauchst. Magst du dir ein paar Minuten Ruhe gönnen?"),
   tk("Kurz innehalten: Wie geht es deinem Körper gerade?"),
 ];
+
+/** Tätigkeiten für den Pausen-Timer */
+export const TIMER_ACTIVITIES = [
+  { value: 'bildschirm', label: tk("Bildschirmarbeit") },
+  { value: 'lesen', label: tk("Lesen") },
+  { value: 'haushalt', label: tk("Haushalt") },
+  { value: 'andere', label: tk("Andere Tätigkeit") },
+];
+const TIMER_MESSAGES: Record<string, string> = {
+  bildschirm: tk("Pause vom Bildschirm: Blick in die Ferne, Augen schließen, kurz durchatmen."),
+  lesen: tk("Kurze Lesepause: Augen schließen und ein paar ruhige Atemzüge nehmen."),
+  haushalt: tk("Kurz hinsetzen oder hinlegen – der Rest darf ein paar Minuten warten."),
+  andere: tk("Zeit für deine geplante Pause – ein paar Minuten nur für dich."),
+};
+
+/** Zeitpunkte (ms) der Pausen eines Timers, die noch in der Zukunft liegen. */
+export function timerSlots(timer: PauseTimer, now = Date.now()): number[] {
+  const out: number[] = [];
+  for (let at = timer.start + timer.every * 60000; at < timer.until && out.length < 48; at += timer.every * 60000) {
+    if (at > now) out.push(at);
+  }
+  return out;
+}
 
 const CHANNEL = 'trinken';
 const EVENING_CHANNEL = 'abend';
@@ -78,6 +101,7 @@ export async function applyReminders(
   r: DrinkReminder | undefined,
   evening?: EveningReminder,
   pause?: DrinkReminder,
+  timer?: PauseTimer,
 ): Promise<void> {
   if (!N) return;
   try {
@@ -121,6 +145,21 @@ export async function applyReminders(
           },
         });
       }
+    }
+    if (timer && timer.until > Date.now()) {
+      if (Platform.OS === 'android') {
+        await N.setNotificationChannelAsync(PAUSE_CHANNEL, {
+          name: 'Pausen-Erinnerung',
+          importance: N.AndroidImportance.DEFAULT,
+        });
+      }
+      const timerNote = (at: number, body: string) =>
+        N!.scheduleNotificationAsync({
+          content: { title: t("Gutgetan"), body, data: { screen: 'befinden' } },
+          trigger: { type: N!.SchedulableTriggerInputTypes.DATE, date: at, channelId: PAUSE_CHANNEL },
+        });
+      for (const at of timerSlots(timer)) await timerNote(at, t(TIMER_MESSAGES[timer.activity] ?? TIMER_MESSAGES.andere));
+      await timerNote(timer.until, t("Dein Pausen-Timer ist zu Ende. Wie geht es dir gerade?"));
     }
     if (evening?.enabled) {
       if (Platform.OS === 'android') {

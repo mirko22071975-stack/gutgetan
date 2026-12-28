@@ -63,6 +63,16 @@ export interface DrinkReminder {
   every: number;
 }
 
+/** Pausen-Timer für eine Tätigkeit, bewusst gestartet (Zeiten in Millisekunden). */
+export interface PauseTimer {
+  /** Tätigkeit, z. B. 'bildschirm' */
+  activity: string;
+  /** Abstand in Minuten */
+  every: number;
+  start: number;
+  until: number;
+}
+
 export interface EveningReminder {
   enabled: boolean;
   /** Uhrzeit (volle Stunde) */
@@ -116,6 +126,8 @@ export interface Profile {
   analyticsOff?: boolean;
   /** Erinnerung an bewusste Pausen */
   pauseReminder?: DrinkReminder;
+  /** laufender Pausen-Timer für eine Tätigkeit */
+  pauseTimer?: PauseTimer;
   /** Tag der letzten Datensicherung (YYYY-MM-DD) */
   lastBackup?: string;
   /** Sicherungs-Hinweis bis zu diesem Tag ausgeblendet (YYYY-MM-DD) */

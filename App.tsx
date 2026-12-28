@@ -127,9 +127,10 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     data.profile.drinkReminder ?? null,
     data.profile.eveningReminder ?? null,
     data.profile.pauseReminder ?? null,
+    data.profile.pauseTimer ?? null,
   ]);
   useEffect(() => {
-    if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder, data.profile.pauseReminder);
+    if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder, data.profile.pauseReminder, data.profile.pauseTimer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.loaded, reminderKey]);
 
