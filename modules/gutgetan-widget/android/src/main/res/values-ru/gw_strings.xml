@@ -15,11 +15,15 @@
   <string name="gw_pause_length">%1$d мин</string>
   <string name="gw_pause_until">до %1$s</string>
   <string name="gw_pause_a11y">Начать паузу, %1$d минут</string>
-  <string name="gw_pause_running_a11y">Пауза идёт до %1$s</string>
+  <string name="gw_pause_running_a11y">Пауза идёт до %1$s. Коснись, чтобы закончить</string>
   <string name="gw_undo_a11y">Отменить: %1$s</string>
   <string name="gw_undo_nothing_a11y">Отменить. Сейчас записей нет</string>
   <string name="gw_preview_glasses">Сегодня: 0</string>
   <string name="gw_preview_pause">15 мин</string>
+  <string name="gw_since">с %1$s</string>
+  <string name="gw_stop">Стоп</string>
+  <string name="gw_pause_until_stop">до %1$s · Стоп</string>
+  <string name="gw_undo">Отменить</string>
   <plurals name="gw_glasses">
     <item quantity="one">Сегодня: %d</item>
     <item quantity="few">Сегодня: %d</item>

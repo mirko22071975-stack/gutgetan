@@ -9,12 +9,12 @@
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
-    android:layout_marginEnd="6dp"
+    android:layout_marginEnd="4dp"
     android:background="@drawable/gw_bg_good"
     android:minHeight="48dp"
     android:gravity="center"
     android:orientation="vertical"
-    android:paddingHorizontal="4dp"
+    android:paddingHorizontal="6dp"
     android:paddingVertical="3dp"
     android:accessibilityLiveRegion="polite">
     <LinearLayout
@@ -36,10 +36,7 @@
       android:textColor="@color/gw_text"
       android:textStyle="bold"
       android:maxLines="1"
-      android:autoSizeTextType="uniform"
-      android:autoSizeMinTextSize="10dp"
-      android:autoSizeMaxTextSize="18dp"
-      android:autoSizeStepGranularity="0.5dp"
+      android:textSize="13dp"
       android:importantForAccessibility="no"
       android:text="@string/gw_good" />
   </LinearLayout>
@@ -48,12 +45,12 @@
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
-    android:layout_marginEnd="6dp"
+    android:layout_marginEnd="4dp"
     android:background="@drawable/gw_bg_medium"
     android:minHeight="48dp"
     android:gravity="center"
     android:orientation="vertical"
-    android:paddingHorizontal="4dp"
+    android:paddingHorizontal="6dp"
     android:paddingVertical="3dp"
     android:accessibilityLiveRegion="polite">
     <LinearLayout
@@ -75,10 +72,7 @@
       android:textColor="@color/gw_text"
       android:textStyle="bold"
       android:maxLines="1"
-      android:autoSizeTextType="uniform"
-      android:autoSizeMinTextSize="10dp"
-      android:autoSizeMaxTextSize="18dp"
-      android:autoSizeStepGranularity="0.5dp"
+      android:textSize="13dp"
       android:importantForAccessibility="no"
       android:text="@string/gw_medium" />
   </LinearLayout>
@@ -92,7 +86,7 @@
     android:minHeight="48dp"
     android:gravity="center"
     android:orientation="vertical"
-    android:paddingHorizontal="4dp"
+    android:paddingHorizontal="6dp"
     android:paddingVertical="3dp"
     android:accessibilityLiveRegion="polite">
     <LinearLayout
@@ -114,10 +108,7 @@
       android:textColor="@color/gw_text"
       android:textStyle="bold"
       android:maxLines="1"
-      android:autoSizeTextType="uniform"
-      android:autoSizeMinTextSize="10dp"
-      android:autoSizeMaxTextSize="18dp"
-      android:autoSizeStepGranularity="0.5dp"
+      android:textSize="13dp"
       android:importantForAccessibility="no"
       android:text="@string/gw_low" />
   </LinearLayout>

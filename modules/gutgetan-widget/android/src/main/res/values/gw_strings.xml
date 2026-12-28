@@ -16,11 +16,15 @@
   <string name="gw_pause_length">%1$d Min.</string>
   <string name="gw_pause_until">bis %1$s</string>
   <string name="gw_pause_a11y">Pause starten, %1$d Minuten</string>
-  <string name="gw_pause_running_a11y">Pause läuft bis %1$s</string>
+  <string name="gw_pause_running_a11y">Pause läuft bis %1$s. Tippen beendet sie</string>
   <string name="gw_undo_a11y">Rückgängig: %1$s</string>
   <string name="gw_undo_nothing_a11y">Rückgängig. Gerade gibt es keinen Eintrag</string>
   <string name="gw_preview_glasses">0 Gläser heute</string>
   <string name="gw_preview_pause">15 Min.</string>
+  <string name="gw_since">seit %1$s</string>
+  <string name="gw_stop">Stopp</string>
+  <string name="gw_pause_until_stop">bis %1$s · Stopp</string>
+  <string name="gw_undo">Rückgängig</string>
   <plurals name="gw_glasses">
     <item quantity="one">%d Glas heute</item>
     <item quantity="other">%d Gläser heute</item>

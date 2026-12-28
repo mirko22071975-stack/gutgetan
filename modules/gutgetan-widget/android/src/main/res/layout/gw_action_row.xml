@@ -9,10 +9,10 @@
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
-    android:layout_marginEnd="6dp"
+    android:layout_marginEnd="4dp"
     android:background="@drawable/gw_bg_water"
     android:minHeight="48dp"
-    android:paddingHorizontal="4dp"
+    android:paddingHorizontal="6dp"
     android:gravity="center"
     android:orientation="vertical"
     android:accessibilityLiveRegion="polite">
@@ -21,20 +21,17 @@
       android:layout_height="wrap_content"
       android:gravity="center_vertical"
       android:orientation="horizontal">
-      <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="4dp" android:src="@drawable/gw_glass" android:importantForAccessibility="no" />
+      <ImageView android:id="@+id/gw_drink_icon" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="4dp" android:src="@drawable/gw_glass" android:importantForAccessibility="no" />
       <TextView android:id="@+id/gw_drink_word" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/gw_text" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:importantForAccessibility="no" android:includeFontPadding="false" android:text="@string/gw_drink" />
     </LinearLayout>
     <TextView
       android:id="@+id/gw_drink_count"
       android:layout_width="match_parent"
-      android:layout_height="20dp"
+      android:layout_height="wrap_content"
       android:gravity="center"
       android:textColor="@color/gw_text"
       android:maxLines="1"
-      android:autoSizeTextType="uniform"
-      android:autoSizeMinTextSize="10dp"
-      android:autoSizeMaxTextSize="16dp"
-      android:autoSizeStepGranularity="0.5dp"
+      android:textSize="13dp"
       android:importantForAccessibility="no"
       android:text="@string/gw_preview_glasses" />
   </LinearLayout>
@@ -43,10 +40,10 @@
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
-    android:layout_marginEnd="6dp"
+    android:layout_marginEnd="4dp"
     android:background="@drawable/gw_bg_pause"
     android:minHeight="48dp"
-    android:paddingHorizontal="4dp"
+    android:paddingHorizontal="6dp"
     android:gravity="center"
     android:orientation="vertical"
     android:accessibilityLiveRegion="polite">
@@ -55,29 +52,38 @@
       android:layout_height="wrap_content"
       android:gravity="center_vertical"
       android:orientation="horizontal">
-      <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="4dp" android:src="@drawable/gw_rest" android:importantForAccessibility="no" />
+      <ImageView android:id="@+id/gw_pause_icon" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="4dp" android:src="@drawable/gw_rest" android:importantForAccessibility="no" />
       <TextView android:id="@+id/gw_pause_word" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/gw_text" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:importantForAccessibility="no" android:includeFontPadding="false" android:text="@string/gw_pause" />
     </LinearLayout>
     <TextView
       android:id="@+id/gw_pause_info"
       android:layout_width="match_parent"
-      android:layout_height="20dp"
+      android:layout_height="wrap_content"
       android:gravity="center"
       android:textColor="@color/gw_text"
       android:maxLines="1"
-      android:autoSizeTextType="uniform"
-      android:autoSizeMinTextSize="10dp"
-      android:autoSizeMaxTextSize="16dp"
-      android:autoSizeStepGranularity="0.5dp"
+      android:textSize="13dp"
       android:importantForAccessibility="no"
       android:text="@string/gw_preview_pause" />
   </LinearLayout>
-  <FrameLayout
+  <LinearLayout
     android:id="@+id/gw_undo"
-    android:layout_width="48dp"
+    android:layout_width="wrap_content"
     android:layout_height="match_parent"
+    android:minWidth="48dp"
     android:minHeight="48dp"
-    android:background="@drawable/gw_bg_undo">
-    <ImageView android:id="@+id/gw_undo_icon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/gw_undo" android:importantForAccessibility="no" />
-  </FrameLayout>
+    android:paddingHorizontal="8dp"
+    android:background="@drawable/gw_bg_undo"
+    android:gravity="center"
+    android:orientation="horizontal">
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:gravity="center_horizontal"
+      android:orientation="vertical">
+      <ImageView android:id="@+id/gw_undo_icon" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/gw_undo" android:importantForAccessibility="no" />
+      <TextView android:id="@+id/gw_undo_below" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/gw_text" android:textSize="13dp" android:maxLines="1" android:ellipsize="end" android:importantForAccessibility="no" android:visibility="gone" android:text="@string/gw_undo" />
+    </LinearLayout>
+    <TextView android:id="@+id/gw_undo_beside" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/gw_text" android:textSize="14dp" android:maxLines="1" android:ellipsize="end" android:importantForAccessibility="no" android:layout_marginStart="4dp" android:visibility="gone" android:text="@string/gw_undo" />
+  </LinearLayout>
 </LinearLayout>

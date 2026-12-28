@@ -33,7 +33,7 @@ Einfaches, werbefreies Ernährungs- und Befindenstagebuch. Alle Daten bleiben lo
 Startbildschirm-Widget mit Energie-Ampel, Trinken, Pause und Rückgängig – alles ohne die App zu öffnen. Android-Teil: `modules/gutgetan-widget` (Kotlin), App-Teil: `src/widget.ts`. Funktioniert nur in der selbst gebauten Android-App, nicht in Expo Go, auf dem iPhone oder im Browser.
 
 - **Daten:** Das Widget legt jeden Tipp in einen eigenen Eingangskorb auf dem Gerät. Die App übernimmt ihn beim Öffnen genau einmal ins Tagesprotokoll (Glas = 250 ml, Gut/Mittel/Wenig = 8/5/2). Eine in der App eingetragene Energie wird nie überschrieben.
-- **Pause:** Länge unter Menü › Erinnerungen › Widget. Pünktlich nur mit der Erlaubnis „Wecker und Erinnerungen“.
+- **Pause:** Ein zweiter Tipp beendet sie vorzeitig. Länge unter Menü › Erinnerungen › Widget. Pünktlich nur mit der Erlaubnis „Wecker und Erinnerungen“.
 - **Später:** NFC-Sticker oder Bluetooth-Taster können die Aktionen in `WidgetAction.kt` direkt auslösen.
 - **Tests:** `npx expo prebuild -p android`, dann im Ordner `android`: `./gradlew :gutgetan-widget:testDebugUnitTest`
 

@@ -18,7 +18,7 @@ enum class WidgetAction {
     val store = WidgetStore(context)
     when (this) {
       GETRUNKEN -> store.add(WidgetEvent.GLAS, null, now)
-      PAUSE -> startPause(context, store, now)
+      PAUSE -> togglePause(context, store, now)
       ENERGIE_GUT -> energy(store, "gut", now)
       ENERGIE_MITTEL -> energy(store, "mittel", now)
       ENERGIE_WENIG -> energy(store, "wenig", now)
@@ -34,19 +34,28 @@ enum class WidgetAction {
     store.add(WidgetEvent.ENERGIE, value, now)
   }
 
-  /** Läuft schon eine Pause, passiert nichts – ein versehentlicher zweiter Tipp startet sie nicht neu. */
-  private fun startPause(context: Context, store: WidgetStore, now: Long) {
-    if (store.pauseEnd > now) return
+  /**
+   * Startet die Pause; ein zweiter Tipp beendet sie vorzeitig, sie zählt trotzdem als Pause.
+   * Ein versehentlicher Doppeltipp direkt beim Start beendet sie nicht.
+   */
+  private fun togglePause(context: Context, store: WidgetStore, now: Long) {
+    if (store.pauseEnd > now) {
+      val start = store.events().lastOrNull { !it.undone && it.kind == WidgetEvent.PAUSE }?.at ?: 0
+      if (now - start !in 0..2_000) stopPause(context, store)
+      return
+    }
     store.pauseEnd = now + store.pauseMinutes * 60_000L
     store.add(WidgetEvent.PAUSE, null, now)
     WidgetAlarms.schedulePauseEnd(context, store.pauseEnd)
   }
 
+  private fun stopPause(context: Context, store: WidgetStore) {
+    store.pauseEnd = 0
+    WidgetAlarms.cancelPauseEnd(context)
+  }
+
   private fun undo(context: Context, store: WidgetStore, now: Long) {
     val undone = store.undoLast(now) ?: return
-    if (undone.kind == WidgetEvent.PAUSE) {
-      store.pauseEnd = 0
-      WidgetAlarms.cancelPauseEnd(context)
-    }
+    if (undone.kind == WidgetEvent.PAUSE) stopPause(context, store)
   }
 }

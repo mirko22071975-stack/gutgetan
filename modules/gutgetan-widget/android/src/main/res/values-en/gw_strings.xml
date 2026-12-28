@@ -15,11 +15,15 @@
   <string name="gw_pause_length">%1$d min</string>
   <string name="gw_pause_until">until %1$s</string>
   <string name="gw_pause_a11y">Start a break, %1$d minutes</string>
-  <string name="gw_pause_running_a11y">Break until %1$s</string>
+  <string name="gw_pause_running_a11y">Break until %1$s. Tap to end it</string>
   <string name="gw_undo_a11y">Undo: %1$s</string>
   <string name="gw_undo_nothing_a11y">Undo. There is no entry right now</string>
   <string name="gw_preview_glasses">0 glasses today</string>
   <string name="gw_preview_pause">15 min</string>
+  <string name="gw_since">since %1$s</string>
+  <string name="gw_stop">Stop</string>
+  <string name="gw_pause_until_stop">until %1$s · Stop</string>
+  <string name="gw_undo">Undo</string>
   <plurals name="gw_glasses">
     <item quantity="one">%d glass today</item>
     <item quantity="other">%d glasses today</item>
