@@ -27,6 +27,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Übersetzten Code vom letzten Lauf holen: Nur geänderte Dateien werden neu übersetzt
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
       - run: npm ci
       - name: Web-Version bauen
         run: |
