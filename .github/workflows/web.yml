@@ -36,7 +36,14 @@ jobs:
           path: /tmp/metro-cache
           key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
           restore-keys: metro-${{ hashFiles('package-lock.json') }}-
-      - run: npm ci
+      # Installierte Pakete wiederverwenden, solange package-lock.json gleich bleibt
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
       - name: Web-Version bauen
         run: |
           node scripts/privacy-page.js
