@@ -103,3 +103,645 @@ jobs:
           EXPO_OFFLINE: '1'
           CI: '1'
       - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  A2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  B2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-B2
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  C2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-C2
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  D2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-D2
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  A3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  B3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-B3
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  C3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-C3
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  D3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-D3
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  A4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  B4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-B4
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  C4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-C4
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  D4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-D4
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  A5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  B5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-B5
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  C5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-C5
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  D5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}-D5
+          restore-keys: metro-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/cache@v4
+        id: module
+        with:
+          path: node_modules
+          key: module-node22-${{ hashFiles('package-lock.json') }}
+      - if: steps.module.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+  P1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-P1
+  Q1:
+    needs: P1
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo Platzhalter Veröffentlichen
+  S1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-S1
+      - run: echo Platzhalter Veröffentlichen
+  P2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-P2
+  Q2:
+    needs: P2
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo Platzhalter Veröffentlichen
+  S2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-S2
+      - run: echo Platzhalter Veröffentlichen
+  P3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-P3
+  Q3:
+    needs: P3
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo Platzhalter Veröffentlichen
+  S3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-S3
+      - run: echo Platzhalter Veröffentlichen
+  P4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-P4
+  Q4:
+    needs: P4
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo Platzhalter Veröffentlichen
+  S4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-S4
+      - run: echo Platzhalter Veröffentlichen
+  P5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-P5
+  Q5:
+    needs: P5
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo Platzhalter Veröffentlichen
+  S5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: |
+          node scripts/privacy-page.js
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+        env:
+          EXPO_OFFLINE: '1'
+          CI: '1'
+      - run: echo "HASH $(cd dist && find . -type f | sort | xargs sha256sum | sha256sum)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          name: pages-S5
+      - run: echo Platzhalter Veröffentlichen
