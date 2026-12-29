@@ -102,6 +102,8 @@ export async function applyReminders(
   evening?: EveningReminder,
   pause?: DrinkReminder,
   timer?: PauseTimer,
+  /** heutige Zusammenfassung für den Abend-Check-in (nur wenn eingeschaltet) */
+  todaySummary?: string,
 ): Promise<void> {
   if (!N) return;
   try {
@@ -168,8 +170,36 @@ export async function applyReminders(
           importance: N.AndroidImportance.DEFAULT,
         });
       }
+      // Mit Tageszusammenfassung: heute einmalig mit dem aktuellen Stand, dieser Wochentag in den
+      // nächsten Wochen einzeln (allgemeiner Text) – so gibt es keine doppelte Erinnerung.
+      const now = new Date();
+      const todayWd = now.getDay() + 1; // 1 = Sonntag wie bei den Wochen-Erinnerungen
+      const withSummary = !!evening.summary && !!todaySummary;
+      if (withSummary) {
+        const at = new Date(now);
+        at.setHours(evening.hour, 0, 0, 0);
+        if (at.getTime() > now.getTime()) {
+          await N.scheduleNotificationAsync({
+            content: {
+              title: t("Dein Tag heute"),
+              body: todaySummary + '\n' + t("Magst du noch ergänzen, wie dein Tag war?"),
+              data: { screen: 'befinden' },
+            },
+            trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at, channelId: EVENING_CHANNEL },
+          });
+        }
+        for (let w = 1; w <= 4; w++) {
+          const later = new Date(at);
+          later.setDate(at.getDate() + 7 * w);
+          await N.scheduleNotificationAsync({
+            content: { title: t("Gutgetan"), body: t(EVENING_MESSAGES[todayWd % EVENING_MESSAGES.length]), data: { screen: 'befinden' } },
+            trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: later, channelId: EVENING_CHANNEL },
+          });
+        }
+      }
       // Wochentags-Rotation des Textes: je Wochentag eine eigene wöchentliche Erinnerung
       for (let wd = 1; wd <= 7; wd++) {
+        if (withSummary && wd === todayWd) continue;
         await N.scheduleNotificationAsync({
           content: {
             title: t("Gutgetan"),

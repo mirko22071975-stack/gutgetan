@@ -25,6 +25,7 @@ import { ThemeProvider, useTheme } from './src/theme';
 import { DayLog } from './src/types';
 import { Lang, setLang, t, tk } from './src/i18n';
 import { applyAnalytics } from './src/analytics';
+import { daySummary } from './src/daySummary';
 import { applyWidgetSettings, finishedWidgetEvents, mergeWidgetEvents, readWidgetEvents, widget } from './src/widget';
 
 /** Änderung aus der App: Eine hier eingetragene Energie gehört ab dann nicht mehr dem Widget. */
@@ -127,15 +128,21 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
     [todayKey, setLogs],
   );
 
+  // Tageszusammenfassung für den Abend-Check-in – ändert sich mit jedem Eintrag von heute
+  const todaySummary = data.profile.eveningReminder?.enabled && data.profile.eveningReminder.summary
+    ? daySummary(todayLog, data.diary[todayKey])
+    : undefined;
+
   // Trink-Erinnerungen bei jeder Änderung der Einstellung neu planen
   const reminderKey = JSON.stringify([
     data.profile.drinkReminder ?? null,
     data.profile.eveningReminder ?? null,
     data.profile.pauseReminder ?? null,
     data.profile.pauseTimer ?? null,
+    todaySummary ?? null,
   ]);
   useEffect(() => {
-    if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder, data.profile.pauseReminder, data.profile.pauseTimer);
+    if (data.loaded) applyReminders(data.profile.drinkReminder, data.profile.eveningReminder, data.profile.pauseReminder, data.profile.pauseTimer, todaySummary);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.loaded, reminderKey]);
 

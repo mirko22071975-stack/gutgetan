@@ -75,6 +75,8 @@ export interface PauseTimer {
 
 export interface EveningReminder {
   enabled: boolean;
+  /** Tageszusammenfassung in der Abend-Erinnerung zeigen */
+  summary?: boolean;
   /** Uhrzeit (volle Stunde) */
   hour: number;
 }

@@ -29,6 +29,7 @@ import {
 import { Activity, Diary, DrinkReminder, EveningReminder, GoalMode, Profile, Sex } from '../types';
 import { PauseTimerCard } from '../components/PauseTimerCard';
 import { WidgetCard } from '../components/WidgetCard';
+import { WatchGuideCard } from '../components/WatchGuideCard';
 import { LANGUAGES, Lang, getLang, locale, t, tk } from '../i18n';
 import { useTabSpace } from '../tabSpace';
 
@@ -653,6 +654,18 @@ export function ProfileScreen({
             <Text style={[styles.muted, { marginTop: -4 }]}>
               {t("Täglich um {0}:00 Uhr. Wer an einem Tag keine Kraft hat, lässt es einfach – das ist völlig in Ordnung.", evening.hour)}
             </Text>
+            <Text style={[styles.label, { marginTop: 14 }]}>{t("Tageszusammenfassung zeigen")}</Text>
+            <Chips<number>
+              options={[
+                { value: 1, label: t("Ja") },
+                { value: 0, label: t("Nein") },
+              ]}
+              value={evening.summary ? 1 : 0}
+              onChange={(v) => setEvening({ summary: v === 1 })}
+            />
+            <Text style={[styles.muted, { marginTop: -4 }]}>
+              {t("Die Erinnerung zeigt dann, was du heute schon festgehalten hast – zum Beispiel Befinden, Energie, Trinken und Pausen. Nichts wird bewertet. Sie ist auch auf dem Sperrbildschirm und auf deiner Smartwatch zu sehen.")}
+            </Text>
           </>
         )}
       </Card>
@@ -725,6 +738,8 @@ export function ProfileScreen({
       <PauseTimerCard timer={profile.pauseTimer} onChange={(pauseTimer) => setProfile((p) => ({ ...p, pauseTimer }))} />
 
       <WidgetCard profile={profile} onChange={update} />
+
+      {remindersSupported && <WatchGuideCard />}
 
       <Section title={t("Meine Daten")} />
       {onOpenDoctor && menuRow('medkit-outline', t("Arztgespräch vorbereiten"), t("Überblick über 14, 30 oder 90 Tage mit deinen Fragen – als PDF zum Mitnehmen"), onOpenDoctor)}
