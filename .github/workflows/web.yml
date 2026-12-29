@@ -29,7 +29,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       # Übersetzten Code vom letzten Lauf holen: Nur geänderte Dateien werden neu übersetzt
       - uses: actions/cache@v4
         with:
