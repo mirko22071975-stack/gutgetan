@@ -88,6 +88,11 @@ class WidgetStore(context: Context) {
     get() = prefs.getInt("pauseMinutes", 15)
     set(v) { prefs.edit().putInt("pauseMinutes", v).commit() }
 
+  /** Zusätzlich eine tonlose Mitteilung am Pausenende, z. B. für die Smartwatch */
+  var notifyPauseEnd: Boolean
+    get() = prefs.getBoolean("notifyPauseEnd", false)
+    set(v) { prefs.edit().putBoolean("notifyPauseEnd", v).commit() }
+
   /** In der App gewählte Sprache; null = Sprache des Handys */
   var lang: String?
     get() = prefs.getString("lang", null)

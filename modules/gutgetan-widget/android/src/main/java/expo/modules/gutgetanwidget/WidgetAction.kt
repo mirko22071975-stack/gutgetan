@@ -44,6 +44,7 @@ enum class WidgetAction {
       if (now - start !in 0..2_000) stopPause(context, store)
       return
     }
+    PauseNotification.cancel(context)
     store.pauseEnd = now + store.pauseMinutes * 60_000L
     store.add(WidgetEvent.PAUSE, null, now)
     WidgetAlarms.schedulePauseEnd(context, store.pauseEnd)

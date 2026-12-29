@@ -24,6 +24,8 @@
   <string name="gw_stop">Стоп</string>
   <string name="gw_pause_until_stop">до %1$s · Стоп</string>
   <string name="gw_undo">Скасувати</string>
+  <string name="gw_pause_over">Твоя пауза закінчилася</string>
+  <string name="gw_pause_over_text">Продовжуй у своєму темпі.</string>
   <plurals name="gw_glasses">
     <item quantity="one">Сьогодні: %d</item>
     <item quantity="few">Сьогодні: %d</item>

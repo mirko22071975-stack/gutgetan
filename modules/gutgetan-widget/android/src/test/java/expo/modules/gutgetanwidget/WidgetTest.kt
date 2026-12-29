@@ -2,6 +2,8 @@ package expo.modules.gutgetanwidget
 
 import android.app.AlarmManager
 import android.app.Application
+import android.app.Notification
+import android.app.NotificationManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -139,6 +141,27 @@ class WidgetTest {
     send(WidgetAlarms.PAUSE_END)
     assertTrue(shadowOf(context.getSystemService(Vibrator::class.java)).isVibrating)
     assertEquals(0L, store.pauseEnd)
+  }
+
+  @Test fun `Mitteilung am Pausenende nur wenn eingeschaltet, ohne Ton, und weg bei neuer Pause`() {
+    val manager = context.getSystemService(NotificationManager::class.java)
+    fun finishPause() {
+      store.pauseEnd = System.currentTimeMillis() - 1000
+      send(WidgetAlarms.PAUSE_END)
+    }
+    finishPause()
+    assertEquals(0, manager.activeNotifications.size)
+    store.notifyPauseEnd = true
+    finishPause()
+    val n = manager.activeNotifications.single().notification
+    assertEquals("Deine Pause ist zu Ende", n.extras.getString(Notification.EXTRA_TITLE))
+    val channel = manager.getNotificationChannel(n.channelId)
+    assertNull(channel.sound)
+    assertFalse(channel.shouldVibrate())
+    // selbst beendet: keine Mitteilung, und die alte verschwindet beim Start
+    WidgetAction.PAUSE.run(context, at(1, 14, 0))
+    WidgetAction.PAUSE.run(context, at(1, 14, 5))
+    assertEquals(0, manager.activeNotifications.size)
   }
 
   @Test fun `Eingestellte Pausenlaenge gilt, Rueckgaengig beendet die Pause`() {

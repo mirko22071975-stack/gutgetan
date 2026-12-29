@@ -200,7 +200,7 @@ Wenn sie später wieder dazukommen sollen, braucht es bei Google eine eigene Erk
 ### Berechtigungen der Android-App
 Die App fragt nur nach:
 - **Kamera:** für den Barcode-Scanner, nur wenn man ihn öffnet
-- **Benachrichtigungen:** für die Trink- und Abend-Erinnerungen, nur wenn man sie einschaltet
+- **Benachrichtigungen:** für die Trink-, Pausen- und Abend-Erinnerungen und das Ende der Widget-Pause, nur wenn man sie einschaltet
 - **Internet:** für die Barcode-Suche
 - **Wecker und Erinnerungen:** damit die Pause im Widget pünktlich endet, nur wenn man es erlaubt
 

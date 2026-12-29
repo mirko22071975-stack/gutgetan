@@ -23,6 +23,7 @@ class WidgetReceiver : BroadcastReceiver() {
       WidgetAlarms.PAUSE_END -> if (store.pauseEnd in 1..now) {
         store.pauseEnd = 0
         vibrateSoftly(context)
+        if (store.notifyPauseEnd) PauseNotification.show(context)
       }
       WidgetAlarms.NEW_DAY -> Unit
       // Neustart, App-Update, neue Uhrzeit oder Erlaubnis: laufende Pause wieder einplanen

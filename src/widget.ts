@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 import type { Lang } from './i18n';
-import type { DayLog, Logs, WidgetEntry } from './types';
+import type { DayLog, Logs, Profile, WidgetEntry } from './types';
 
 /**
  * Android-Startbildschirm-Widget (Kotlin-Teil: modules/gutgetan-widget).
@@ -12,7 +12,7 @@ interface NativeWidget {
   getEvents(): string;
   removeEvents(ids: string[]): void;
   clear(): void;
-  setSettings(pauseMinutes: number, lang: string): void;
+  setSettings(pauseMinutes: number, notifyPauseEnd: boolean, lang: string): void;
   canExact(): boolean;
   openExactSettings(): void;
 }
@@ -71,6 +71,6 @@ export function readWidgetEvents(): WidgetEvent[] {
   return widget ? JSON.parse(widget.getEvents()) : [];
 }
 
-export function applyWidgetSettings(pauseMinutes: number | undefined, lang: Lang) {
-  widget?.setSettings(pauseMinutes ?? DEFAULT_WIDGET_PAUSE, lang);
+export function applyWidgetSettings(profile: Profile, lang: Lang) {
+  widget?.setSettings(profile.widgetPause ?? DEFAULT_WIDGET_PAUSE, !!profile.widgetNotify, lang);
 }

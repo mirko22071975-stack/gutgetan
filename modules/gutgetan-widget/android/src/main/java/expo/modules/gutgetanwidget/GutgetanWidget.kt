@@ -170,7 +170,7 @@ class GutgetanWidget : AppWidgetProvider() {
       else -> text.getString(R.string.gw_energy_a11y, text.getString(ENERGIES.first { it.value == e.value }.label))
     }
 
-    private fun localized(context: Context, lang: String?): Context {
+    internal fun localized(context: Context, lang: String?): Context {
       if (lang == null) return context
       val config = android.content.res.Configuration(context.resources.configuration)
       config.setLocale(Locale.forLanguageTag(lang))

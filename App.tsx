@@ -157,8 +157,9 @@ function Main({ data }: { data: ReturnType<typeof useAppData> }) {
 
   const lang = data.profile.language ?? deviceLang();
   useEffect(() => {
-    if (data.loaded) applyWidgetSettings(data.profile.widgetPause, lang);
-  }, [data.loaded, data.profile.widgetPause, lang]);
+    if (data.loaded) applyWidgetSettings(data.profile, lang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.loaded, data.profile.widgetPause, data.profile.widgetNotify, lang]);
 
   // Anonyme Nutzungszählung (nur Web, nur wenn nicht ausgeschaltet) – erst, wenn die Einstellungen geladen sind
   useEffect(() => {

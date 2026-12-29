@@ -724,7 +724,7 @@ export function ProfileScreen({
 
       <PauseTimerCard timer={profile.pauseTimer} onChange={(pauseTimer) => setProfile((p) => ({ ...p, pauseTimer }))} />
 
-      <WidgetCard minutes={profile.widgetPause} onChange={(widgetPause) => setProfile((p) => ({ ...p, widgetPause }))} />
+      <WidgetCard profile={profile} onChange={update} />
 
       <Section title={t("Meine Daten")} />
       {onOpenDoctor && menuRow('medkit-outline', t("Arztgespräch vorbereiten"), t("Überblick über 14, 30 oder 90 Tage mit deinen Fragen – als PDF zum Mitnehmen"), onOpenDoctor)}

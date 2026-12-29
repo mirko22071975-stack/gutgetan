@@ -1101,5 +1101,7 @@ const d: Record<string, string> = {
   "Pause im Widget dauert": "Length of a break in the widget",
   "Damit die Vibration am Ende der Pause pünktlich kommt, braucht Gutgetan einmal deine Erlaubnis. Ohne sie kommt sie etwas später.": "For the vibration at the end of a break to come on time, Gutgetan needs your permission once. Without it, it comes a little later.",
   "Erlaubnis öffnen": "Open permission",
+  "Mitteilung am Ende der Pause": "Notification at the end of a break",
+  "Ohne Ton. Viele Smartwatches zeigen sie auch am Handgelenk an.": "No sound. Many smartwatches also show it on your wrist.",
 };
 export default d;

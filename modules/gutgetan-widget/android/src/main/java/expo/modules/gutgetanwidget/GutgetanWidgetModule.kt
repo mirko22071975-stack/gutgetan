@@ -28,9 +28,10 @@ class GutgetanWidgetModule : Module() {
       GutgetanWidget.refresh(context)
     }
 
-    Function("setSettings") { pauseMinutes: Int, lang: String ->
+    Function("setSettings") { pauseMinutes: Int, notifyPauseEnd: Boolean, lang: String ->
       val store = WidgetStore(context)
       store.pauseMinutes = pauseMinutes
+      store.notifyPauseEnd = notifyPauseEnd
       store.lang = lang
       GutgetanWidget.refresh(context)
     }

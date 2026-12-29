@@ -10,4 +10,5 @@
   <color name="gw_water">#D3E8F5</color>
   <color name="gw_pause">#D9E3EF</color>
   <color name="gw_undo">#E9E4DA</color>
+  <color name="gw_notification">#24476A</color>
 </resources>

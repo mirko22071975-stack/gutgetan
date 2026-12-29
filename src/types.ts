@@ -130,6 +130,8 @@ export interface Profile {
   pauseTimer?: PauseTimer;
   /** Länge der Pause im Android-Widget in Minuten (Standard 15) */
   widgetPause?: number;
+  /** tonlose Mitteilung am Ende der Widget-Pause, z. B. für die Smartwatch */
+  widgetNotify?: boolean;
   /** Tag der letzten Datensicherung (YYYY-MM-DD) */
   lastBackup?: string;
   /** Sicherungs-Hinweis bis zu diesem Tag ausgeblendet (YYYY-MM-DD) */

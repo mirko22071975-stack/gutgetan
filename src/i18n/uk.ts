@@ -1113,5 +1113,7 @@ const d: Record<string, string> = {
   "Pause im Widget dauert": "Пауза у віджеті триває",
   "Damit die Vibration am Ende der Pause pünktlich kommt, braucht Gutgetan einmal deine Erlaubnis. Ohne sie kommt sie etwas später.": "Щоб вібрація наприкінці паузи спрацювала вчасно, Gutgetan потрібен твій дозвіл – лише один раз. Без нього вона буде трохи пізніше.",
   "Erlaubnis öffnen": "Відкрити дозвіл",
+  "Mitteilung am Ende der Pause": "Сповіщення наприкінці паузи",
+  "Ohne Ton. Viele Smartwatches zeigen sie auch am Handgelenk an.": "Без звуку. Багато смартгодинників показують його й на зап’ясті.",
 };
 export default d;

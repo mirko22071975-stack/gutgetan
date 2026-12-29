@@ -24,6 +24,8 @@
   <string name="gw_stop">Stop</string>
   <string name="gw_pause_until_stop">until %1$s · Stop</string>
   <string name="gw_undo">Undo</string>
+  <string name="gw_pause_over">Your break is over</string>
+  <string name="gw_pause_over_text">Carry on at your own pace.</string>
   <plurals name="gw_glasses">
     <item quantity="one">%d glass today</item>
     <item quantity="other">%d glasses today</item>
