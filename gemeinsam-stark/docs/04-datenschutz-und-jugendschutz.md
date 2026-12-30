@@ -27,7 +27,7 @@
 abgelehnte Anträge 6 Monate, Sicherheitsereignisse 12 Monate, abgeschlossene Moderationsfälle 24 Monate,
 Anmeldeprotokolle mit IP-Adressen (`auth.audit_log_entries`, IP in `auth.sessions`) 7 Tage. Die Protokolle der
 Docker-Dienste werden sonntags geleert (höchstens 7 Tage alt). Caddy schreibt keine Zugriffsprotokolle.
-**Offen:** Frist für das Administrationsprotokoll (Vorschlag 36 Monate).
+Administrationsprotokoll 36 Monate (Migration 000007).
 
 **Einwilligung:** Der Aufnahmeantrag verlangt die ausdrückliche Einwilligung zu freiwilligen Gesundheitsangaben
 (Art. 9 Abs. 2 lit. a DSGVO) und die Bestätigung „mindestens 18 Jahre“. Beides wird versioniert in `consents` gespeichert.

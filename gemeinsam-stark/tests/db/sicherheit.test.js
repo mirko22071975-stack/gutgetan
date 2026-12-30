@@ -576,6 +576,13 @@ describe('Löschfristen', () => {
     assert.deepEqual(c.rows.map((r) => r.summary), ['offen_alt_test'], 'offene Fälle bleiben');
   });
 
+  it('löscht Einträge des Verwaltungsprotokolls nach 36 Monaten', async () => {
+    await db.query(`insert into audit_log (action, created_at) values ('alt_test', now() - interval '37 months'), ('neu_test', now() - interval '35 months')`);
+    await db.query('select private.ops_aufraeumen()');
+    const { rows } = await db.query(`select action from audit_log where action in ('alt_test', 'neu_test')`);
+    assert.deepEqual(rows.map((r) => r.action), ['neu_test']);
+  });
+
   it('ist für Mitglieder nicht aufrufbar', async () => {
     await rejects(as(db, alice, (q) => q('select private.ops_aufraeumen()')), 'permission denied');
   });
