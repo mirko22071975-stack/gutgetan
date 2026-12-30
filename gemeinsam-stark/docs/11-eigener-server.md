@@ -64,6 +64,9 @@ aktuelle netcup-Hilfe.
 > - Beim Image auf die Versionsnummer achten: 24.04.5, nicht 22.04.5.
 > - Hinweise auf „do-release-upgrade“ (26.04) ignorieren.
 
+> **Stand 30.12.2026 – Installation abgeschlossen:** `installieren.sh` lief durch, alle Dienste „healthy“, `https://gemeinsam-stark-netzwerk.de` antwortet (200), Test-Mail über mx984f.netcup.net:587 erfolgreich, erste Sicherung (`.age`) von Hand erstellt, Gründerkonto per `ops_bootstrap_founder` eingerichtet. Offen: Zwei-Faktor-Anmeldung, Wiederherstellung üben, Impressum/Datenschutz fertigstellen (vor Einladung weiterer Mitglieder).
+> Hinweise: Postfach-Passwort nur aus Buchstaben/Ziffern/Bindestrich (Sonderzeichen stören in den .env-Dateien). Lange Befehle in `tmux` starten.
+
 ## 11.2 Erstmalige Einrichtung – Schritt für Schritt
 
 1. **Server bestellen** (Ubuntu 24.04) und dabei den **öffentlichen SSH-Schlüssel** hinterlegen.
