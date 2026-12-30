@@ -22,7 +22,7 @@ export default defineConfig({
       disable: demo,
       // Neue Versionen werden automatisch übernommen (sonst bleibt die installierte App auf dem alten Stand).
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['logo.png', 'favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Gemeinsam Stark',
         short_name: 'Gemeinsam Stark',
@@ -35,7 +35,7 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
