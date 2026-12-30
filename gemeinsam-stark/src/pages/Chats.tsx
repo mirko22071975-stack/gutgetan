@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { rpc } from '../lib/supabase';
 import { fehlertext } from '../lib/errors';
 import { useGroups } from '../lib/groups';
+import { useGruppenbilder } from '../lib/gruppenbilder';
 import type { DirectoryGroup } from '../lib/types';
 import { Initialen, Laden, Meldung, Seitentitel, zeit } from '../components/ui';
 
@@ -17,6 +18,8 @@ export default function Chats() {
     try { setVerzeichnis(await rpc<DirectoryGroup[]>('group_directory')); } catch (e) { setMeldung({ art: 'fehler', text: fehlertext(e) }); }
   }
   useEffect(() => { if (ansicht !== 'meine') ladeVerzeichnis(); }, [ansicht]);
+
+  const bilder = useGruppenbilder([...groups.map((g) => g.logo_path), ...(verzeichnis ?? []).map((g) => g.logo_path)]);
 
   const kategorien = useMemo(() => {
     const m = new Map<string, DirectoryGroup[]>();
@@ -50,7 +53,7 @@ export default function Chats() {
             {groups.map((g) => (
               <li key={g.group_id}>
                 <Link className="listeneintrag" to={`/chats/${g.group_id}`}>
-                  <Initialen name={g.name} />
+                  <Initialen name={g.name} bild={g.logo_path ? bilder[g.logo_path] : null} />
                   <div className="wachsen">
                     <div className="abschneiden"><strong>{g.name}</strong>{g.is_announcement_channel && <> <span className="etikett offiziell">Offiziell</span></>}</div>
                     <div className="leise klein abschneiden">
@@ -72,7 +75,7 @@ export default function Chats() {
             <ul className="liste">
               {liste.map((g) => (
                 <li key={g.id} className="listeneintrag" style={{ alignItems: 'flex-start' }}>
-                  <Initialen name={g.name} />
+                  <Initialen name={g.name} bild={g.logo_path ? bilder[g.logo_path] : null} />
                   <div className="wachsen">
                     <strong>{g.name}</strong>
                     <div className="klein leise">

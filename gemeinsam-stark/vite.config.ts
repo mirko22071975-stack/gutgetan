@@ -41,7 +41,7 @@ export default defineConfig({
       workbox: {
         // Nur die App-Hülle wird zwischengespeichert – niemals Nachrichten,
         // Profile oder API-Antworten (Schutz sensibler Daten auf dem Gerät).
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: '/index.html',
         runtimeCaching: [],
       },

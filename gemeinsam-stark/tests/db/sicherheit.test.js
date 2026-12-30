@@ -587,3 +587,10 @@ describe('Löschfristen', () => {
     await rejects(as(db, alice, (q) => q('select private.ops_aufraeumen()')), 'permission denied');
   });
 });
+
+describe('Gruppenbilder', () => {
+  it('die ersten fünf Gruppen haben ein mitgeliefertes Bild', async () => {
+    const r = await db.query("select count(*)::int n from public.groups where logo_path like 'app:gruppenbilder/%.webp'");
+    assert.equal(r.rows[0].n, 5);
+  });
+});

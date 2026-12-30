@@ -4,6 +4,7 @@
 // hier sind sie vereinfacht nachgebildet, damit sich die Demo realistisch anfühlt.
 import { erzeugeDatenbank, ICH, neueId, PERSONEN, type Row } from './daten';
 import { sendeAenderung } from './socket';
+import { MITGELIEFERT } from '../lib/gruppenbilder-liste';
 
 export const DEMO_URL = 'https://demo.gemeinsam-stark.invalid';
 export const DEMO_SPEICHER = 'gs-demo-sitzung';
@@ -264,7 +265,7 @@ const RPC: Record<string, Rpc> = {
     const sichtbare = db.messages.filter((x) => x.group_id === g.id && sichtbar('messages', x, uid));
     const letzte = sichtbare.reduce<string | null>((acc, x) => (!acc || x.created_at > acc ? x.created_at : acc), null);
     return {
-      group_id: g.id, name: g.name, category: kategorie(g.category_id)?.name, logo_path: null, role: m.role,
+      group_id: g.id, name: g.name, category: kategorie(g.category_id)?.name, logo_path: g.logo_path ?? MITGELIEFERT[g.name] ?? null, role: m.role,
       unread: sichtbare.filter((x) => x.author_id !== uid && x.created_at > m.last_read_at).length,
       last_message_at: letzte, self_muted: m.self_muted, is_announcement_channel: g.is_announcement_channel, group_status: g.status,
     };
@@ -276,7 +277,7 @@ const RPC: Record<string, Rpc> = {
       id: g.id, name: g.name, short_description: g.short_description, category_id: k.id, category: k.name, category_sort: k.sort,
       is_regional: k.is_regional, access: g.access, status: g.status,
       member_count: db.group_members.filter((m) => m.group_id === g.id && m.status === 'active').length,
-      my_status: mitgliedschaft(g.id, uid)?.status ?? null, texts_are_placeholders: g.texts_are_placeholders, logo_path: null,
+      my_status: mitgliedschaft(g.id, uid)?.status ?? null, texts_are_placeholders: g.texts_are_placeholders, logo_path: g.logo_path ?? MITGELIEFERT[g.name] ?? null,
       is_youth_protected: g.is_youth_protected, sort: g.sort,
     };
   }),

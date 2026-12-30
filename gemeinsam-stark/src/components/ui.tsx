@@ -46,9 +46,13 @@ export function Seitentitel({ children, zusatz }: { children: ReactNode; zusatz?
   );
 }
 
-export function Initialen({ name }: { name: string }) {
+export function Initialen({ name, bild, gross = false }: { name: string; bild?: string | null; gross?: boolean }) {
   const t = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
-  return <span className="avatar" aria-hidden="true">{t || '•'}</span>;
+  return (
+    <span className={gross ? 'avatar gross' : 'avatar'} aria-hidden="true">
+      {bild ? <img src={bild} alt="" loading="lazy" decoding="async" /> : (t || '•')}
+    </span>
+  );
 }
 
 export function zeit(iso: string) {

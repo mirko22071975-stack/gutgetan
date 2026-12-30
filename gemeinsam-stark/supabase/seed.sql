@@ -130,3 +130,14 @@ insert into public.legal_documents (key, title, body) values
  ('jugendschutz', 'Jugendschutz', 'ENTWURF – Angebote für Minderjährige bleiben geschlossen, bis ein geprüftes Jugendschutzkonzept vorliegt.'),
  ('kontakt', 'Kontakt', 'ENTWURF – Kontaktmöglichkeit wird vom Gründer festgelegt.')
 on conflict (key) do nothing;
+
+-- Mitgelieferte Gruppenbilder (wie Migration 20261230000008, für Neuinstallationen)
+update public.groups g set logo_path = v.pfad, updated_at = now()
+from (values
+  ('Rentenversicherung',                    'app:gruppenbilder/rentenversicherung.webp'),
+  ('Myalgische Enzephalomyelitis – ME/CFS', 'app:gruppenbilder/me-cfs.webp'),
+  ('Frauengesundheit',                      'app:gruppenbilder/frauengesundheit.webp'),
+  ('Gemeinsam Stark Thüringen',             'app:gruppenbilder/thueringen.webp'),
+  ('Psychische Begleitung',                 'app:gruppenbilder/psychische-begleitung.webp')
+) as v(name, pfad)
+where g.name = v.name and g.logo_path is null;

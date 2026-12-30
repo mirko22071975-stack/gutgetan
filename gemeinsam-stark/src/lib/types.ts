@@ -58,6 +58,7 @@ export interface DirectoryGroup {
   member_count: number | null;
   my_status: 'active' | 'pending' | 'left' | 'removed' | 'rejected' | null;
   texts_are_placeholders: boolean;
+  logo_path: string | null;
   is_youth_protected: boolean;
 }
 

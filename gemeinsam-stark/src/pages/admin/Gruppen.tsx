@@ -6,6 +6,7 @@ import { fehlertext } from '../../lib/errors';
 import { BUNDESLAENDER } from '../../lib/types';
 import { Dialog, Laden, Meldung, Seitentitel, zeit } from '../../components/ui';
 import { ZweiFaktorHinweis } from './Uebersicht';
+import { bildVerkleinern } from '../../lib/gruppenbilder';
 
 interface Kategorie { id: string; name: string; description: string | null; sort: number; is_regional: boolean }
 interface Gruppe {
@@ -104,16 +105,21 @@ function GruppenFormular({ g, kats, onChange, onSave, onMerge }: { g: Partial<Gr
   const [logoFehler, setLogoFehler] = useState('');
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (g.logo_path) supabase.storage.from('gruppenlogos').createSignedUrl(g.logo_path, 600).then(({ data }) => setLogoUrl(data?.signedUrl ?? null));
+    if (g.logo_path?.startsWith('app:')) setLogoUrl(`${import.meta.env.BASE_URL}${g.logo_path.slice(4)}`);
+    else if (g.logo_path) supabase.storage.from('gruppenlogos').createSignedUrl(g.logo_path, 600).then(({ data }) => setLogoUrl(data?.signedUrl ?? null));
   }, [g.logo_path]);
 
   async function logoHochladen(f: File) {
     setLogoFehler('');
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) { setLogoFehler('Bitte PNG, JPG oder WebP verwenden.'); return; }
-    if (f.size > 1024 * 1024) { setLogoFehler('Das Logo darf höchstens 1 MB groß sein.'); return; }
+    if (f.size > 20 * 1024 * 1024) { setLogoFehler('Das Bild ist zu groß (höchstens 20 MB).'); return; }
     if (!g.id) { setLogoFehler('Bitte die Gruppe zuerst speichern.'); return; }
-    const pfad = `${g.id}/${Date.now()}.${f.type.split('/')[1]}`;
-    const { error } = await supabase.storage.from('gruppenlogos').upload(pfad, f, { contentType: f.type, upsert: false });
+    // Handyfotos vorher verkleinern: 512 × 512 Pixel, quadratisch – bleibt deutlich unter 1 MB.
+    let blob: Blob;
+    try { blob = await bildVerkleinern(f); } catch { setLogoFehler('Das Bild konnte nicht gelesen werden.'); return; }
+    if (blob.size > 1024 * 1024) { setLogoFehler('Das Logo ist auch verkleinert noch größer als 1 MB.'); return; }
+    const pfad = `${g.id}/${Date.now()}.${blob.type === 'image/webp' ? 'webp' : 'png'}`;
+    const { error } = await supabase.storage.from('gruppenlogos').upload(pfad, blob, { contentType: blob.type, upsert: false });
     if (error) { setLogoFehler(fehlertext(error)); return; }
     onChange({ ...g, logo_path: pfad });
   }
@@ -134,7 +140,7 @@ function GruppenFormular({ g, kats, onChange, onSave, onMerge }: { g: Partial<Gr
       {feld('short_description', 'Kurzbeschreibung', true)}
       {feld('info_text', 'Ausführlicher Infotext', true)}
       {feld('rules', 'Gruppenregeln', true)}
-      <div className="feld"><label htmlFor="g-logo">Gruppenlogo (PNG/JPG/WebP, max. 1 MB)</label>
+      <div className="feld"><label htmlFor="g-logo">Gruppenbild (PNG/JPG/WebP – wird automatisch verkleinert)</label>
         {logoUrl && <img src={logoUrl} alt="Aktuelles Logo" width={64} height={64} style={{ borderRadius: 12, display: 'block', marginBottom: 6 }} />}
         <input id="g-logo" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => e.target.files?.[0] && logoHochladen(e.target.files[0])} />
         {logoFehler && <Meldung art="fehler">{logoFehler}</Meldung>}</div>

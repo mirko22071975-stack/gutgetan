@@ -5,7 +5,8 @@ import { useAuth, useCan } from '../lib/auth';
 import { useGroups } from '../lib/groups';
 import { fehlertext } from '../lib/errors';
 import type { Message } from '../lib/types';
-import { Dialog, Laden, Meldung, zeit } from '../components/ui';
+import { Dialog, Initialen, Laden, Meldung, zeit } from '../components/ui';
+import { useGruppenbilder } from '../lib/gruppenbilder';
 
 const EMOJIS = ['👍', '❤️', '🤗', '💪', '🙏', '😊', '😢', '💡'];
 const GRUENDE: [string, string][] = [
@@ -27,6 +28,9 @@ export default function Chat() {
   const { groups, reload: reloadGroups } = useGroups();
   const ich = session?.user.id;
   const meine = groups.find((g) => g.group_id === id);
+  const logoPfad = meine?.logo_path ?? null;
+  const bilder = useGruppenbilder([logoPfad]);
+  const bild = logoPfad ? bilder[logoPfad] : null;
   const verwaltet = meine?.role === 'group_admin' || can('groups.manage');
   const moderiert = verwaltet || meine?.role === 'moderator' || can('content.moderate');
 
@@ -186,9 +190,12 @@ export default function Chat() {
   return (
     <>
       <div className="zeile zwischen" style={{ marginBottom: '0.5rem' }}>
-        <div className="wachsen">
-          <Link to="/chats" className="klein">← Chats</Link>
-          <h1 style={{ margin: 0 }} className="abschneiden">{gruppe?.name ?? meine?.name ?? 'Gruppe'}</h1>
+        <div className="wachsen zeile" style={{ gap: '0.6rem', flexWrap: 'nowrap', alignItems: 'center' }}>
+          {bild && <Initialen name={meine?.name ?? ''} bild={bild} />}
+          <div className="wachsen">
+            <Link to="/chats" className="klein">← Chats</Link>
+            <h1 style={{ margin: 0 }} className="abschneiden">{gruppe?.name ?? meine?.name ?? 'Gruppe'}</h1>
+          </div>
         </div>
         <button className="knopf zweit" onClick={() => setInfo(true)}>Info</button>
       </div>
@@ -297,6 +304,7 @@ export default function Chat() {
 
       {info && gruppe && (
         <Dialog titel={gruppe.name} onClose={() => setInfo(false)}>
+          {bild && <Initialen name={gruppe.name} bild={bild} gross />}
           {gruppe.texts_are_placeholders && <Meldung art="hinweis">Die Gruppentexte sind vorläufige Platzhalter.</Meldung>}
           <p>{gruppe.short_description}</p>
           <h3>Über die Gruppe</h3>
