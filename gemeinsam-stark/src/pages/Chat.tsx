@@ -40,6 +40,8 @@ export default function Chat() {
   const [antwortAuf, setAntwortAuf] = useState<Message | null>(null);
   const [bearbeiten, setBearbeiten] = useState<Message | null>(null);
   const [melden, setMelden] = useState<Message | null>(null);
+  /** Nur bei einer Nachricht sind die Aktionen aufgeklappt – hält den Verlauf ruhig. */
+  const [offen, setOffen] = useState<string | null>(null);
   const [info, setInfo] = useState(false);
   const [hinweis, setHinweis] = useState<{ art: 'erfolg' | 'fehler' | 'hinweis'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -233,8 +235,15 @@ export default function Chat() {
                   </div>
                 )}
                 {m.status === 'published' && (
-                  <div className="aktionen">
-                    {darfSchreiben && <button onClick={() => setAntwortAuf(m)}>Antworten</button>}
+                  <button type="button" className="aktionen-schalter" aria-expanded={offen === m.id}
+                    aria-controls={`aktionen-${m.id}`} onClick={() => setOffen((o) => (o === m.id ? null : m.id))}>
+                    <span aria-hidden="true">{offen === m.id ? '✕' : '⋯'}</span>
+                    <span className="sr-only">{offen === m.id ? 'Aktionen schließen' : 'Aktionen für diese Nachricht'}</span>
+                  </button>
+                )}
+                {m.status === 'published' && offen === m.id && (
+                  <div className="aktionen" id={`aktionen-${m.id}`}>
+                    {darfSchreiben && <button onClick={() => { setAntwortAuf(m); setOffen(null); }}>Antworten</button>}
                     <details>
                       <summary style={{ cursor: 'pointer', minHeight: 40, display: 'inline-flex', alignItems: 'center', padding: '0 0.5em', color: 'var(--akzent-text)', fontSize: '0.85em' }}>Reagieren</summary>
                       <div className="reaktionen">

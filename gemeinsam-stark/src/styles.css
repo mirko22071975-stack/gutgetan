@@ -134,7 +134,7 @@ p { margin: 0 0 0.8em; }
   min-height: 48px; padding: 0.55em 1.1em; border-radius: 12px; border: 2px solid var(--petrol);
   background: var(--petrol); color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
 }
-:root[data-theme='dark'] .knopf { color: #06222a; }
+:root[data-theme='dark'] .knopf:not(.zweit):not(.leise-knopf):not(.gefahr) { color: #06222a; }
 .knopf.zweit { background: transparent; color: var(--akzent-text); }
 .knopf.leise-knopf { background: transparent; border-color: transparent; color: var(--akzent-text); padding-inline: 0.6em; }
 .knopf.gefahr { background: var(--fehler); border-color: var(--fehler); color: #fff; }
@@ -209,6 +209,10 @@ legend { font-weight: 700; padding: 0 0.3em; }
 .nachricht .autor { font-weight: 700; color: var(--text); }
 .nachricht .text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nachricht .zitat { border-left: 3px solid var(--linie); padding-left: 0.6rem; margin-bottom: 0.4rem; color: var(--text-leise); font-size: 0.9em; }
+.nachricht { position: relative; }
+.nachricht .aktionen-schalter { position: absolute; top: 0.3rem; right: 0.3rem; min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text-leise); font: inherit; font-size: 1.2em; line-height: 1; cursor: pointer; }
+.nachricht .aktionen-schalter:hover, .nachricht .aktionen-schalter[aria-expanded='true'] { background: var(--flaeche-2); color: var(--akzent-text); }
+.nachricht .kopfzeile { padding-right: 2.6rem; }
 .nachricht .aktionen { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-top: 0.3rem; }
 .nachricht .aktionen button { min-height: 40px; min-width: 40px; border: 0; background: transparent; color: var(--akzent-text); font: inherit; font-size: 0.85em; cursor: pointer; border-radius: 8px; padding: 0 0.5em; }
 .nachricht .aktionen button:hover { background: var(--flaeche-2); }

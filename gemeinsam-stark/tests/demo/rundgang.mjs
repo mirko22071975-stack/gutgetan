@@ -48,9 +48,9 @@ await pruefe('Mitglied: Nachricht senden + Antwort über Echtzeit', async () => 
   const feld = m.locator('textarea').first(); await feld.waitFor();
   await feld.fill('Hallo zusammen, ich teste die Demo.'); await m.getByRole('button', { name: 'Senden' }).click();
   await m.getByText('Hallo zusammen, ich teste die Demo.').waitFor({ timeout: 4000 });
-  const vorher = await m.getByRole('button', { name: 'Antworten' }).count();
+  const vorher = await m.getByRole('button', { name: 'Aktionen für diese Nachricht' }).count();
   await m.waitForTimeout(5000);
-  const nachher = await m.getByRole('button', { name: 'Antworten' }).count();
+  const nachher = await m.getByRole('button', { name: 'Aktionen für diese Nachricht' }).count();
   assert.ok(nachher > vorher, `keine automatische Antwort (${vorher} → ${nachher})`);
 });
 await pruefe('Mitglied: Spam wird zurückgehalten', async () => {

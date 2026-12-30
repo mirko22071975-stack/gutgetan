@@ -148,6 +148,16 @@ try {
     await page.goto(`${BASIS}/chats/${G(14)}`);
     await page.getByText('Mir helfen feste Liegepausen').waitFor();
     await page.getByText('Wird geprüft').waitFor();
+    // Aktionen sind zugeklappt und öffnen sich erst auf Antippen – immer nur bei einer Nachricht.
+    assert.equal(await page.getByRole('button', { name: 'Merken' }).count(), 0, 'Aktionen sollten zugeklappt sein');
+    const schalter = page.getByRole('button', { name: 'Aktionen für diese Nachricht' });
+    assert.ok((await schalter.count()) > 1, 'Aktionsschalter fehlen');
+    await schalter.first().click();
+    assert.equal(await page.getByRole('button', { name: 'Merken' }).count(), 1);
+    await schalter.first().click();
+    assert.equal(await page.getByRole('button', { name: 'Merken' }).count(), 2 - 1, 'nur ein Menü offen');
+    await page.getByRole('button', { name: 'Aktionen schließen' }).click();
+    assert.equal(await page.getByRole('button', { name: 'Merken' }).count(), 0);
     await page.screenshot({ path: AUS + '04-chat.png' });
     assert.deepEqual(fehler, []);
     await ctx.close();
@@ -167,6 +177,9 @@ try {
     const { page, ctx } = await seite(browser, { darstellung: { theme: 'dark' } });
     await page.goto(`${BASIS}/chats`);
     await page.getByText('Gemeinsam Stark NRW').waitFor();
+    // Knöpfe in der Kopfleiste müssen auf dem dunklen Grund hell sein.
+    const farbe = await page.evaluate(() => getComputedStyle(document.querySelector('.kopf .knopf')).color);
+    assert.equal(farbe, 'rgb(255, 255, 255)', 'Kopfleisten-Knopf im Dunkelmodus: ' + farbe);
     await page.screenshot({ path: AUS + '06-dunkelmodus-chats.png' });
     await ctx.close();
   });
