@@ -6,6 +6,8 @@ const TEXTE: Record<string, string> = {
   zwei_faktor_erforderlich: 'Für Verwaltungsfunktionen ist die Zwei-Faktor-Anmeldung nötig. Bitte bestätige sie im Profil unter „Sicherheit“.',
   email_nicht_bestaetigt: 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Bestätigungs-Mail.',
   regeln_nicht_akzeptiert: 'Bitte lies und akzeptiere die Community-Regeln.',
+  einwilligung_gesundheit_fehlt: 'Bitte bestätige die Einwilligung zu Gesundheitsangaben.',
+  mindestalter_nicht_bestaetigt: 'Gemeinsam Stark ist für Menschen ab 18 Jahren.',
   antrag_existiert: 'Du hast bereits einen Antrag gestellt. Er wird bearbeitet.',
   antrag_nicht_moeglich: 'Für dein Konto ist derzeit kein Antrag möglich.',
   zu_viele_versuche: 'Zu viele Versuche. Bitte versuche es später noch einmal.',

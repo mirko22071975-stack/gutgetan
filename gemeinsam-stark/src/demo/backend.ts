@@ -384,6 +384,8 @@ const RPC: Record<string, Rpc> = {
   submit_application: (a, uid) => {
     if (a.p_honeypot) fail('ungueltige_eingabe');
     if (!a.p_rules_accepted) fail('regeln_nicht_akzeptiert');
+    if (!a.p_adult) fail('mindestalter_nicht_bestaetigt');
+    if (!a.p_health_consent) fail('einwilligung_gesundheit_fehlt');
     const id = neueId();
     db.membership_applications.push({ id, user_id: uid, preferred_name: a.p_preferred_name, heard_from: a.p_heard_from, motivation: a.p_motivation, interests: a.p_interests ?? [], requested_groups: a.p_requested_groups ?? [], rules_version: 1, invite_id: null, status: 'pending', suspicion_score: 0, suspicion_reasons: [], admin_question: null, applicant_answer: null, decided_by: null, decided_at: null, decision_note: null, created_at: jetztIso(), updated_at: jetztIso() });
     const p = E(uid!); if (p) Object.assign(p, { display_name: a.p_preferred_name, rules_version_accepted: 1 });

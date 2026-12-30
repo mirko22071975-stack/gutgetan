@@ -131,14 +131,26 @@ spiele_ein "$PROJEKT/supabase/seed.sql" "seed.sql"
 # 7. Zeitgesteuerte Ankündigungen (jede Minute)
 sql -c "create extension if not exists pg_cron;"
 sql -c "select cron.schedule('geplante-ankuendigungen', '* * * * *', \$\$select private.ops_publish_due_announcements()\$\$);" >/dev/null
+# Löschfristen (täglich 03:41): abgelehnte Anträge, alte Sicherheitsereignisse und Fälle, Anmeldeprotokolle mit IP-Adressen
+sql -c "select cron.schedule('loeschfristen', '41 3 * * *', \$\$select private.ops_aufraeumen()\$\$);" >/dev/null
 
 # Edge Function und Webserver-Einstellungen neu laden
 docker compose restart functions >/dev/null
 docker exec gemeinsam-stark-caddy caddy reload --config /srv/gs/Caddyfile --adapter caddyfile >/dev/null 2>&1 || docker compose restart caddy >/dev/null
 
 # Tägliche Datensicherung um 03:17 (nur wenn ein Sicherungsschlüssel eingetragen ist)
-if [ -n "${SICHERUNG_SCHLUESSEL:-}" ] && [ -d /etc/cron.d ] && [ "$(id -u)" = "0" ]; then
-  printf 'SHELL=/bin/sh\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n17 3 * * * root sh %s/sicherung.sh >> /var/log/gemeinsam-stark-sicherung.log 2>&1\n' "$HIER" > /etc/cron.d/gemeinsam-stark
+# Protokolle der Dienste (enthalten IP-Adressen) werden wöchentlich geleert: höchstens 7 Tage alt.
+if [ -d /etc/cron.d ] && [ "$(id -u)" = "0" ]; then
+  {
+    printf 'SHELL=/bin/sh\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n'
+    printf '53 3 * * 0 root find /var/lib/docker/containers -name "*-json.log.*" -delete; truncate -s 0 /var/lib/docker/containers/*/*-json.log\n'
+    if [ -n "${SICHERUNG_SCHLUESSEL:-}" ]; then
+      printf '17 3 * * * root sh %s/sicherung.sh >> /var/log/gemeinsam-stark-sicherung.log 2>&1\n' "$HIER"
+    fi
+  } > /etc/cron.d/gemeinsam-stark
+  echo "   Protokolle werden wöchentlich geleert (sonntags 03:53 Uhr)."
+fi
+if [ -n "${SICHERUNG_SCHLUESSEL:-}" ]; then
   echo "   Tägliche Datensicherung eingerichtet (03:17 Uhr)."
 else
   echo "   Hinweis: Noch keine automatische Datensicherung – SICHERUNG_SCHLUESSEL in einstellungen.env eintragen."

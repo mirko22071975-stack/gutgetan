@@ -82,7 +82,7 @@ export async function groupId(db, name) {
 export async function approvedMember(db, founder, name, { member = true, groups = [] } = {}) {
   const u = await createUser(db, name);
   await as(db, u, (q) =>
-    q(`select submit_application($1, 'Über eine Freundin', $3, '{}', true, $2)`, [
+    q(`select submit_application($1, 'Über eine Freundin', $3, '{}', true, $2, p_health_consent => true, p_adult => true)`, [
       name,
       groups,
       `Ich (${name}) möchte mich austauschen und dazulernen.`,

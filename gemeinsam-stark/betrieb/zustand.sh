@@ -29,9 +29,11 @@ else
   [ "$ALTER" -le 30 ] || warn "Letzte Sicherung ist älter als 30 Stunden."
 fi
 
-echo "== Zeitgesteuerte Ankündigungen (letzte Läufe)"
+echo "== Zeitsteuerung (Ankündigungen, Löschfristen)"
 FEHLER=$(docker exec supabase-db psql -U postgres -tAc "select count(*) from cron.job_run_details where status <> 'succeeded' and start_time > now() - interval '1 day'" 2>/dev/null || echo "?")
 [ "$FEHLER" = "0" ] && echo "  ohne Fehler (24 h)" || warn "Fehler bei der Zeitsteuerung in den letzten 24 h: $FEHLER"
+LOESCH=$(docker exec supabase-db psql -U postgres -tAc "select count(*) from public.security_events where kind = 'aufraeumen_fehlgeschlagen' and created_at > now() - interval '7 days'" 2>/dev/null || echo "?")
+[ "$LOESCH" = "0" ] || warn "Anmeldeprotokolle konnten nicht nach 7 Tagen gelöscht werden (Fälle: $LOESCH)."
 
 echo "== Offene Sicherheitsfälle"
 docker exec supabase-db psql -U postgres -tAc "select '  offene Fälle: ' || count(*) from public.moderation_cases where status in ('open','in_progress')" 2>/dev/null

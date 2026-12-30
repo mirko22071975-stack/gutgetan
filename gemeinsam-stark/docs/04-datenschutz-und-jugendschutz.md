@@ -23,9 +23,14 @@
 5. **Verzeichnis von Verarbeitungstätigkeiten**, Löschkonzept (z. B. Fristen für abgelehnte Anträge, Sicherheitsereignisse, Protokolle), Prozess bei Datenpannen (72-Stunden-Meldung).
 6. **Rechtstexte prüfen lassen.** Alle Texte in der App sind als „Entwurf“ gekennzeichnet.
 
-**Empfohlene Löschfristen** (Vorschlag, Entscheidung des Gründers): abgelehnte Anträge 6 Monate, Sicherheitsereignisse
-12 Monate, Moderationsfälle 24 Monate nach Abschluss, Administrationsprotokoll 36 Monate. Die automatische
-Löschung per `pg_cron` folgt nach der Entscheidung.
+**Löschfristen** (vom Gründer am 30.12.2026 festgelegt, umgesetzt in `private.ops_aufraeumen()`, täglich 03:41 per `pg_cron`):
+abgelehnte Anträge 6 Monate, Sicherheitsereignisse 12 Monate, abgeschlossene Moderationsfälle 24 Monate,
+Anmeldeprotokolle mit IP-Adressen (`auth.audit_log_entries`, IP in `auth.sessions`) 7 Tage. Die Protokolle der
+Docker-Dienste werden sonntags geleert (höchstens 7 Tage alt). Caddy schreibt keine Zugriffsprotokolle.
+**Offen:** Frist für das Administrationsprotokoll (Vorschlag 36 Monate).
+
+**Einwilligung:** Der Aufnahmeantrag verlangt die ausdrückliche Einwilligung zu freiwilligen Gesundheitsangaben
+(Art. 9 Abs. 2 lit. a DSGVO) und die Bestätigung „mindestens 18 Jahre“. Beides wird versioniert in `consents` gespeichert.
 
 ## 4.3 Verschlüsselung – transparente Abgrenzung
 

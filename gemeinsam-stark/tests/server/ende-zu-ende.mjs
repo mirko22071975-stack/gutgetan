@@ -141,6 +141,8 @@ async function registrierenImBrowser(person, name) {
   await p.fill('#a-woher', 'Über eine Testeinladung');
   await p.fill('#a-warum', `Synthetischer Testantrag von ${name} (${lauf})`);
   await p.locator('label.auswahl', { hasText: /Regeln/ }).locator('input').check();
+  await p.locator('label.auswahl', { hasText: /18 Jahre/ }).locator('input').check();
+  await p.locator('label.auswahl', { hasText: /willige ausdrücklich ein/ }).locator('input').check();
   await p.getByRole('button', { name: 'Antrag senden' }).click();
   await p.getByRole('button', { name: 'Status aktualisieren' }).waitFor();
 }

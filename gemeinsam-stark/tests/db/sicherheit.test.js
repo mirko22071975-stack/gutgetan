@@ -57,7 +57,7 @@ describe('TEST 1 – Neues Mitglied ohne Freischaltung', () => {
   it('sieht keine geschützten Inhalte und kann nicht schreiben', async () => {
     await as(db, alice, (q) => q(`select send_message($1, 'Hallo aus der Pacing-Gruppe, wie teilt ihr eure Energie ein?')`, [gA]));
     const neu = await createUser(db, 'Neu Test');
-    await as(db, neu, (q) => q(`select submit_application('Neu', 'Internet', 'Austausch', '{}', true)`));
+    await as(db, neu, (q) => q(`select submit_application('Neu', 'Internet', 'Austausch', '{}', true, p_health_consent => true, p_adult => true)`));
     const r = await as(db, neu, async (q) => ({
       msgs: (await q('select * from messages')).rows.length,
       groups: (await q('select * from groups')).rows.length,
@@ -73,17 +73,33 @@ describe('TEST 1 – Neues Mitglied ohne Freischaltung', () => {
 
   it('unbestätigte E-Mail-Adresse kann keinen Antrag stellen', async () => {
     const u = await createUser(db, 'Unbestaetigt', { confirmed: false });
-    await rejects(as(db, u, (q) => q(`select submit_application('U', 'x', 'y', '{}', true)`)), 'email_nicht_bestaetigt');
+    await rejects(as(db, u, (q) => q(`select submit_application('U', 'x', 'y', '{}', true, p_health_consent => true, p_adult => true)`)), 'email_nicht_bestaetigt');
   });
 
   it('Regeln müssen akzeptiert werden', async () => {
     const u = await createUser(db, 'Ohne Regeln');
-    await rejects(as(db, u, (q) => q(`select submit_application('U', 'x', 'y', '{}', false)`)), 'regeln_nicht_akzeptiert');
+    await rejects(as(db, u, (q) => q(`select submit_application('U', 'x', 'y', '{}', false, p_health_consent => true, p_adult => true)`)), 'regeln_nicht_akzeptiert');
+  });
+
+  it('Einwilligung zu Gesundheitsangaben und Mindestalter sind Pflicht und werden festgehalten', async () => {
+    const u = await createUser(db, 'Ohne Einwilligung');
+    await rejects(as(db, u, (q) => q(`select submit_application('U', 'x', 'y', '{}', true, p_adult => true)`)), 'einwilligung_gesundheit_fehlt');
+    await rejects(as(db, u, (q) => q(`select submit_application('U', 'x', 'y', '{}', true, p_health_consent => true)`)), 'mindestalter_nicht_bestaetigt');
+    await as(db, u, (q) => q(`select submit_application('U', 'x', 'y', '{}', true, p_health_consent => true, p_adult => true)`));
+    const { rows } = await db.query('select kind from consents where user_id = $1 order by kind', [u.id]);
+    assert.deepEqual(rows.map((r) => r.kind), ['community_regeln', 'gesundheitsangaben_freiwillig', 'mindestalter_18']);
+  });
+
+  it('die alte Antragsfunktion ohne Einwilligung gibt es nicht mehr; anonym nicht aufrufbar', async () => {
+    const { rows } = await db.query(`select count(*)::int n from pg_proc where proname = 'submit_application'`);
+    assert.equal(rows[0].n, 1);
+    const r = await db.query(`select has_function_privilege('anon', 'public.submit_application(text, text, text, text[], boolean, uuid[], text, text, boolean, boolean)', 'execute') a`);
+    assert.equal(r.rows[0].a, false);
   });
 
   it('Rückfrage, Antwort und Freischaltung funktionieren; danach Zugriff auf Standardgruppen', async () => {
     const u = await createUser(db, 'Rueckfrage Test');
-    await as(db, u, (q) => q(`select submit_application('Rück', 'Freundin', 'Austausch', '{}', true, $1)`, [[gB]]));
+    await as(db, u, (q) => q(`select submit_application('Rück', 'Freundin', 'Austausch', '{}', true, $1, p_health_consent => true, p_adult => true)`, [[gB]]));
     const app = (await db.query('select id from membership_applications where user_id = $1', [u.id])).rows[0].id;
     await admin(db, founder, (q) => q(`select decide_application($1, 'needs_info', 'Wie hast du uns gefunden?')`, [app]));
     await as(db, u, (q) => q(`select answer_application_question('Über die WhatsApp-Gruppe')`));
@@ -109,9 +125,9 @@ describe('TEST 2 – Automatisierte Massenregistrierung', () => {
 
   it('erkennt ausgefülltes Honeypot-Feld und identische Antragstexte, ohne automatisch zu sperren', async () => {
     const b1 = await createUser(db, 'Formularbot');
-    await as(db, b1, (q) => q(`select submit_application('Bot', 'x', 'Ich will rein.', '{}', true, '{}', null, 'gefüllt')`));
+    await as(db, b1, (q) => q(`select submit_application('Bot', 'x', 'Ich will rein.', '{}', true, '{}', null, 'gefüllt', p_health_consent => true, p_adult => true)`));
     const b2 = await createUser(db, 'Kopiebot');
-    await as(db, b2, (q) => q(`select submit_application('Bot2', 'x', 'Ich will rein.', '{}', true)`));
+    await as(db, b2, (q) => q(`select submit_application('Bot2', 'x', 'Ich will rein.', '{}', true, p_health_consent => true, p_adult => true)`));
     const { rows } = await db.query(`select status, suspicion_reasons from membership_applications where user_id = any($1)`, [[b1.id, b2.id]]);
     assert.ok(rows.every((r) => r.status === 'suspicious'));
     assert.ok(rows.some((r) => r.suspicion_reasons.includes('automatisiertes_formular')));
@@ -122,8 +138,8 @@ describe('TEST 2 – Automatisierte Massenregistrierung', () => {
 
   it('verhindert mehrfache offene Anträge', async () => {
     const u = await createUser(db, 'Doppelt');
-    await as(db, u, (q) => q(`select submit_application('D', 'x', 'erste', '{}', true)`));
-    await rejects(as(db, u, (q) => q(`select submit_application('D', 'x', 'zweite', '{}', true)`)), 'antrag_existiert');
+    await as(db, u, (q) => q(`select submit_application('D', 'x', 'erste', '{}', true, p_health_consent => true, p_adult => true)`));
+    await rejects(as(db, u, (q) => q(`select submit_application('D', 'x', 'zweite', '{}', true, p_health_consent => true, p_adult => true)`)), 'antrag_existiert');
   });
 
   it('Einladungslinks: nur Hash gespeichert, begrenzt nutzbar, widerrufbar; Pflicht im Modus invite_only', async () => {
@@ -132,10 +148,10 @@ describe('TEST 2 – Automatisierte Massenregistrierung', () => {
     assert.equal(stored.rows[0].n, 0);
     await db.query(`update community_settings set registration_mode = 'invite_only'`);
     const u1 = await createUser(db, 'Eingeladen');
-    await rejects(as(db, u1, (q) => q(`select submit_application('E', 'x', 'm1', '{}', true)`)), 'einladung_erforderlich');
-    await as(db, u1, (q) => q(`select submit_application('E', 'x', 'm1', '{}', true, '{}', $1)`, [token]));
+    await rejects(as(db, u1, (q) => q(`select submit_application('E', 'x', 'm1', '{}', true, p_health_consent => true, p_adult => true)`)), 'einladung_erforderlich');
+    await as(db, u1, (q) => q(`select submit_application('E', 'x', 'm1', '{}', true, '{}', $1, p_health_consent => true, p_adult => true)`, [token]));
     const u2 = await createUser(db, 'Zweiter Nutzer');
-    await rejects(as(db, u2, (q) => q(`select submit_application('Z', 'x', 'm2', '{}', true, '{}', $1)`, [token])), 'einladung_ungueltig');
+    await rejects(as(db, u2, (q) => q(`select submit_application('Z', 'x', 'm2', '{}', true, '{}', $1, p_health_consent => true, p_adult => true)`, [token])), 'einladung_ungueltig');
     await db.query(`update community_settings set registration_mode = 'open_with_approval'`);
   });
 });
@@ -534,5 +550,33 @@ describe('Kontolöschung', () => {
     const r = await db.query('select body, author_id from messages where id = $1', [m.message_id]);
     assert.deepEqual(r.rows[0], { body: null, author_id: null });
     await rejects(db.query('select ops_delete_account_data($1)', [founder.id]), 'gruender_muss_zuerst_uebertragen');
+  });
+});
+
+describe('Löschfristen', () => {
+  it('löscht abgelehnte Anträge nach 6 Monaten, Sicherheitsereignisse nach 12, Fälle nach 24 Monaten', async () => {
+    const u = await createUser(db, 'Alt Abgelehnt');
+    await as(db, u, (q) => q(`select submit_application('Alt', 'x', 'alter Antrag', '{}', true, p_health_consent => true, p_adult => true)`));
+    const frisch = await createUser(db, 'Frisch Abgelehnt');
+    await as(db, frisch, (q) => q(`select submit_application('Frisch', 'x', 'neuer Antrag', '{}', true, p_health_consent => true, p_adult => true)`));
+    await db.query(`update membership_applications set status = 'rejected', decided_at = now() - interval '7 months' where user_id = $1`, [u.id]);
+    await db.query(`update membership_applications set status = 'rejected', decided_at = now() - interval '1 month' where user_id = $1`, [frisch.id]);
+    await db.query(`insert into security_events (kind, created_at) values ('alt_test', now() - interval '13 months'), ('neu_test', now())`);
+    await db.query(`insert into moderation_cases (kind, status, summary, resolved_at) values
+      ('spam', 'resolved', 'alt_test', now() - interval '25 months'), ('spam', 'open', 'offen_alt_test', null)`);
+    await db.query(`update moderation_cases set created_at = now() - interval '30 months' where summary = 'offen_alt_test'`);
+
+    await db.query('select private.ops_aufraeumen()');
+
+    const a = await db.query('select user_id from membership_applications where user_id = any($1)', [[u.id, frisch.id]]);
+    assert.deepEqual(a.rows.map((r) => r.user_id), [frisch.id]);
+    const e = await db.query(`select kind from security_events where kind in ('alt_test', 'neu_test')`);
+    assert.deepEqual(e.rows.map((r) => r.kind), ['neu_test']);
+    const c = await db.query(`select summary from moderation_cases where summary like '%alt_test'`);
+    assert.deepEqual(c.rows.map((r) => r.summary), ['offen_alt_test'], 'offene Fälle bleiben');
+  });
+
+  it('ist für Mitglieder nicht aufrufbar', async () => {
+    await rejects(as(db, alice, (q) => q('select private.ops_aufraeumen()')), 'permission denied');
   });
 });

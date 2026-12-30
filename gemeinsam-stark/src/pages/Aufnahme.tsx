@@ -19,7 +19,7 @@ export default function Aufnahme() {
   const [antrag, setAntrag] = useState<Antrag | null | undefined>(undefined);
   const [regeln, setRegeln] = useState('');
   const [gruppen, setGruppen] = useState<Wahl[]>([]);
-  const [f, setF] = useState({ name: profile?.display_name === 'Neues Mitglied' ? '' : profile?.display_name ?? '', woher: '', warum: '', themen: [] as string[], gruppen: [] as string[], regeln: false, hp: '' });
+  const [f, setF] = useState({ name: profile?.display_name === 'Neues Mitglied' ? '' : profile?.display_name ?? '', woher: '', warum: '', themen: [] as string[], gruppen: [] as string[], regeln: false, gesundheit: false, volljaehrig: false, hp: '' });
   const [antwort, setAntwort] = useState('');
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState('');
@@ -48,6 +48,7 @@ export default function Aufnahme() {
         p_preferred_name: f.name.trim(), p_heard_from: f.woher.trim(), p_motivation: f.warum.trim(),
         p_interests: f.themen, p_rules_accepted: f.regeln, p_requested_groups: f.gruppen,
         p_invite_token: sessionStorage.getItem('gs-einladung'), p_honeypot: f.hp,
+        p_health_consent: f.gesundheit, p_adult: f.volljaehrig,
       });
       sessionStorage.removeItem('gs-einladung');
       await Promise.all([laden(), reload()]);
@@ -147,13 +148,25 @@ export default function Aufnahme() {
           <input type="checkbox" checked={f.regeln} onChange={(e) => setF({ ...f, regeln: e.target.checked })} required />
           Ich habe die Community-Regeln gelesen und akzeptiere sie.
         </label>
+        <label className="auswahl">
+          <input type="checkbox" checked={f.volljaehrig} onChange={(e) => setF({ ...f, volljaehrig: e.target.checked })} required />
+          Ich bin mindestens 18 Jahre alt.
+        </label>
+        <label className="auswahl">
+          <input type="checkbox" checked={f.gesundheit} onChange={(e) => setF({ ...f, gesundheit: e.target.checked })} required />
+          <span>
+            Ich willige ausdrücklich ein, dass Angaben zu meiner Gesundheit, die ich in Gruppen freiwillig mache, für den Austausch
+            in der Community verarbeitet werden (Art. 9 Abs. 2 lit. a DSGVO). Ich kann die Einwilligung jederzeit widerrufen,
+            z. B. indem ich mein Konto lösche. Mehr dazu in der <Link to="/rechtliches/datenschutz" target="_blank">Datenschutzerklärung</Link>.
+          </span>
+        </label>
         {/* Unsichtbares Feld zur Erkennung automatisierter Formulare */}
         <div aria-hidden="true" style={{ position: 'absolute', left: '-5000px' }}>
           <label htmlFor="webseite">Webseite</label>
           <input id="webseite" type="text" tabIndex={-1} autoComplete="off" value={f.hp} onChange={(e) => setF({ ...f, hp: e.target.value })} />
         </div>
         {fehler && <Meldung art="fehler">{fehler}</Meldung>}
-        <button className="knopf breit" disabled={busy || !f.regeln || !f.name.trim() || !f.woher.trim() || !f.warum.trim()}>
+        <button className="knopf breit" disabled={busy || !f.regeln || !f.gesundheit || !f.volljaehrig || !f.name.trim() || !f.woher.trim() || !f.warum.trim()}>
           {busy ? 'Wird gesendet …' : 'Antrag senden'}
         </button>
       </form>

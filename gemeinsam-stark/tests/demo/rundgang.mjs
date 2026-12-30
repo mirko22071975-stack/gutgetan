@@ -76,6 +76,17 @@ await pruefe('Gründer: Antrag von Nina sichtbar', async () => {
 // Neu registriert → Aufnahme
 const n = await seite('neu');
 await pruefe('Neu: Aufnahmeseite', async () => { await n.waitForTimeout(600); assert.match(await text(n), /Aufnahme|Antrag|Willkommen/i); });
+await pruefe('Neu: Antrag erst mit Regeln, Mindestalter und Einwilligung möglich', async () => {
+  const knopf = n.getByRole('button', { name: 'Antrag senden' });
+  if (!(await knopf.count())) return; // Demo-Konto hat den Antrag schon gestellt
+  await n.fill('#a-name', 'Neu Test'); await n.fill('#a-woher', 'Test'); await n.fill('#a-warum', 'Test');
+  await n.locator('label.auswahl', { hasText: /Regeln/ }).locator('input').check();
+  assert.ok(await knopf.isDisabled(), 'ohne Einwilligung absendbar');
+  await n.locator('label.auswahl', { hasText: /18 Jahre/ }).locator('input').check();
+  assert.ok(await knopf.isDisabled(), 'ohne Gesundheits-Einwilligung absendbar');
+  await n.locator('label.auswahl', { hasText: /willige ausdrücklich ein/ }).locator('input').check();
+  assert.ok(await knopf.isEnabled(), 'trotz aller Häkchen gesperrt');
+});
 
 // Abgemeldet → Anmelden, auch auf 320 px
 const a = await seite('abgemeldet', 320);
