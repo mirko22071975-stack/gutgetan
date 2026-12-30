@@ -21,7 +21,7 @@ const STAT: [string, string][] = [
   ['verdaechtig', 'Verdächtige Anträge'], ['gesperrt', 'Gesperrt'], ['aktive_gruppen', 'Aktive Gruppen'],
   ['offene_faelle', 'Offene Moderationsfälle'], ['zurueckgehalten', 'Zurückgehaltene Beiträge'],
   ['offene_meldungen', 'Offene Meldungen'], ['nachrichten_7_tage', 'Nachrichten (7 Tage)'],
-  ['sicherheitswarnungen_7_tage', 'Sicherheitswarnungen (7 Tage)'],
+  ['sicherheitswarnungen_7_tage', 'Sicherheits\u00ADwarnungen (7 Tage)'],
 ];
 
 export default function Uebersicht() {
@@ -40,11 +40,11 @@ export default function Uebersicht() {
   }, [profile?.id]);
 
   const bereiche = [
-    { to: 'antraege', titel: 'Mitgliedsanträge', symbol: '📝', recht: 'members.approve' },
+    { to: 'antraege', titel: 'Mitglieds\u00ADanträge', symbol: '📝', recht: 'members.approve' },
     { to: 'mitglieder', titel: 'Mitglieder, Rollen & Rechte', symbol: '👥', recht: ['members.manage', 'members.ban', 'members.approve'] },
     { to: 'gruppen', titel: 'Gruppen & Kategorien', symbol: '🗂️', recht: 'groups.manage' },
-    { to: 'ankuendigungen', titel: 'Ankündigungszentrale', symbol: '📣', recht: 'announcements.publish' },
-    { to: 'sicherheit', titel: 'Sicherheits- & Moderationszentrale', symbol: '🛡️', recht: ['reports.handle', 'content.moderate', 'security.view'] },
+    { to: 'ankuendigungen', titel: 'Ankündigungs\u00ADzentrale', symbol: '📣', recht: 'announcements.publish' },
+    { to: 'sicherheit', titel: 'Sicherheits- & Moderations\u00ADzentrale', symbol: '🛡️', recht: ['reports.handle', 'content.moderate', 'security.view'] },
     { to: 'einladungen', titel: 'Einladungslinks & QR-Codes', symbol: '🔗', recht: 'invites.create' },
     { to: 'einstellungen', titel: 'Einstellungen & Rechtstexte', symbol: '⚙️', recht: 'settings.manage' },
   ].filter((b) => (Array.isArray(b.recht) ? b.recht.some(can) : can(b.recht)));

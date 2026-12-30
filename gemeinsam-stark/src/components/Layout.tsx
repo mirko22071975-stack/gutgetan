@@ -27,7 +27,7 @@ export function Layout({ unread = 0 }: { unread?: number }) {
           <span className="sr-only">Energiesparmodus</span>
         </button>
         {isAdministrative(profile, permissions) && (
-          <Link to="/verwaltung" className="knopf leise-knopf">Verwaltung</Link>
+          <Link to="/verwaltung" className="knopf leise-knopf kopf-verwaltung">Verwaltung</Link>
         )}
       </header>
       <main id="hauptinhalt" className="inhalt" tabIndex={-1}>

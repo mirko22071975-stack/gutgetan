@@ -184,6 +184,19 @@ try {
     await ctx.close();
   });
 
+  await pruefe('Verwaltung im Dunkelmodus: Knopf hell, Kachel-Titel ohne Überlauf', async () => {
+    const { page, ctx } = await seite(browser, { rolle: 'founder', aal: 'aal2', darstellung: { theme: 'dark' } });
+    await page.goto(`${BASIS}/verwaltung`);
+    await page.getByText('Auf einen Blick').waitFor();
+    const farbe = await page.evaluate(() => getComputedStyle(document.querySelector('.kopf .kopf-verwaltung')).color);
+    assert.equal(farbe, 'rgb(255, 255, 255)', 'Verwaltung-Knopf: ' + farbe);
+    const zuBreit = await page.evaluate(() => [...document.querySelectorAll('a.kachel')]
+      .filter((k) => k.scrollWidth > k.clientWidth + 1).map((k) => k.textContent));
+    assert.deepEqual(zuBreit, [], 'Kachel-Text läuft über');
+    await page.screenshot({ path: AUS + '10-verwaltung-dunkel.png', fullPage: true });
+    await ctx.close();
+  });
+
   await pruefe('Gründer-Dashboard und Ankündigungs-Vorschau', async () => {
     const { page, ctx, fehler } = await seite(browser, { rolle: 'founder', aal: 'aal2' });
     await page.goto(`${BASIS}/verwaltung`);

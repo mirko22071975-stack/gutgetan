@@ -20,7 +20,8 @@ export default defineConfig({
     react(),
     VitePWA({
       disable: demo,
-      registerType: 'prompt',
+      // Neue Versionen werden automatisch übernommen (sonst bleibt die installierte App auf dem alten Stand).
+      registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Gemeinsam Stark',
