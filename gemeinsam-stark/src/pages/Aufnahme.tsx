@@ -146,7 +146,10 @@ export default function Aufnahme() {
         </details>
         <label className="auswahl">
           <input type="checkbox" checked={f.regeln} onChange={(e) => setF({ ...f, regeln: e.target.checked })} required />
-          Ich habe die Community-Regeln gelesen und akzeptiere sie.
+          <span>
+            Ich akzeptiere die <Link to="/rechtliches/nutzungsbedingungen" target="_blank">Nutzungsbedingungen</Link> und
+            die Community-Regeln.
+          </span>
         </label>
         <label className="auswahl">
           <input type="checkbox" checked={f.volljaehrig} onChange={(e) => setF({ ...f, volljaehrig: e.target.checked })} required />
@@ -184,7 +187,7 @@ export default function Aufnahme() {
         <h1>Willkommen{profile && profile.display_name !== 'Neues Mitglied' ? `, ${profile.display_name}` : ''}!</h1>
         {inhalt}
         <p className="klein leise">
-          <Link to="/rechtliches/datenschutz">Datenschutz</Link> · <Link to="/rechtliches/impressum">Impressum</Link>
+          <Link to="/rechtliches/datenschutz">Datenschutz</Link> · <Link to="/rechtliches/nutzungsbedingungen">Nutzungsbedingungen</Link> · <Link to="/rechtliches/impressum">Impressum</Link>
         </p>
       </main>
     </div>

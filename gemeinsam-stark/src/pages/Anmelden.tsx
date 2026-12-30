@@ -105,7 +105,8 @@ export default function Anmelden() {
 
         <p className="klein leise">
           Die Telefonnummer wird nicht benötigt. Angaben zu Diagnosen sind freiwillig.{' '}
-          <Link to="/rechtliches/datenschutz">Datenschutz</Link> · <Link to="/rechtliches/impressum">Impressum</Link> ·{' '}
+          <Link to="/rechtliches/datenschutz">Datenschutz</Link> · <Link to="/rechtliches/nutzungsbedingungen">Nutzungsbedingungen</Link> ·{' '}
+          <Link to="/rechtliches/impressum">Impressum</Link> ·{' '}
           <Link to="/rechtliches/community_regeln">Community-Regeln</Link>
         </p>
       </main>
