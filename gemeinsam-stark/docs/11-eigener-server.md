@@ -65,6 +65,7 @@ aktuelle netcup-Hilfe.
 > - Hinweise auf „do-release-upgrade“ (26.04) ignorieren.
 
 > **Stand 30.12.2026 – Installation abgeschlossen:** `installieren.sh` lief durch, alle Dienste „healthy“, `https://gemeinsam-stark-netzwerk.de` antwortet (200), Test-Mail über mx984f.netcup.net:587 erfolgreich, erste Sicherung (`.age`) von Hand erstellt, Gründerkonto per `ops_bootstrap_founder` eingerichtet. Offen: Zwei-Faktor-Anmeldung, Wiederherstellung üben, Impressum/Datenschutz fertigstellen (vor Einladung weiterer Mitglieder).
+> **Stand 30.12.2026, abends:** Zwei-Faktor-Anmeldung für das Gründerkonto aktiv. Impressum, Datenschutzerklärung, Nutzungsbedingungen, Community-Regeln und Kontakt eingetragen (Entwürfe, rechtliche Prüfung steht aus). Einwilligung (Art. 9) und Mindestalter im Aufnahmeantrag, Löschfristen laufen täglich. AV-Vertrag mit netcup abgeschlossen. Offen: rechtliche Prüfung, Datenschutz-Folgenabschätzung, Vertretung als Admin, Wiederherstellung üben.
 > Hinweise: Postfach-Passwort nur aus Buchstaben/Ziffern/Bindestrich (Sonderzeichen stören in den .env-Dateien). Lange Befehle in `tmux` starten.
 
 ## 11.2 Erstmalige Einrichtung – Schritt für Schritt
